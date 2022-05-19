@@ -49,6 +49,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.RdbmsResolver;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionConfiguration;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
+import hu.blackbelt.judo.tatami.asm2script.Asm2Script;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
@@ -85,6 +86,7 @@ import static hu.blackbelt.judo.framework.compiler.api.CompilerContext.compilerC
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
@@ -301,11 +303,9 @@ public class JudoRuntimeFixture {
                         .rdbmsModel(rdbmsModel)
                         .measureModel(measureModel)
                         .expressionModel(expressionModel)
-                        .scriptModel(scriptModel)
                         .liquibaseModel(liquibaseModel)
                         .asm2rdbms(asm2RdbmsTransformationTrace)
                         .build();
-
             } else {
                 judoModelHolder =  JudoModelHolder.loadFromURL(modelName, modelDirectory.toURI(), dialect, false);
                 asmModel = judoModelHolder.getAsmModel();
@@ -313,8 +313,18 @@ public class JudoRuntimeFixture {
                 rdbmsModel = judoModelHolder.getRdbmsModel();
                 liquibaseModel = judoModelHolder.getLiquibaseModel();
                 expressionModel = judoModelHolder.getExpressionModel();
-                scriptModel = judoModelHolder.getScriptModel();
                 asm2RdbmsTransformationTrace = judoModelHolder.getAsm2rdbms();
+
+                ScriptModel scriptModel = buildScriptModel()
+                        .name(modelName)
+                        .build();
+
+                Asm2Script.executeAsm2Script(
+                        Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
+                                .asmModel(asmModel)
+                                .measureModel(measureModel)
+                                .scriptModel(scriptModel));
+
             }
 
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
