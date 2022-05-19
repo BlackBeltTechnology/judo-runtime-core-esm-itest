@@ -19,9 +19,9 @@ import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
 
 import java.util.HashMap;
 import java.util.List;
@@ -59,11 +59,12 @@ public class TwoWayAssociationAlongWithCompositionTest {
     public static final String ADMIN_PACKAGE = MODEL_NAME + ".admin";
 
     @AfterEach
-    public void dropDatabase(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void dropDatabase(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
-    @Test
+    @SuppressWarnings("serial")
+	@Test
     public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         // packages
         Package measures = newPackageBuilder().withName("measures").build();
@@ -202,12 +203,12 @@ public class TwoWayAssociationAlongWithCompositionTest {
 
         AsmUtils asmUtils = runtimeFixture.getAsmUtils();
 
-        EClass bankAccountClass = asmUtils.getClassByFQName(DTO_PACKAGE + ".BankAccount").get();
-        EReference mainBankAccountReference = asmUtils.resolveReference(DTO_PACKAGE + ".Company#mainBankAccount").get();
-        EReference companyReference = asmUtils.resolveReference(DTO_PACKAGE + ".BankAccount#company").get();
+        EClass bankAccountClass = asmUtils.getClassByFQName(DTO_PACKAGE + ".BankAccount").orElseThrow();
+        EReference mainBankAccountReference = asmUtils.resolveReference(DTO_PACKAGE + ".Company#mainBankAccount").orElseThrow();
+        EReference companyReference = asmUtils.resolveReference(DTO_PACKAGE + ".BankAccount#company").orElseThrow();
 
-        EClass mappedCompanyClass = asmUtils.getClassByFQName(ADMIN_PACKAGE + ".Company").get();
-        EReference mappedBankAccountsReference = asmUtils.resolveReference(ADMIN_PACKAGE + ".Company#bankAccounts").get();
+        EClass mappedCompanyClass = asmUtils.getClassByFQName(ADMIN_PACKAGE + ".Company").orElseThrow();
+        EReference mappedBankAccountsReference = asmUtils.resolveReference(ADMIN_PACKAGE + ".Company#bankAccounts").orElseThrow();
 
         check(runtimeFixture, bankAccountClass, companyReference, mainBankAccountReference, new HashMap<>());
 
@@ -219,57 +220,57 @@ public class TwoWayAssociationAlongWithCompositionTest {
 
         UUID bankAccountId = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
-                                            Payload.map("accountNumber", "99999999"),
-                                            DAO.QueryCustomizer.<UUID>builder().build())
+                        Payload.map("accountNumber", "99999999"),
+                        DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccountId, "99999999");
 
         UUID bankAccount2Id = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
-                                            Payload.map("accountNumber", "00000000"),
-                                            DAO.QueryCustomizer.<UUID>builder().build())
+                        Payload.map("accountNumber", "00000000"),
+                        DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccount2Id, "00000000");
 
         check(runtimeFixture,
-              bankAccountClass, companyReference, mainBankAccountReference,
-              new HashMap<>() {{
-                  put(bankAccountId, null);
-                  put(bankAccount2Id, null);
-              }}
+                bankAccountClass, companyReference, mainBankAccountReference,
+                new HashMap<>() {{
+                    put(bankAccountId, null);
+                    put(bankAccount2Id, null);
+                }}
         );
 
-        Payload companyPayload = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).get();
+        Payload companyPayload = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload.remove("mainBankAccount");
         companyPayload.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccountId));
         runtimeFixture.getDao().update(mappedCompanyClass, companyPayload, DAO.QueryCustomizer.<UUID>builder().build());
 
         check(runtimeFixture,
-              bankAccountClass, companyReference, mainBankAccountReference,
-              new HashMap<>() {{
-                  put(bankAccountId, myCompanyId);
-                  put(bankAccount2Id, null);
-              }}
+                bankAccountClass, companyReference, mainBankAccountReference,
+                new HashMap<>() {{
+                    put(bankAccountId, myCompanyId);
+                    put(bankAccount2Id, null);
+                }}
         );
 
-        Payload companyPayload2 = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).get();
+        Payload companyPayload2 = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload2.remove("mainBankAccount");
         companyPayload2.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccount2Id));
         runtimeFixture.getDao().update(mappedCompanyClass, companyPayload2, DAO.QueryCustomizer.<UUID>builder().build());
 
         check(runtimeFixture,
-              bankAccountClass, companyReference, mainBankAccountReference,
-              new HashMap<>() {{
-                  put(bankAccountId, null);
-                  put(bankAccount2Id, myCompanyId);
-              }}
+                bankAccountClass, companyReference, mainBankAccountReference,
+                new HashMap<>() {{
+                    put(bankAccountId, null);
+                    put(bankAccount2Id, myCompanyId);
+                }}
         );
     }
 
     /**
      * Checks if two way references have valid values
      *
-     * @param runtimeFixture
+     * @param runtimeFixture         Test fixture
      * @param referenceOwner         actual {@link EReference}'s owner
      * @param reference              {@link EReference} from actual reference owner's point of view
      * @param backReference          {@link EReference} from actual reference target's point of view
@@ -280,9 +281,9 @@ public class TwoWayAssociationAlongWithCompositionTest {
                        EClass referenceOwner, EReference reference, EReference backReference,
                        Map<UUID, UUID> expectedReferencePairs) {
         assertThat(runtimeFixture.getDao().getAllOf(referenceOwner).stream()
-                           .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
-                           .collect(Collectors.toSet()),
-                   equalTo(expectedReferencePairs.keySet()));
+                        .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
+                        .collect(Collectors.toSet()),
+                equalTo(expectedReferencePairs.keySet()));
         expectedReferencePairs.forEach((ownerId, targetId) -> {
             List<Payload> referenceResult = runtimeFixture.getDao().getNavigationResultAt(ownerId, reference);
             if (targetId != null) {

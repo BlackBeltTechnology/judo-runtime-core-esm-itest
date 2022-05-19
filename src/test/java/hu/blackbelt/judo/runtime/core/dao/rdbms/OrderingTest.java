@@ -144,27 +144,31 @@ public class OrderingTest {
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group4",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group3"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group2",
                 "owner", user2
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group1",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
@@ -282,11 +286,13 @@ public class OrderingTest {
                 "lastName", "Teszt"
         ), null);
 
-        final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Manager",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
-        final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Employee",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);

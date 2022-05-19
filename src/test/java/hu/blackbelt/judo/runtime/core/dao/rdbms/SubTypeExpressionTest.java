@@ -164,7 +164,8 @@ public class SubTypeExpressionTest {
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved WILLIAMS pear: {}", williamsPear);
-        final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+        @SuppressWarnings("unused")
+		final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
 
         final List<Payload> allApples = runtimeFixture.getDao().getAllReferencedInstancesOf(allApplesReference, fruitType);
         log.debug("All apples: {}", allApples);

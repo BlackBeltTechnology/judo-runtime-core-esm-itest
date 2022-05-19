@@ -447,7 +447,8 @@ public class ActorTest {
         if (principal != null) {
             exchange.put(Dispatcher.PRINCIPAL_KEY, principal);
         }
-        final Collection<Payload> result = ((Collection<Map<String, Object>>) dispatcher
+        @SuppressWarnings("unchecked")
+		final Collection<Payload> result = ((Collection<Map<String, Object>>) dispatcher
                 .callOperation(actorFqName + "#_list" + referenceName, exchange)
                 .get("output")).stream()
                 .map(p -> Payload.asPayload(p))

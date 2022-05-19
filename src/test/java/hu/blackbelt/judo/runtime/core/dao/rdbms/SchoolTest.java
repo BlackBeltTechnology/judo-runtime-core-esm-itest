@@ -243,13 +243,18 @@ public class SchoolTest {
         UUID class1 = createClass("Class1/School1", school1);
         UUID class2 = createClass("Class2/School1", school1);
         UUID student_1_1 = createStudent("Student1/Class1", 180, class1);
-        UUID father_1_1 = createParent("Father/Student1", 190, 0, student_1_1);
+        @SuppressWarnings("unused")
+		UUID father_1_1 = createParent("Father/Student1", 190, 0, student_1_1);
+        @SuppressWarnings("unused")
         UUID mother_1_1 = createParent("Mother/Student1/Class1", 180, 1, student_1_1);
         UUID student_2_1 = createStudent("Student2/Class1", 170, class1);
+        @SuppressWarnings("unused")
         UUID mother_2_1 = createParent("Mother/Student2/Class1", 160, 1, student_2_1);
         UUID student_3_1 = createStudent("Student2/Class1", 180, class1);
+        @SuppressWarnings("unused")
         UUID mother_3_1 = createParent("Mother/Student3/Class1", 180, 1, student_3_1);
         UUID student_1_2 = createStudent("Student1/Class2", 160, class2);
+        @SuppressWarnings("unused")
         UUID mother_1_2 = createParent("Mother/Student1/Class2", 150, 1, student_1_2);
 
         EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").get();

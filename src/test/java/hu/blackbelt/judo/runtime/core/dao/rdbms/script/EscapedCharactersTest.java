@@ -3,7 +3,6 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.script;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -17,10 +16,8 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingetonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class EscapedCharactersTest {
 
-    private static final String DTO = "demo._default_transferobjecttypes.entities.";
     public static final String OUTPUT = "output";
     public static final String ID_KEY = "__identifier";
 

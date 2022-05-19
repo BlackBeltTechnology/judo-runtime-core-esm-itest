@@ -121,7 +121,8 @@ public class InheritanceTest {
         final Payload bmw = runtimeFixture.getDao().create(companyType, Payload.map(
                 "name", "BMW"
         ), null);
-        final Payload vw = runtimeFixture.getDao().create(companyType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload vw = runtimeFixture.getDao().create(companyType, Payload.map(
                 "name", "VW"
         ), null);
 

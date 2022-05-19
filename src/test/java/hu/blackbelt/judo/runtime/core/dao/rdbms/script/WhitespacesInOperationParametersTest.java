@@ -19,7 +19,6 @@ import static org.junit.jupiter.api.Assertions.*;
 @Slf4j
 public class WhitespacesInOperationParametersTest {
 
-    private static final String DTO = "demo._default_transferobjecttypes.entities.";
     public static final String OUTPUT = "output";
     public static final String ID_KEY = "__identifier";
 

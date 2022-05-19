@@ -138,14 +138,16 @@ public class JudoRuntimeFixture {
     @Getter
     private Dialect dialect;
         
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     DAO dao;
     
     @Inject
     @Getter
     MetricsCollector metricsCollector;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     InstanceCollector instanceCollector;
 
@@ -157,7 +159,8 @@ public class JudoRuntimeFixture {
     @Getter
     VariableResolver variableResolver;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     IdentifierProvider idProvider;
 
     @Inject
@@ -172,7 +175,8 @@ public class JudoRuntimeFixture {
     @Getter
     DataTypeManager dataTypeManager;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     Sequence sequence;
 
@@ -180,7 +184,8 @@ public class JudoRuntimeFixture {
     @Getter
     RdbmsResolver rdbmsResolver;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     RdbmsParameterMapper rdbmsParameterMapper;
 
@@ -233,7 +238,8 @@ public class JudoRuntimeFixture {
         }
     }
 
-    public void init(Model model, JudoDatasourceFixture datasourceFixture) {
+    @SuppressWarnings("unchecked")
+	public void init(Model model, JudoDatasourceFixture datasourceFixture) {
 
         try {
             this.psmModel = createPsmModel(model);
@@ -358,7 +364,8 @@ public class JudoRuntimeFixture {
             });
 
             if (!sourceCodesByFqName.isEmpty()) {
-                Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
+                @SuppressWarnings("rawtypes")
+				Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
                         .classLoader(compositeClassLoader)
                         .useEclipseCompiler(true)
                         .compilationFiles(listjavaFileTree(sourceCodeDirectory))
@@ -373,7 +380,7 @@ public class JudoRuntimeFixture {
 
                 scriptModelResourceSupport.getStreamOfScriptBindingOperationBinding()
                         .forEach(binding -> {
-                            Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
+							Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
                                     .filter(clazz -> Function.class.isAssignableFrom(clazz))
                                     .filter(clazz -> clazz.getSimpleName().equalsIgnoreCase(binding.getOperationName()))
                                     .map(aClass -> {
@@ -388,7 +395,8 @@ public class JudoRuntimeFixture {
                             scripts.put(asmUtils.resolveOperation(operationFqName).get(), operationImplementation);
                             operationImplementations.put(binding.getOperationName(), operationImplementation);
 
-                            Class aClass = operationImplementation.getClass();
+                            @SuppressWarnings("rawtypes")
+							Class aClass = operationImplementation.getClass();
                             try {
                                 aClass.getMethod("setDao", DAO.class).invoke(operationImplementation, getDao());
                                 aClass.getMethod("setDispatcher", Dispatcher.class).invoke(operationImplementation, getDispatcher());

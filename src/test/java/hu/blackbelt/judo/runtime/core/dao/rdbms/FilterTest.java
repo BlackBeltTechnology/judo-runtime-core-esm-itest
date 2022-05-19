@@ -77,7 +77,8 @@ public class FilterTest {
         final NumericType doubleType = newNumericTypeBuilder().withName("Double").withPrecision(15).withScale(4).build();
         final BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
         final DateType dateType = newDateTypeBuilder().withName("Date").build();
-        final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
+        @SuppressWarnings("unused")
+		final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
         final Unit day = newDurationUnitBuilder().withName("day").withRateDividend(1.0).withRateDivisor(1.0).withUnitType(DurationType.DAY).build();
         final Measure time = newMeasureBuilder().withName("Time").withUnits(Arrays.asList(day)).build();
         final NumericType yearType = newNumericTypeBuilder().withName("Day").withPrecision(9).withScale(0).build();
@@ -212,7 +213,8 @@ public class FilterTest {
                 .filter(r -> "children".equals(r.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Children relation of Person not found in ASM model"));
-        final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
+        @SuppressWarnings("unused")
+		final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Email attribute not found"));
         final EAttribute firstNameOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "firstName".equals(a.getName()))
@@ -878,7 +880,8 @@ public class FilterTest {
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        @SuppressWarnings("unused")
+		final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info3 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #3: {}", info3);

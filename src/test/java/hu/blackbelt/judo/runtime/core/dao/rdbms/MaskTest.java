@@ -224,7 +224,8 @@ public class MaskTest {
         e1.getAsPayload("singleContainment").remove("__$created");
         e1.getAsCollectionPayload("manyContainment").stream().forEach(p -> p.remove("__$created"));
 
-        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        @SuppressWarnings("unused")
+		final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<UUID>builder()
                 .build());

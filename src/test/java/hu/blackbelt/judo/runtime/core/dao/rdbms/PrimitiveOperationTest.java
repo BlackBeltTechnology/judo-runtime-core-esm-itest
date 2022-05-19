@@ -8,7 +8,6 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -28,7 +27,6 @@ import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingetonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class PrimitiveOperationTest {
     public static final String ENTITY_NAME = "Entity";
     public static final String FQNAME = "demo._default_transferobjecttypes.entities." + ENTITY_NAME;

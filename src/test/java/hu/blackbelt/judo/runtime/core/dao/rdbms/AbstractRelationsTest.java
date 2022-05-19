@@ -20,7 +20,6 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
-import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
@@ -41,7 +40,6 @@ import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilder
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.*;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardinalityBuilder;
 import static hu.blackbelt.judo.runtime.core.dao.rdbms.executors.StatementExecutor.*;
-import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -97,7 +95,6 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * @enduml
  */
 
-@Slf4j
 public abstract class AbstractRelationsTest {
 
     private static final String MODEL_NAME = "relations";

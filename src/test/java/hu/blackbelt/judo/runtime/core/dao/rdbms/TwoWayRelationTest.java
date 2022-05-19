@@ -161,7 +161,8 @@ public class TwoWayRelationTest {
         final EClass bDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + B_DTO).get();
 
         final EReference bsOfA = aDto.getEAllReferences().stream().filter(a -> BS_OF_A.equals(a.getName())).findAny().get();
-        final EReference aOfB = bDto.getEAllReferences().stream().filter(a -> A_OF_B.equals(a.getName())).findAny().get();
+        @SuppressWarnings("unused")
+		final EReference aOfB = bDto.getEAllReferences().stream().filter(a -> A_OF_B.equals(a.getName())).findAny().get();
 
         log.debug("Saving a1...");
         final Payload savedA1 = testFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.<UUID>builder()

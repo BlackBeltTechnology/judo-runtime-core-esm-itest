@@ -194,7 +194,7 @@ public class ContainmentTest {
     @Test
     public void testContainmentCreatedBeforeContainer(JudoRuntimeFixture runtimeFixture) {
         Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).get();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().get();
+        // BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().get();
 
         EClass container1Type = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Container1").get();
         EClass containmentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Containment").get();
@@ -210,7 +210,8 @@ public class ContainmentTest {
         UUID containment5Id = create(runtimeFixture, containmentType, "C5", "C1Name", "C1Name");
 
         UUID containment2Id = create(runtimeFixture, containmentType, "C1");
-        UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass.apply("Containment"), containment2Id).get());
+        @SuppressWarnings("unused")
+		UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass.apply("Containment"), containment2Id).get());
 
         runtimeFixture.getDao().setReference(containment1Of1Reference, container1Id, Collections.singleton(containment1Id));
         runtimeFixture.getDao().setReference(containment1sOf1Reference, container1Id, Arrays.asList(containment1Id, containment5Id, d1Id, d2Id));

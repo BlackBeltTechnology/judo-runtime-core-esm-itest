@@ -222,7 +222,8 @@ public class RangeTest {
                 "breakfast", map(runtimeFixture.getIdProvider().getName(), firstRangeOption)
         ), null);
         log.debug("Saved basket: {}", basket);
-        final UUID basketId = basket.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+        @SuppressWarnings("unused")
+		final UUID basketId = basket.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
         assertThat(basket.getAsPayload("breakfast").getAs(UUID.class, runtimeFixture.getIdProvider().getName()), equalTo(firstRangeOption));
 
         List<Payload> range = runtimeFixture.getDao().getAllReferencedInstancesOf(rangeInFruit, rangeInFruit.getEReferenceType());
@@ -255,7 +256,8 @@ public class RangeTest {
         runtimeFixture.getDao().delete(appleType, galaAppleId);
 
         try {
-            final Payload basket = runtimeFixture.getDao().create(basketType, map(
+            @SuppressWarnings("unused")
+			final Payload basket = runtimeFixture.getDao().create(basketType, map(
                     "breakfast", map(runtimeFixture.getIdProvider().getName(), galaAppleId)
             ), null);
             fail();
@@ -486,10 +488,12 @@ public class RangeTest {
 
         final EClass planetEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Planet").get();
         final EClass creatureEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Creature").get();
-        final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").get();
+        @SuppressWarnings("unused")
+		final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").get();
         final EReference referenceToCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#creatures").get();
         final EReference referenceSelectableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#visitors").get();
-        final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").get();
+        @SuppressWarnings("unused")
+		final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").get();
 
         final Payload planetPayload = runtimeFixture.getDao().create(
                 planetEClass, Payload.map("name", "Venus"), null);
@@ -507,7 +511,8 @@ public class RangeTest {
                 planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()),
                 ImmutableList.of(creaturePayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())));
 
-        Collection<Payload> availableCreatures = runtimeFixture.getDao().getByIdentifier(planetEClass,
+        @SuppressWarnings("unchecked")
+		Collection<Payload> availableCreatures = runtimeFixture.getDao().getByIdentifier(planetEClass,
                 planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).get().getAs(Collection.class, "availableVisitors");
 
         Collection<Payload> selectableCreatures = runtimeFixture.getDao().getRangeOf(referenceSelectableCreature, creaturePayload,
