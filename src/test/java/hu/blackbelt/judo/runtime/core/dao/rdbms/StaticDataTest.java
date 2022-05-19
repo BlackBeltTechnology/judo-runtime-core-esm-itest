@@ -11,7 +11,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -39,7 +39,7 @@ import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class StaticDataTest {
@@ -414,7 +414,7 @@ public class StaticDataTest {
                         .build())
                 .build());
         log.debug("Mapped1: {}", mapped1Result);
-        mapped1Result.stream().forEach(result -> checkStaticFeatures(result, a, d));
+        mapped1Result.forEach(result -> checkStaticFeatures(result, a, d));
         assertThat(mapped1Result, hasSize(4));
         assertThat(mapped1Result.get(0).getAs(String.class, "name"), equalTo("d"));
         assertThat(mapped1Result.get(1).getAs(String.class, "name"), equalTo("c"));
@@ -429,7 +429,7 @@ public class StaticDataTest {
                         .build())
                 .build());
         log.debug("Mapped2: {}", mapped2Result);
-        mapped2Result.stream().forEach(result -> checkStaticFeatures(result, a, d));
+        mapped2Result.forEach(result -> checkStaticFeatures(result, a, d));
         assertThat(mapped2Result, hasSize(2));
         assertThat(mapped2Result.get(0).getAs(String.class, "name"), equalTo("a"));
         assertThat(mapped2Result.get(1).getAs(String.class, "name"), equalTo("d"));
@@ -510,9 +510,9 @@ public class StaticDataTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass referencedType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Referenced").get();
-        final EClass referrerType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Referrer").get();
-        final EClass testerType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Tester").get();
+        final EClass referencedType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Referenced").orElseThrow();
+        final EClass referrerType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Referrer").orElseThrow();
+        final EClass testerType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Tester").orElseThrow();
 
         final Payload a = runtimeFixture.getDao().create(referencedType, Payload.map("name", "A"), null);
         final UUID aId = a.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -526,7 +526,7 @@ public class StaticDataTest {
 
         final List<Payload> referencedList = runtimeFixture.getDao().search(testerType, DAO.QueryCustomizer.<UUID>builder()
                         .orderBy(DAO.OrderBy.builder()
-                                .attribute(testerType.getEAllAttributes().stream().filter(attr -> "name".equals(attr.getName())).findAny().get())
+                                .attribute(testerType.getEAllAttributes().stream().filter(attr -> "name".equals(attr.getName())).findAny().orElseThrow())
                                 .descending(true)
                                 .build())
                         .seek(DAO.Seek.builder()

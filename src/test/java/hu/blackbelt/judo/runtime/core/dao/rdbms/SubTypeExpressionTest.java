@@ -14,7 +14,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -34,7 +34,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class SubTypeExpressionTest {
@@ -127,20 +127,20 @@ public class SubTypeExpressionTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testRange(JudoRuntimeFixture runtimeFixture) {
-        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").get();
-        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").get();
-        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").get();
-        final EClass storeType = runtimeFixture.getAsmUtils().getClassByFQName(getModelName() + ".Store").get();
-        final EReference allApplesReference = storeType.getEAllReferences().stream().filter(r -> "allApples".equals(r.getName())).findAny().get();
-        final EReference galaApplesReference = storeType.getEAllReferences().stream().filter(r -> "galaApples".equals(r.getName())).findAny().get();
-        final EReference galaFruitsReference = storeType.getEAllReferences().stream().filter(r -> "galaFruits".equals(r.getName())).findAny().get();
-        final EReference galaAppleFruitsReference = storeType.getEAllReferences().stream().filter(r -> "galaAppleFruits".equals(r.getName())).findAny().get();
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").orElseThrow();
+        final EClass storeType = runtimeFixture.getAsmUtils().getClassByFQName(getModelName() + ".Store").orElseThrow();
+        final EReference allApplesReference = storeType.getEAllReferences().stream().filter(r -> "allApples".equals(r.getName())).findAny().orElseThrow();
+        final EReference galaApplesReference = storeType.getEAllReferences().stream().filter(r -> "galaApples".equals(r.getName())).findAny().orElseThrow();
+        final EReference galaFruitsReference = storeType.getEAllReferences().stream().filter(r -> "galaFruits".equals(r.getName())).findAny().orElseThrow();
+        final EReference galaAppleFruitsReference = storeType.getEAllReferences().stream().filter(r -> "galaAppleFruits".equals(r.getName())).findAny().orElseThrow();
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"

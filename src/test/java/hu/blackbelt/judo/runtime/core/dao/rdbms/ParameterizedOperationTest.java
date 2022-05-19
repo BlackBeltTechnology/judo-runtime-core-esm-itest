@@ -19,7 +19,7 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.NumericTypeBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -42,7 +42,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class ParameterizedOperationTest {
@@ -118,7 +118,7 @@ public class ParameterizedOperationTest {
         runtimeFixture.init(model, datasourceFixture);
         Assertions.assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
 
         final Payload aInstance =
                 runtimeFixture.getDao().create(aEClass, Payload.map("required", 999), DAO.QueryCustomizer.<UUID>builder().build());

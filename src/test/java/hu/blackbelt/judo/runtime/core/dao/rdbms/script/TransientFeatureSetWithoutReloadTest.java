@@ -21,12 +21,11 @@ import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class TransientFeatureSetWithoutReloadTest {
 
     public static final String OUTPUT = "output";
-    public static final String ID_KEY = "__identifier";
 
     private static final StringType STRING_TYPE = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
@@ -48,7 +47,7 @@ public class TransientFeatureSetWithoutReloadTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }

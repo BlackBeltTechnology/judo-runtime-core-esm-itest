@@ -6,7 +6,7 @@ import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.model.northwind.Demo;
 import org.eclipse.emf.ecore.EAttribute;
@@ -21,7 +21,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
 public class RdbmsResolverTest {
@@ -34,7 +34,7 @@ public class RdbmsResolverTest {
 
     protected Model getPsmModel() {
         PsmModel psmModel = new Demo().fullDemo();
-        return PsmModelResourceSupport.psmModelResourceSupportBuilder().resourceSet(psmModel.getResourceSet()).uri(psmModel.getUri()).build().getStreamOf(Model.class).findFirst().get();
+        return PsmModelResourceSupport.psmModelResourceSupportBuilder().resourceSet(psmModel.getResourceSet()).uri(psmModel.getUri()).build().getStreamOf(Model.class).findFirst().orElseThrow();
     }
 
     @BeforeAll
@@ -44,14 +44,14 @@ public class RdbmsResolverTest {
     }
 
     @AfterAll
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testSqlTableName(JudoRuntimeFixture runtimeFixture) {
         Optional<EClass> categoryInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_ENTITY_CATEGORY);
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsTable(categoryInfoClass.get()).getSqlName(), equalTo("T_ENTITIES_CATEGORY"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsTable(categoryInfoClass.orElseThrow()).getSqlName(), equalTo("T_ENTITIES_CATEGORY"));
     }
 
     @Test
@@ -59,7 +59,7 @@ public class RdbmsResolverTest {
         EAttribute categoryName = runtimeFixture.getAsmUtils().all(EAttribute.class)
                 .filter(a -> AsmUtils.getAttributeFQName(a).equals("demo.entities.Category#categoryName"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsField(categoryName).getSqlName(), equalTo("C_CATEGORYNAME"));
     }
@@ -69,7 +69,7 @@ public class RdbmsResolverTest {
         EReference product = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.OrderDetail#product"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsField(product).getSqlName(), equalTo("C_PRODUCT_ID"));
     }
@@ -79,12 +79,12 @@ public class RdbmsResolverTest {
         EReference manufacturedProducts = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.Company#manufacturedProducts"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         EReference manufacturers = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.Product#manufacturers"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(manufacturedProducts).getSqlName(), equalTo("C_MANUFCTURDPRDCTS_ID"));
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(manufacturers).getSqlName(), equalTo("C_MANUFACTURERS_ID"));
@@ -98,7 +98,7 @@ public class RdbmsResolverTest {
         EReference employees = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.PaymentList#employees"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(employees).getSqlName(), equalTo("C_EMPLOYEES_ID1"));
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(employees).getSqlName(), equalTo("EMPLOYEES_T_ENTITIES_PAYMENTLIST_ID2"));
@@ -109,12 +109,12 @@ public class RdbmsResolverTest {
         EReference manufacturedProducts = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.Company#manufacturedProducts"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         EReference manufacturers = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.Product#manufacturers"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturedProducts).getSqlName(), equalTo("T_ENTITIS_PRODUCT_MANUFCTURDPRDCTS_ENTITIS_COMPANY_MANUFCTURRS"));
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturers).getSqlName(), equalTo("T_ENTITIS_PRODUCT_MANUFCTURDPRDCTS_ENTITIS_COMPANY_MANUFCTURRS"));
@@ -125,7 +125,7 @@ public class RdbmsResolverTest {
         EReference employees = runtimeFixture.getAsmUtils().all(EReference.class)
                 .filter(a -> AsmUtils.getReferenceFQName(a).equals("demo.entities.PaymentList#employees"))
                 .findFirst()
-                .get();
+                .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(employees).getSqlName(), equalTo("T_ENTITIES_PAYMENTLIST_EMPLOYEES"));
     }

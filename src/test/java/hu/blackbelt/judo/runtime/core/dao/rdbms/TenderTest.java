@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
@@ -39,7 +39,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class TenderTest {
@@ -255,12 +255,12 @@ public class TenderTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     private UUID createCompany(final String name) {
-        final EClass companyType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Company").get();
+        final EClass companyType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Company").orElseThrow();
 
         final Payload company = runtimeFixture.getDao().create(companyType, map(
                 "name", name
@@ -277,7 +277,7 @@ public class TenderTest {
     }
 
     private UUID createTender(final String subject) {
-        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").get();
+        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").orElseThrow();
 
         final Payload tender = runtimeFixture.getDao().create(tenderType, map(
                 "subject", subject
@@ -294,8 +294,8 @@ public class TenderTest {
     }
 
     private UUID createParticipant(final UUID tender, final UUID company, final int score) {
-        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").get();
-        final EReference participantsOfTender = tenderType.getEAllReferences().stream().filter(r -> "participants".equals(r.getName())).findAny().get();
+        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").orElseThrow();
+        final EReference participantsOfTender = tenderType.getEAllReferences().stream().filter(r -> "participants".equals(r.getName())).findAny().orElseThrow();
 
         final Payload participant = runtimeFixture.getDao().createNavigationInstanceAt(tender, participantsOfTender, map(
                 "company", map(runtimeFixture.getIdProvider().getName(), company),
@@ -307,7 +307,7 @@ public class TenderTest {
 
         final UUID participantId = participant.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        log.debug("Participant {} of tender {} with score {} created with ID: {}", new Object[]{company, tender, score, participantId});
+        log.debug("Participant {} of tender {} with score {} created with ID: {}", company, tender, score, participantId);
 
         return participantId;
     }
@@ -322,22 +322,22 @@ public class TenderTest {
 
     @Test
     public void testWindowing() {
-        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").get();
-        final EClass companyType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Company").get();
-        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").get();
+        final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").orElseThrow();
+        final EClass companyType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Company").orElseThrow();
+        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").orElseThrow();
 
-        final EReference winnerReference = tenderType.getEAllReferences().stream().filter(r -> "winner".equals(r.getName())).findAny().get();
-        final EReference winnersReference = tenderType.getEAllReferences().stream().filter(r -> "winners".equals(r.getName())).findAny().get();
-        final EReference customWinnerReference = tenderType.getEAllReferences().stream().filter(r -> "customWinner".equals(r.getName())).findAny().get();
-        final EReference customWinnersReference = tenderType.getEAllReferences().stream().filter(r -> "customWinners".equals(r.getName())).findAny().get();
-        final EReference topWinnerReference = apType.getEAllReferences().stream().filter(r -> "topWinner".equals(r.getName())).findAny().get();
-        final EReference topWinnersReference = apType.getEAllReferences().stream().filter(r -> "topWinners".equals(r.getName())).findAny().get();
-        final EReference allWinnersReference = apType.getEAllReferences().stream().filter(r -> "allWinners".equals(r.getName())).findAny().get();
-        final EReference lastCompaniesReference = apType.getEAllReferences().stream().filter(r -> "lastCompanies".equals(r.getName())).findAny().get();
-        final EReference tenderWinnerListReference = apType.getEAllReferences().stream().filter(r -> "tenderWinnerList".equals(r.getName())).findAny().get();
-        final EReference t1t3WinnersReference = apType.getEAllReferences().stream().filter(r -> "t1t3Winners".equals(r.getName())).findAny().get();
-        final EAttribute t1t3ExistsAttribute = apType.getEAllAttributes().stream().filter(r -> "t1t3Exist".equals(r.getName())).findAny().get();
-        final EAttribute tenderWinnerListCountAttribute = apType.getEAllAttributes().stream().filter(r -> "tenderWinnerListCount".equals(r.getName())).findAny().get();
+        final EReference winnerReference = tenderType.getEAllReferences().stream().filter(r -> "winner".equals(r.getName())).findAny().orElseThrow();
+        final EReference winnersReference = tenderType.getEAllReferences().stream().filter(r -> "winners".equals(r.getName())).findAny().orElseThrow();
+        final EReference customWinnerReference = tenderType.getEAllReferences().stream().filter(r -> "customWinner".equals(r.getName())).findAny().orElseThrow();
+        final EReference customWinnersReference = tenderType.getEAllReferences().stream().filter(r -> "customWinners".equals(r.getName())).findAny().orElseThrow();
+        final EReference topWinnerReference = apType.getEAllReferences().stream().filter(r -> "topWinner".equals(r.getName())).findAny().orElseThrow();
+        final EReference topWinnersReference = apType.getEAllReferences().stream().filter(r -> "topWinners".equals(r.getName())).findAny().orElseThrow();
+        final EReference allWinnersReference = apType.getEAllReferences().stream().filter(r -> "allWinners".equals(r.getName())).findAny().orElseThrow();
+        final EReference lastCompaniesReference = apType.getEAllReferences().stream().filter(r -> "lastCompanies".equals(r.getName())).findAny().orElseThrow();
+        final EReference tenderWinnerListReference = apType.getEAllReferences().stream().filter(r -> "tenderWinnerList".equals(r.getName())).findAny().orElseThrow();
+        final EReference t1t3WinnersReference = apType.getEAllReferences().stream().filter(r -> "t1t3Winners".equals(r.getName())).findAny().orElseThrow();
+        final EAttribute t1t3ExistsAttribute = apType.getEAllAttributes().stream().filter(r -> "t1t3Exist".equals(r.getName())).findAny().orElseThrow();
+        final EAttribute tenderWinnerListCountAttribute = apType.getEAllAttributes().stream().filter(r -> "tenderWinnerListCount".equals(r.getName())).findAny().orElseThrow();
 
         runtimeFixture.addCustomJoinDefinition(customWinnersReference, CustomJoinDefinition.builder()
                 .sourceIdParameterName("source_id")
@@ -391,21 +391,21 @@ public class TenderTest {
         final Optional<Payload> tender1 = runtimeFixture.getDao().getByIdentifier(tenderType, tenders.get(Tender.T1));
         assertTrue(tender1.isPresent());
 
-        log.debug("Tender1: {}", tender1.get());
+        log.debug("Tender1: {}", tender1.orElseThrow());
 
         final long start1 = System.currentTimeMillis();
-        final Optional<Payload> winnerOfTender1 = runtimeFixture.getDao().getNavigationResultAt(tender1.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
+        final Optional<Payload> winnerOfTender1 = runtimeFixture.getDao().getNavigationResultAt(tender1.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
         final long end1 = System.currentTimeMillis();
         final Optional<UUID> winnerIdOfTender1 = winnerOfTender1.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(winnerOfTender1.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(winnerIdOfTender1.get(), equalTo(companies.get(Company.COMPANY2)));
+        assertThat(winnerIdOfTender1.orElseThrow(), equalTo(companies.get(Company.COMPANY2)));
 
         final long start2 = System.currentTimeMillis();
-        final Optional<Payload> customWinnerOfTender1 = runtimeFixture.getDao().getNavigationResultAt(tender1.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnerReference).stream().findAny();
+        final Optional<Payload> customWinnerOfTender1 = runtimeFixture.getDao().getNavigationResultAt(tender1.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnerReference).stream().findAny();
         final long end2 = System.currentTimeMillis();
         final Optional<UUID> customWinnerIdOfTender1 = customWinnerOfTender1.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(customWinnerOfTender1.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(customWinnerIdOfTender1.get(), equalTo(companies.get(Company.COMPANY2)));
+        assertThat(customWinnerIdOfTender1.orElseThrow(), equalTo(companies.get(Company.COMPANY2)));
 
         if (TEST_AGGREGATIONS) {
             final Set<UUID> winnersIdsOfTender1 = tender1.filter(t -> t.get("winners") != null)
@@ -420,7 +420,7 @@ public class TenderTest {
                     .filter(t -> t.get("last") != null)
                     .map(t -> t.getAsPayload("last").getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
             assertThat(lastIdOfTender1.isPresent(), equalTo(Boolean.TRUE));
-            assertThat(lastIdOfTender1.get(), equalTo(companies.get(Company.COMPANY3)));
+            assertThat(lastIdOfTender1.orElseThrow(), equalTo(companies.get(Company.COMPANY3)));
             final Set<UUID> lastsIdsOfTender1 = tender1.filter(t -> t.get("lasts") != null)
                     .map(t -> t.getAsCollectionPayload("lasts").stream()
                             .map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
@@ -434,40 +434,40 @@ public class TenderTest {
         final Optional<Payload> tender2 = runtimeFixture.getDao().getByIdentifier(tenderType, tenders.get(Tender.T2));
         assertTrue(tender2.isPresent());
 
-        log.debug("Tender2: {}", tender2.get());
+        log.debug("Tender2: {}", tender2.orElseThrow());
 
-        final Optional<Payload> winnerOfTender2 = runtimeFixture.getDao().getNavigationResultAt(tender2.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
+        final Optional<Payload> winnerOfTender2 = runtimeFixture.getDao().getNavigationResultAt(tender2.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
         final Optional<UUID> winnerIdOfTender2 = winnerOfTender2.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(winnerOfTender2.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(winnerIdOfTender2.get(), equalTo(companies.get(Company.COMPANY3)));
+        assertThat(winnerIdOfTender2.orElseThrow(), equalTo(companies.get(Company.COMPANY3)));
 
         final Optional<Payload> tender3 = runtimeFixture.getDao().getByIdentifier(tenderType, tenders.get(Tender.T3));
         assertTrue(tender3.isPresent());
 
-        log.debug("Tender3: {}", tender3.get());
+        log.debug("Tender3: {}", tender3.orElseThrow());
 
         final long start3 = System.currentTimeMillis();
-        final Optional<Payload> winnerOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
+        final Optional<Payload> winnerOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnerReference).stream().findAny();
         final long end3 = System.currentTimeMillis();
         final Optional<UUID> winnerIdOfTender3 = winnerOfTender3.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(winnerOfTender3.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(winnerIdOfTender3.get(), anyOf(
+        assertThat(winnerIdOfTender3.orElseThrow(), anyOf(
                 equalTo(companies.get(Company.COMPANY3)),
                 equalTo(companies.get(Company.COMPANY7))
         ));
 
         final long start4 = System.currentTimeMillis();
-        final Optional<Payload> customWinnerOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnerReference).stream().findAny();
+        final Optional<Payload> customWinnerOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnerReference).stream().findAny();
         final long end4 = System.currentTimeMillis();
         final Optional<UUID> customWinnerIdOfTender3 = customWinnerOfTender3.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(customWinnerOfTender3.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(customWinnerIdOfTender3.get(), anyOf(
+        assertThat(customWinnerIdOfTender3.orElseThrow(), anyOf(
                 equalTo(companies.get(Company.COMPANY3)),
                 equalTo(companies.get(Company.COMPANY7))
         ));
 
         final long start5 = System.currentTimeMillis();
-        final List<Payload> winnersOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnersReference);
+        final List<Payload> winnersOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), winnersReference);
         final long end5 = System.currentTimeMillis();
         final Set<UUID> winnerIdsOfTender3 = winnersOfTender3.stream().map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(winnerIdsOfTender3, equalTo(ImmutableSet.of(
@@ -476,7 +476,7 @@ public class TenderTest {
         )));
 
         final long start6 = System.currentTimeMillis();
-        final List<Payload> customWinnersOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnersReference);
+        final List<Payload> customWinnersOfTender3 = runtimeFixture.getDao().getNavigationResultAt(tender3.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), customWinnersReference);
         final long end6 = System.currentTimeMillis();
         final Set<UUID> customWinnerIdsOfTender3 = customWinnersOfTender3.stream().map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(customWinnerIdsOfTender3, equalTo(ImmutableSet.of(
@@ -514,7 +514,7 @@ public class TenderTest {
         log.debug("Top winner: {}", topWinner);
         final Optional<UUID> topWinnerId = topWinner.map(winner -> winner.getAs(UUID.class, runtimeFixture.getIdProvider().getName()));
         assertThat(topWinner.isPresent(), equalTo(Boolean.TRUE));
-        assertThat(topWinnerId.get(), equalTo(companies.get(Company.COMPANY3)));
+        assertThat(topWinnerId.orElseThrow(), equalTo(companies.get(Company.COMPANY3)));
 
         final List<Payload> topWinners = runtimeFixture.getDao().getAllReferencedInstancesOf(topWinnersReference, companyType);
         log.debug("Top winners: {}", topWinners);
@@ -542,7 +542,7 @@ public class TenderTest {
         assertThat(tenderWinnerIds, equalTo(ImmutableSet.of(
                 companies.get(Company.COMPANY2),
                 companies.get(Company.COMPANY3),
-                winnerIdOfTender3.get()
+                winnerIdOfTender3.orElseThrow()
         )));
 
         final Payload tenderWinnerListCount = runtimeFixture.getDao().getStaticData(tenderWinnerListCountAttribute);
@@ -578,6 +578,6 @@ public class TenderTest {
         log.debug("Custom query times:\n" +
                 "  - Tender1.winner: {} / {}\n" +
                 "  - Tender3.winner: {} / {}\n" +
-                "  - Tender3.winners: {} / {}", new Object[] {end2 - start2, end1 - start1, end4 - start4, end3 - start3, end6 - start6, end5 - start5});
+                "  - Tender3.winners: {} / {}", end2 - start2, end1 - start1, end4 - start4, end3 - start3, end6 - start6, end5 - start5);
     }
 }

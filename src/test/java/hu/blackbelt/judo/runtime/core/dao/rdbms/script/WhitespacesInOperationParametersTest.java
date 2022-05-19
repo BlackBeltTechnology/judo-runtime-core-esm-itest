@@ -14,13 +14,12 @@ import java.util.function.Function;
 import static hu.blackbelt.judo.meta.psm.PsmTestModelBuilder.Cardinality.cardinality;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class WhitespacesInOperationParametersTest {
 
     public static final String OUTPUT = "output";
-    public static final String ID_KEY = "__identifier";
 
     public static Payload run(JudoRuntimeFixture fixture, String operationName, Payload exchange) {
         Function<Payload, Payload> operationImplementation =
@@ -40,7 +39,7 @@ public class WhitespacesInOperationParametersTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }

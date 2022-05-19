@@ -12,7 +12,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -32,7 +32,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class DoorsTest {
 
@@ -150,11 +150,11 @@ public class DoorsTest {
         runtimeFixture.init(getDefaultModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass division = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Division").get();
-        final EClass position = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Position").get();
-        final EClass employee = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Employee").get();
-        final EReference rangeOfDivisionsOfEmployee = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".entities.Employee#rangeOfDivisions").get();
-        final EAttribute nameOfDivision = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".entities.Division#name").get();
+        final EClass division = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Division").orElseThrow();
+        final EClass position = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Position").orElseThrow();
+        final EClass employee = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".entities.Employee").orElseThrow();
+        final EReference rangeOfDivisionsOfEmployee = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".entities.Employee#rangeOfDivisions").orElseThrow();
+        final EAttribute nameOfDivision = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".entities.Division#name").orElseThrow();
 
         final Payload d1 = runtimeFixture.getDao().create(division, Payload.map(
                 "name", "D1"

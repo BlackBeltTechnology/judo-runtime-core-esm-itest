@@ -19,7 +19,7 @@ import static hu.blackbelt.judo.meta.psm.PsmTestModelBuilder.Cardinality.cardina
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class DecimalTargetedIntegerDivisionTest {
 
@@ -45,7 +45,7 @@ public class DecimalTargetedIntegerDivisionTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }

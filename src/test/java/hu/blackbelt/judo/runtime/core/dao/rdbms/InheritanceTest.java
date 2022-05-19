@@ -9,7 +9,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -25,7 +25,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class InheritanceTest {
@@ -114,9 +114,9 @@ public class InheritanceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass companyType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Company").get();
-        final EClass carType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Car").get();
-        final EClass personType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Person").get();
+        final EClass companyType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Company").orElseThrow();
+        final EClass carType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Car").orElseThrow();
+        final EClass personType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Person").orElseThrow();
 
         final Payload bmw = runtimeFixture.getDao().create(companyType, Payload.map(
                 "name", "BMW"

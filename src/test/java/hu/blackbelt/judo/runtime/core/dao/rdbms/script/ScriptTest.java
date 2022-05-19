@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -53,7 +53,7 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class ScriptTest {
@@ -80,7 +80,7 @@ public class ScriptTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }
@@ -296,13 +296,13 @@ public class ScriptTest {
 
         Payload setRelationsResults = run(fixture, "setRelations", Payload.empty()).getAsPayload(OUTPUT);
         assertThat(setRelationsResults.getAsCollectionPayload("aResult").size(), is(3));
-        assertThat(setRelationsResults.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter(s -> "a1".equals(s)).count(), is(0L));
-        assertThat(setRelationsResults.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter(s -> "a3".equals(s)).count(), is(2L));
+        assertThat(setRelationsResults.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter("a1"::equals).count(), is(0L));
+        assertThat(setRelationsResults.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter("a3"::equals).count(), is(2L));
 
         Payload setContainmentsResult = run(fixture, "setContainments", Payload.empty()).getAsPayload(OUTPUT);
         assertThat(setContainmentsResult.getAsCollectionPayload("aResult").size(), is(2));
-        assertThat(setContainmentsResult.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter(s -> "a1".equals(s)).count(), is(0L));
-        assertThat(setContainmentsResult.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter(s -> "a2".equals(s)).count(), is(2L));
+        assertThat(setContainmentsResult.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter("a1"::equals).count(), is(0L));
+        assertThat(setContainmentsResult.getAsCollectionPayload("aResult").stream().map(p -> p.getAs(String.class, "name")).filter("a2"::equals).count(), is(2L));
         assertThat(setContainmentsResult.getAsCollectionPayload("aResult2").size(), is(2));
     }
 
@@ -2273,7 +2273,7 @@ public class ScriptTest {
                 "var demo::entities::Apple e = new demo::entities::Apple(name='apple')\n" +
                 "var immutable demo::entities::Apple ie = immutable e\n" +
                 "var demo::services::AppleInfo mutableIe = ie");
-        assertThrows(IllegalArgumentException.class, () -> modelBuilder.build());
+        assertThrows(IllegalArgumentException.class, modelBuilder::build);
     }
 
     @Test
@@ -2423,10 +2423,10 @@ public class ScriptTest {
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
         assertThat(output.getAs(Boolean.class, "comparison"), is(true));
-        assertThat(output.getAs(LocalDate.class, "date"), is(LocalDate.of(2019, 07, 18)));
-        assertThat(output.getAs(LocalDate.class, "date1"), is(LocalDate.of(2019, 07, 20)));
-        assertThat(output.getAs(LocalDate.class, "date2"), is(LocalDate.of(2019, 07, 19)));
-        assertThat(output.getAs(LocalDate.class, "date3"), is(LocalDate.of(2019, 07, 18)));
+        assertThat(output.getAs(LocalDate.class, "date"), is(LocalDate.of(2019, 7, 18)));
+        assertThat(output.getAs(LocalDate.class, "date1"), is(LocalDate.of(2019, 7, 20)));
+        assertThat(output.getAs(LocalDate.class, "date2"), is(LocalDate.of(2019, 7, 19)));
+        assertThat(output.getAs(LocalDate.class, "date3"), is(LocalDate.of(2019, 7, 18)));
         assertThat(output.getAs(BigInteger.class, "diff1"), is(BigInteger.valueOf(1)));
         assertThat(output.getAs(BigInteger.class, "diff2"), is(BigInteger.valueOf(-1440)));
     }

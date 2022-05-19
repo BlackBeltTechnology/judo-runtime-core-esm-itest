@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -37,7 +37,7 @@ import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class SchoolTest {
@@ -190,12 +190,12 @@ public class SchoolTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     private UUID createSchool(String name) {
-        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").get();
+        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
         Payload school = runtimeFixture.getDao().create(schoolType, map("name", name), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
@@ -204,8 +204,8 @@ public class SchoolTest {
     }
 
     private UUID createClass(String name, UUID schoolId) {
-        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").get();
-        EReference schoolClasses = schoolType.getEAllReferences().stream().filter(r -> "classes".equals(r.getName())).findAny().get();
+        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
+        EReference schoolClasses = schoolType.getEAllReferences().stream().filter(r -> "classes".equals(r.getName())).findAny().orElseThrow();
         Payload classPayload = runtimeFixture.getDao().createNavigationInstanceAt(schoolId, schoolClasses, map("name", name), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
@@ -215,8 +215,8 @@ public class SchoolTest {
     }
 
     private UUID createStudent(String name, double height, UUID classId) {
-        EClass classType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Class").get();
-        EReference classStudents = classType.getEAllReferences().stream().filter(r -> "students".equals(r.getName())).findAny().get();
+        EClass classType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Class").orElseThrow();
+        EReference classStudents = classType.getEAllReferences().stream().filter(r -> "students".equals(r.getName())).findAny().orElseThrow();
         Payload studentPayload = runtimeFixture.getDao().createNavigationInstanceAt(classId, classStudents, map("name", name, "height", height), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
@@ -226,8 +226,8 @@ public class SchoolTest {
     }
 
     private UUID createParent(String name, double height, int gender, UUID studentId) {
-        EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").get();
-        EReference studentParents = studentType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().get();
+        EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
+        EReference studentParents = studentType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().orElseThrow();
         Payload parentPayload = runtimeFixture.getDao().createNavigationInstanceAt(studentId, studentParents,
                 map("name", name, "height", height, "gender", gender), DAO.QueryCustomizer.<UUID>builder()
                         .mask(Collections.emptyMap())
@@ -257,18 +257,17 @@ public class SchoolTest {
         @SuppressWarnings("unused")
         UUID mother_1_2 = createParent("Mother/Student1/Class2", 150, 1, student_1_2);
 
-        EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").get();
-        EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").get();
-        EReference tallestStudentInEachClass = apType.getEAllReferences().stream().filter(r -> "tallestStudentInEachClass".equals(r.getName())).findAny().get();
-        List<Payload> tallestStudentInEachClassList = runtimeFixture.getDao().getAllReferencedInstancesOf(tallestStudentInEachClass, studentType).stream()
-                .collect(Collectors.toList());
+        EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").orElseThrow();
+        EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
+        EReference tallestStudentInEachClass = apType.getEAllReferences().stream().filter(r -> "tallestStudentInEachClass".equals(r.getName())).findAny().orElseThrow();
+        List<Payload> tallestStudentInEachClassList = new ArrayList<>(runtimeFixture.getDao().getAllReferencedInstancesOf(tallestStudentInEachClass, studentType));
         assertThat(tallestStudentInEachClassList, hasSize(2));
-        Payload tallestStudentInEachClassMotherHeightAvg = runtimeFixture.getDao().getStaticData(apType.getEAllAttributes().stream().filter(a -> "tallestStudentInEachClassMotherHeightAvg".equals(a.getName())).findAny().get());
-        Payload tallestStudentsInEachClassMotherHeightAvg = runtimeFixture.getDao().getStaticData(apType.getEAllAttributes().stream().filter(a -> "tallestStudentsInEachClassMotherHeightAvg".equals(a.getName())).findAny().get());
+        Payload tallestStudentInEachClassMotherHeightAvg = runtimeFixture.getDao().getStaticData(apType.getEAllAttributes().stream().filter(a -> "tallestStudentInEachClassMotherHeightAvg".equals(a.getName())).findAny().orElseThrow());
+        Payload tallestStudentsInEachClassMotherHeightAvg = runtimeFixture.getDao().getStaticData(apType.getEAllAttributes().stream().filter(a -> "tallestStudentsInEachClassMotherHeightAvg".equals(a.getName())).findAny().orElseThrow());
         assertThat(tallestStudentInEachClassMotherHeightAvg.getAs(Double.class, "tallestStudentInEachClassMotherHeightAvg"), is(165.0));
         assertThat(tallestStudentsInEachClassMotherHeightAvg.getAs(Double.class, "tallestStudentsInEachClassMotherHeightAvg"), is(170.0));
 
-        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").get();
+        EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
 
         long allSchoolQueryStart = System.currentTimeMillis();
         Payload school1Payload = runtimeFixture.getDao().getAllOf(schoolType).get(0);
@@ -276,10 +275,10 @@ public class SchoolTest {
         log.debug("School1: \n {} ", school1Payload);
         Collection<Payload> tallestStudentMothers = school1Payload.getAsCollectionPayload("tallestStudentMothers");
         assertThat(tallestStudentMothers.size(), is(2));
-        assertThat(tallestStudentMothers.stream().map(p -> p.getAs(Double.class, "height")).max(Double::compare).get(), is(180.0));
+        assertThat(tallestStudentMothers.stream().map(p -> p.getAs(Double.class, "height")).max(Double::compare).orElseThrow(), is(180.0));
 
         Collection<Payload> tallestStudentsMothers = school1Payload.getAsCollectionPayload("tallestStudentsMothers");
         assertThat(tallestStudentsMothers.size(), is(3));
-        assertThat(tallestStudentMothers.stream().map(p -> p.getAs(Double.class, "height")).min(Double::compare).get(), is(150.0));
+        assertThat(tallestStudentMothers.stream().map(p -> p.getAs(Double.class, "height")).min(Double::compare).orElseThrow(), is(150.0));
     }
 }

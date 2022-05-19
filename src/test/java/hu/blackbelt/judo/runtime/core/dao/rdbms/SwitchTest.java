@@ -12,7 +12,7 @@ import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +37,7 @@ import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class SwitchTest {
@@ -204,7 +204,7 @@ public class SwitchTest {
         final Integer integerValue = 10;
         final Double doubleValue = 3.1415;
         final LocalDate dateValue = LocalDate.of(2020, 10, 20);
-        final OffsetDateTime timestampValue = OffsetDateTime.of(2020, 10, 20, 16, 30, 05, 0, ZoneOffset.UTC);
+        final OffsetDateTime timestampValue = OffsetDateTime.of(2020, 10, 20, 16, 30, 5, 0, ZoneOffset.UTC);
 
         final Payload tester1 = runtimeFixture.getDao().create(testerType, Payload.map(
                 "rString", stringValue,

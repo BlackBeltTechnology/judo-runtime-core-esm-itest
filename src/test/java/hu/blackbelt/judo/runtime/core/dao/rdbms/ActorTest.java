@@ -17,7 +17,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -41,7 +41,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class ActorTest {
@@ -315,9 +315,9 @@ public class ActorTest {
         runtimeFixture.init(getEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass entityAType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".EntityA").get();
-        final EClass userType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".User").get();
-        final EReference asOfUserReference = userType.getEAllReferences().stream().filter(r -> AS.equals(r.getName())).findAny().get();
+        final EClass entityAType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".EntityA").orElseThrow();
+        final EClass userType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".User").orElseThrow();
+        final EReference asOfUserReference = userType.getEAllReferences().stream().filter(r -> AS.equals(r.getName())).findAny().orElseThrow();
 
         final Payload a1 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a1", GROUP, "Y"), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
@@ -364,7 +364,7 @@ public class ActorTest {
 
     @Test
     public void testActorWithMappedPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass actorWithMappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithMappedPrincipal").get();
+        final EClass actorWithMappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithMappedPrincipal").orElseThrow();
 
         final Principal user1 = getPrincipal(runtimeFixture, actorWithMappedPrincipalType, user1Id);
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithMappedPrincipalType), "AllAs", user1), runtimeFixture.getIdProvider()), equalTo(allAs));
@@ -379,7 +379,7 @@ public class ActorTest {
 
     @Test
     public void testActorWithEntityPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass actorWithEntityPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithEntityPrincipal").get();
+        final EClass actorWithEntityPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithEntityPrincipal").orElseThrow();
 
         final Principal user1 = getPrincipal(runtimeFixture, actorWithEntityPrincipalType, user1Id);
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithEntityPrincipalType), "AllAs", user1), runtimeFixture.getIdProvider()), equalTo(allAs));
@@ -394,16 +394,16 @@ public class ActorTest {
 
     @Test
     public void testActorWithUnmappedPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass actorWithUnmappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithUnmappedPrincipal").get();
+        final EClass actorWithUnmappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithUnmappedPrincipal").orElseThrow();
 
-        final Principal externalUser = getExternalPrincipal(runtimeFixture, actorWithUnmappedPrincipalType);
+        final Principal externalUser = getExternalPrincipal(actorWithUnmappedPrincipalType);
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithUnmappedPrincipalType), "AllAs", externalUser), runtimeFixture.getIdProvider()), equalTo(allAs));
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithUnmappedPrincipalType), "XAs", externalUser), runtimeFixture.getIdProvider()), equalTo(xAs));
     }
 
     @Test
     public void testActorWithoutPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass actorWithoutPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithoutPrincipal").get();
+        final EClass actorWithoutPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".ActorWithoutPrincipal").orElseThrow();
 
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithoutPrincipalType), "AllAs", null), runtimeFixture.getIdProvider()), equalTo(allAs));
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(actorWithoutPrincipalType), "XAs", null), runtimeFixture.getIdProvider()), equalTo(xAs));
@@ -411,23 +411,23 @@ public class ActorTest {
 
     @Test
     public void testAnonymousWithUnmappedPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass anonymousWithUnmappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AnonymousWithUnmappedPrincipal").get();
+        final EClass anonymousWithUnmappedPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AnonymousWithUnmappedPrincipal").orElseThrow();
 
-        final Principal externalUser = getExternalPrincipal(runtimeFixture, anonymousWithUnmappedPrincipalType);
+        final Principal externalUser = getExternalPrincipal(anonymousWithUnmappedPrincipalType);
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithUnmappedPrincipalType), "AllAs", externalUser), runtimeFixture.getIdProvider()), equalTo(allAs));
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithUnmappedPrincipalType), "XAs", externalUser), runtimeFixture.getIdProvider()), equalTo(xAs));
     }
 
     @Test
     public void testAnonymousWithoutPrincipal(JudoRuntimeFixture runtimeFixture) {
-        final EClass anonymousWithoutPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AnonymousWithoutPrincipal").get();
+        final EClass anonymousWithoutPrincipalType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AnonymousWithoutPrincipal").orElseThrow();
 
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithoutPrincipalType), "AllAs", null), runtimeFixture.getIdProvider()), equalTo(allAs));
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithoutPrincipalType), "XAs", null), runtimeFixture.getIdProvider()), equalTo(xAs));
     }
 
     private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, UUID id) {
-        final Payload actor = runtimeFixture.getDao().getByIdentifier(actorType, id).get();
+        final Payload actor = runtimeFixture.getDao().getByIdentifier(actorType, id).orElseThrow();
 
         return JudoPrincipal.builder().name(actor.getAs(String.class, EMAIL))
                 .attributes(actor)
@@ -435,7 +435,7 @@ public class ActorTest {
                 .build();
     }
 
-    private JudoPrincipal getExternalPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType) {
+    private JudoPrincipal getExternalPrincipal(EClass actorType) {
         return JudoPrincipal.builder().name("ExternalUser")
                 .attributes(Collections.emptyMap())
                 .client(AsmUtils.getClassifierFQName(actorType))
@@ -451,7 +451,7 @@ public class ActorTest {
 		final Collection<Payload> result = ((Collection<Map<String, Object>>) dispatcher
                 .callOperation(actorFqName + "#_list" + referenceName, exchange)
                 .get("output")).stream()
-                .map(p -> Payload.asPayload(p))
+                .map(Payload::asPayload)
                 .collect(Collectors.toList());
 
         log.debug("Result of {}._list{} by {}: {}", new Object[] {actorFqName, referenceName, principal != null ? principal.getName() : "ANONYMOUS", result});

@@ -13,7 +13,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -33,7 +33,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class EmbeddedFilterTest {
@@ -201,19 +201,19 @@ public class EmbeddedFilterTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testVariableInEmbeddedQuery(JudoRuntimeFixture runtimeFixture) {
-        final EClass bucketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Bucket").get();
-        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").get();
-        final EClass productType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Product").get();
-        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Tester").get();
-        final EReference otherItemsReference = itemType.getEReferences().stream().filter(r -> "otherItems".equals(r.getName())).findAny().get();
-        final EReference bucketsWithProduct1OfTester = testerType.getEReferences().stream().filter(r -> "bucketsWithProduct1".equals(r.getName())).findAny().get();
-        final EReference bucketsWithMainProduct1OfTester = testerType.getEReferences().stream().filter(r -> "bucketsWithMainProduct1".equals(r.getName())).findAny().get();
+        final EClass bucketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Bucket").orElseThrow();
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass productType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Product").orElseThrow();
+        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Tester").orElseThrow();
+        final EReference otherItemsReference = itemType.getEReferences().stream().filter(r -> "otherItems".equals(r.getName())).findAny().orElseThrow();
+        final EReference bucketsWithProduct1OfTester = testerType.getEReferences().stream().filter(r -> "bucketsWithProduct1".equals(r.getName())).findAny().orElseThrow();
+        final EReference bucketsWithMainProduct1OfTester = testerType.getEReferences().stream().filter(r -> "bucketsWithMainProduct1".equals(r.getName())).findAny().orElseThrow();
 
         final Payload product1 = runtimeFixture.getDao().create(productType, map(
                 "name", "Product1"
@@ -269,14 +269,14 @@ public class EmbeddedFilterTest {
 
         // TODO: add assertion
         assertThat(result1.isPresent(), is(true));
-        assertThat(result1.get().getAsCollectionPayload("items"), hasSize(3));
-        assertThat(result1.get().getAsCollectionPayload("product1Items"), hasSize(1));
-        assertThat(result1.get().getAsCollectionPayload("itemsHeavierThanBucketAvg"), hasSize(2));
-        assertThat(result1.get().getAsCollectionPayload("itemsHeavierThanAvg"), hasSize(1));
-//        assertThat(result1.get().getAsCollectionPayload("itemsHeavierThanAvgOfOthers1"), hasSize(1));
-//        assertThat(result1.get().getAsCollectionPayload("itemsHeavierThanAvgOfOthers2"), hasSize(1));
+        assertThat(result1.orElseThrow().getAsCollectionPayload("items"), hasSize(3));
+        assertThat(result1.orElseThrow().getAsCollectionPayload("product1Items"), hasSize(1));
+        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanBucketAvg"), hasSize(2));
+        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvg"), hasSize(1));
+//        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers1"), hasSize(1));
+//        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers2"), hasSize(1));
 
-        final UUID item1Of1Id = result1.get().getAsCollectionPayload("items").iterator().next().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final UUID item1Of1Id = result1.orElseThrow().getAsCollectionPayload("items").iterator().next().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final List<Payload> otherItems1 = runtimeFixture.getDao().getNavigationResultAt(item1Of1Id, otherItemsReference);
         log.debug("Other items of item #1 / bucket #1: {}", otherItems1);
 
@@ -285,12 +285,12 @@ public class EmbeddedFilterTest {
 
         // TODO: add assertion
         assertThat(result2.isPresent(), is(true));
-        assertThat(result2.get().getAsCollectionPayload("items"), hasSize(3));
-        assertThat(result2.get().getAsCollectionPayload("product1Items"), hasSize(0));
-        assertThat(result2.get().getAsCollectionPayload("itemsHeavierThanBucketAvg"), hasSize(1));
-        assertThat(result2.get().getAsCollectionPayload("itemsHeavierThanAvg"), hasSize(2));
-//        assertThat(result2.get().getAsCollectionPayload("itemsHeavierThanAvgOfOthers1"), hasSize(1));
-//        assertThat(result2.get().getAsCollectionPayload("itemsHeavierThanAvgOfOthers2"), hasSize(1));
+        assertThat(result2.orElseThrow().getAsCollectionPayload("items"), hasSize(3));
+        assertThat(result2.orElseThrow().getAsCollectionPayload("product1Items"), hasSize(0));
+        assertThat(result2.orElseThrow().getAsCollectionPayload("itemsHeavierThanBucketAvg"), hasSize(1));
+        assertThat(result2.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvg"), hasSize(2));
+//        assertThat(result2.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers1"), hasSize(1));
+//        assertThat(result2.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers2"), hasSize(1));
 
         final List<Payload> bucketsWithProduct1Result = runtimeFixture.getDao().getAllReferencedInstancesOf(bucketsWithProduct1OfTester, bucketsWithProduct1OfTester.getEReferenceType());
         log.debug("Buckets with Product1: {}", bucketsWithProduct1Result);

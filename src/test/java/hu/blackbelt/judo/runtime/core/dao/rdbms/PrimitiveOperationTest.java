@@ -7,7 +7,7 @@ import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -25,7 +25,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class PrimitiveOperationTest {
     public static final String ENTITY_NAME = "Entity";
@@ -37,7 +37,7 @@ public class PrimitiveOperationTest {
     }
 
     @Test
-    void testDateComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) throws Exception {
+    void testDateComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
                 //ATTRIBUTES
@@ -112,7 +112,7 @@ public class PrimitiveOperationTest {
     }
 
     @Test
-    void testTimestampComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) throws Exception {
+    void testTimestampComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
                 //ATTRIBUTES
@@ -747,7 +747,7 @@ public class PrimitiveOperationTest {
                 null
         );
 
-        Payload updateEntity = runtimeFixture.getDao().getByIdentifier(runtimeFixture.getAsmClass(FQNAME), id).get();
+        Payload updateEntity = runtimeFixture.getDao().getByIdentifier(runtimeFixture.getAsmClass(FQNAME), id).orElseThrow();
 
         assertNull(updateEntity.getAs(String.class, "description"));
     }
@@ -779,7 +779,7 @@ public class PrimitiveOperationTest {
                 null
         );
 
-        Payload updateEntity = runtimeFixture.getDao().getByIdentifier(runtimeFixture.getAsmClass(FQNAME), id).get();
+        Payload updateEntity = runtimeFixture.getDao().getByIdentifier(runtimeFixture.getAsmClass(FQNAME), id).orElseThrow();
 
         assertNull(updateEntity.getAs(String.class, "description"));
     }

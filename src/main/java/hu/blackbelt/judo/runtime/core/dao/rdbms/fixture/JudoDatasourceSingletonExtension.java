@@ -1,16 +1,16 @@
-	package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
+package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
 
 import org.junit.jupiter.api.extension.*;
 
 import javax.transaction.Status;
 
-public class JudoDatasourceSingetonExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback, ParameterResolver {
+public class JudoDatasourceSingletonExtension implements BeforeAllCallback, AfterAllCallback, BeforeEachCallback, AfterEachCallback, ParameterResolver {
 
-    private static JudoDatasourceFixture  rdbmsDatasourceFixture =  new JudoDatasourceFixture();
+    private static final JudoDatasourceFixture rdbmsDatasourceFixture = new JudoDatasourceFixture();
     private static boolean initialized = false;
 
     @Override
-    public void beforeAll(ExtensionContext context) throws Exception {
+    public void beforeAll(ExtensionContext context) {
         if (!initialized) {
             rdbmsDatasourceFixture.setupDatabase();
             rdbmsDatasourceFixture.prepareDatasources();
@@ -19,7 +19,7 @@ public class JudoDatasourceSingetonExtension implements BeforeAllCallback, After
     }
 
     @Override
-    public void afterAll(ExtensionContext context) throws Exception {
+    public void afterAll(ExtensionContext context) {
         // rdbmsDatasourceFixture.teardownDatasource();
     }
 
@@ -41,6 +41,6 @@ public class JudoDatasourceSingetonExtension implements BeforeAllCallback, After
     }
 
     @Override
-    public void beforeEach(ExtensionContext extensionContext) throws Exception {
+    public void beforeEach(ExtensionContext extensionContext) {
     }
 }

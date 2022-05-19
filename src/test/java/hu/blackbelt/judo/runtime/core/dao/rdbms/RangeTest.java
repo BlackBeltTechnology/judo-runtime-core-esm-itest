@@ -23,7 +23,7 @@ import hu.blackbelt.judo.runtime.core.exception.ValidationException;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -51,7 +51,7 @@ import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.junit.jupiter.api.Assertions.fail;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class RangeTest {
@@ -176,14 +176,14 @@ public class RangeTest {
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").get();
-        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").get();
-        final EClass basketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Basket").get();
-        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").get();
-        final EClass shelfType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Shelf").get();
-        final EReference breakfastInBasket = basketType.getEAllReferences().stream().filter(r -> "breakfast".equals(r.getName())).findAny().get();
-        final EReference rangeInFruit = fruitType.getEAllReferences().stream().filter(r -> "range".equals(r.getName())).findAny().get();
-        final EReference fruitsOnShelf = shelfType.getEAllReferences().stream().filter(r -> "fruits".equals(r.getName())).findAny().get();
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").orElseThrow();
+        final EClass basketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Basket").orElseThrow();
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+        final EClass shelfType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Shelf").orElseThrow();
+        final EReference breakfastInBasket = basketType.getEAllReferences().stream().filter(r -> "breakfast".equals(r.getName())).findAny().orElseThrow();
+        final EReference rangeInFruit = fruitType.getEAllReferences().stream().filter(r -> "range".equals(r.getName())).findAny().orElseThrow();
+        final EReference fruitsOnShelf = shelfType.getEAllReferences().stream().filter(r -> "fruits".equals(r.getName())).findAny().orElseThrow();
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
@@ -242,8 +242,8 @@ public class RangeTest {
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").get();
-        final EClass basketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Basket").get();
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass basketType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Basket").orElseThrow();
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
@@ -340,8 +340,8 @@ public class RangeTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass carType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Car").get();
-        final EReference spareWheelOfCarType = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Car#spareWheel").get();
+        final EClass carType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Car").orElseThrow();
+        final EReference spareWheelOfCarType = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Car#spareWheel").orElseThrow();
 
         final Payload car1 = runtimeFixture.getDao().create(carType, map(
                 "licensePlate", "ABC123",
@@ -486,14 +486,14 @@ public class RangeTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass planetEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Planet").get();
-        final EClass creatureEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Creature").get();
+        final EClass planetEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Planet").orElseThrow();
+        final EClass creatureEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Creature").orElseThrow();
         @SuppressWarnings("unused")
-		final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").get();
-        final EReference referenceToCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#creatures").get();
-        final EReference referenceSelectableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#visitors").get();
+		final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").orElseThrow();
+        final EReference referenceToCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#creatures").orElseThrow();
+        final EReference referenceSelectableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#visitors").orElseThrow();
         @SuppressWarnings("unused")
-		final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").get();
+		final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").orElseThrow();
 
         final Payload planetPayload = runtimeFixture.getDao().create(
                 planetEClass, Payload.map("name", "Venus"), null);
@@ -513,7 +513,7 @@ public class RangeTest {
 
         @SuppressWarnings("unchecked")
 		Collection<Payload> availableCreatures = runtimeFixture.getDao().getByIdentifier(planetEClass,
-                planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).get().getAs(Collection.class, "availableVisitors");
+                planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow().getAs(Collection.class, "availableVisitors");
 
         Collection<Payload> selectableCreatures = runtimeFixture.getDao().getRangeOf(referenceSelectableCreature, creaturePayload,
                 null);

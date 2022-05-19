@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.executors.StatementExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
@@ -38,7 +38,7 @@ import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class CastTest {
@@ -286,7 +286,7 @@ public class CastTest {
     }
 
     private UUID createApple(final AppleVariety appleVariety) {
-        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").get();
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
 
         final Payload apple = runtimeFixture.getDao().create(appleType, map(
                 "name", "Apple",
@@ -303,14 +303,14 @@ public class CastTest {
 
         final Optional<Payload> metadata = runtimeFixture.getDao().getMetadata(appleType, appleId);
         assertTrue(metadata.isPresent());
-        assertThat(metadata.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(appleId));
-        assertThat(metadata.get().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(appleType).get())));
+        assertThat(metadata.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(appleId));
+        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(appleType).orElseThrow())));
 
         return appleId;
     }
 
     private UUID createPear(final PearVariety pearVariety) {
-        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").get();
+        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").orElseThrow();
 
         final Payload pear = runtimeFixture.getDao().create(pearType, map(
                 "name", "Pear",
@@ -327,8 +327,8 @@ public class CastTest {
 
         final Optional<Payload> metadata = runtimeFixture.getDao().getMetadata(pearType, pearId);
         assertTrue(metadata.isPresent());
-        assertThat(metadata.get().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(pearId));
-        assertThat(metadata.get().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(pearType).get())));
+        assertThat(metadata.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(pearId));
+        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(pearType).orElseThrow())));
 
         return pearId;
     }
@@ -349,13 +349,13 @@ public class CastTest {
     @Test
     public void testCasting() {
         runtimeFixture.beginTransaction();
-        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").get();
-        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").get();
-        final EClass pinkLadyAppleType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".PinkLadyApple").get();
-        final EClass storeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Store").get();
-        final EReference allGalaApplesRelation = storeType.getEAllReferences().stream().filter(r -> "allGalaApples".equals(r.getName())).findAny().get();
-        final EReference allWilliamsPearRelation = storeType.getEAllReferences().stream().filter(r -> "allWilliamsPears".equals(r.getName())).findAny().get();
-        final EReference pinkLadyApplesRelation = storeType.getEAllReferences().stream().filter(r -> "pinkLadyApples".equals(r.getName())).findAny().get();
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass pinkLadyAppleType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".PinkLadyApple").orElseThrow();
+        final EClass storeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Store").orElseThrow();
+        final EReference allGalaApplesRelation = storeType.getEAllReferences().stream().filter(r -> "allGalaApples".equals(r.getName())).findAny().orElseThrow();
+        final EReference allWilliamsPearRelation = storeType.getEAllReferences().stream().filter(r -> "allWilliamsPears".equals(r.getName())).findAny().orElseThrow();
+        final EReference pinkLadyApplesRelation = storeType.getEAllReferences().stream().filter(r -> "pinkLadyApples".equals(r.getName())).findAny().orElseThrow();
 
         final Multimap<AppleVariety, UUID> applesByVarieties = HashMultimap.create();
         final Multimap<PearVariety, UUID> pearsByVarieties = HashMultimap.create();
@@ -471,6 +471,6 @@ public class CastTest {
 
         final Optional<Payload> unchangedPinkLadyApple = runtimeFixture.getDao().getByIdentifier(pinkLadyAppleType, newPinkLadyAppleId);
         assertTrue(unchangedPinkLadyApple.isPresent());
-        assertThat(unchangedPinkLadyApple.get(), equalTo(updatedPinkLadyApple));
+        assertThat(unchangedPinkLadyApple.orElseThrow(), equalTo(updatedPinkLadyApple));
     }
 }

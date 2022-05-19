@@ -15,10 +15,11 @@ import hu.blackbelt.judo.meta.psm.type.StringType;
 import hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders;
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceGraph;
+import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceReference;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -41,7 +42,7 @@ import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.*;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardinalityBuilder;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class RecursiveCompositionTest {
@@ -289,12 +290,12 @@ public class RecursiveCompositionTest {
     }
 
     private void testInsertGraph(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).get();
-        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).get();
-        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).get();
+        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).orElseThrow();
+        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).orElseThrow();
+        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).orElseThrow();
 
-        final EAttribute nameOfX = x.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().get();
-        final EAttribute nameOfY = y.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().get();
+        final EAttribute nameOfX = x.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().orElseThrow();
+        final EAttribute nameOfY = y.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().orElseThrow();
 
         runtimeFixture.getDao().create(p, getRecursiveContainmentSamplePayload(), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
@@ -324,7 +325,7 @@ public class RecursiveCompositionTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
@@ -332,15 +333,15 @@ public class RecursiveCompositionTest {
     public void testRecursiveInstanceCollector(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         testInsertGraph(runtimeFixture, datasourceFixture);
 
-        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).get();
-        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).get();
+        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).orElseThrow();
+        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).orElseThrow();
 
-        final EReference xOfX = x.getEAllReferences().stream().filter(r -> X.equals(r.getName())).findAny().get();
-        final EReference xsOfX = x.getEAllReferences().stream().filter(r -> XS.equals(r.getName())).findAny().get();
-        final EReference yOfX = x.getEAllReferences().stream().filter(r -> Y.equals(r.getName())).findAny().get();
-        final EReference ysOfX = x.getEAllReferences().stream().filter(r -> YS.equals(r.getName())).findAny().get();
-        final EReference xOfY = y.getEAllReferences().stream().filter(r -> X.equals(r.getName())).findAny().get();
-        final EReference xsOfY = y.getEAllReferences().stream().filter(r -> XS.equals(r.getName())).findAny().get();
+        final EReference xOfX = x.getEAllReferences().stream().filter(r -> X.equals(r.getName())).findAny().orElseThrow();
+        final EReference xsOfX = x.getEAllReferences().stream().filter(r -> XS.equals(r.getName())).findAny().orElseThrow();
+        final EReference yOfX = x.getEAllReferences().stream().filter(r -> Y.equals(r.getName())).findAny().orElseThrow();
+        final EReference ysOfX = x.getEAllReferences().stream().filter(r -> YS.equals(r.getName())).findAny().orElseThrow();
+        final EReference xOfY = y.getEAllReferences().stream().filter(r -> X.equals(r.getName())).findAny().orElseThrow();
+        final EReference xsOfY = y.getEAllReferences().stream().filter(r -> XS.equals(r.getName())).findAny().orElseThrow();
 
         final long startTs = System.currentTimeMillis();
         @SuppressWarnings("rawtypes")
@@ -355,28 +356,28 @@ public class RecursiveCompositionTest {
 
         final Optional<InstanceGraph<UUID>> resultX1 = Optional.ofNullable(graphs.get(ids.get(X1)));
         assertTrue(resultX1.isPresent());
-        assertEquals(resultX1.get().getId(), ids.get(X1));
+        assertEquals(resultX1.orElseThrow().getId(), ids.get(X1));
 
-        assertEquals(resultX1.get().getContainments().size(), 5);
-        assertEquals(resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX)).count(), 1);
-        assertEquals(resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX)).count(), 1);
-        assertEquals(resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX)).count(), 1);
-        assertEquals(resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX)).count(), 2);
+        assertEquals(resultX1.orElseThrow().getContainments().size(), 5);
+        assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX)).count(), 1);
+        assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX)).count(), 1);
+        assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX)).count(), 1);
+        assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX)).count(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX2 = resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
-                .filter(c -> ids.get(X2).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+                .filter(c -> ids.get(X2).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX6 = resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
-                .filter(c -> ids.get(X6).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX6 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+                .filter(c -> ids.get(X6).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY1 = resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
-                .filter(c -> ids.get(Y1).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY1 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+                .filter(c -> ids.get(Y1).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY2 = resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y2).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y2).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY3 = resultX1.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y3).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY3 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y3).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX2.isPresent());
         assertTrue(resultX6.isPresent());
@@ -384,121 +385,121 @@ public class RecursiveCompositionTest {
         assertTrue(resultY2.isPresent());
         assertTrue(resultY3.isPresent());
 
-        assertEquals(resultX2.get().getContainments().size(), 3);
-        assertEquals(resultX6.get().getContainments().size(), 1);
-        assertEquals(resultY1.get().getContainments().size(), 0);
-        assertEquals(resultY2.get().getContainments().size(), 0);
-        assertEquals(resultY3.get().getContainments().size(), 0);
+        assertEquals(resultX2.orElseThrow().getContainments().size(), 3);
+        assertEquals(resultX6.orElseThrow().getContainments().size(), 1);
+        assertEquals(resultY1.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultY2.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultY3.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX3 = resultX2.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
-                .filter(c -> ids.get(X3).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX3 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+                .filter(c -> ids.get(X3).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX4 = resultX2.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
-                .filter(c -> ids.get(X4).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX4 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+                .filter(c -> ids.get(X4).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX5 = resultX2.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
-                .filter(c -> ids.get(X5).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX5 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+                .filter(c -> ids.get(X5).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX3.isPresent());
         assertTrue(resultX4.isPresent());
         assertTrue(resultX5.isPresent());
 
-        assertEquals(resultX3.get().getContainments().size(), 0);
-        assertEquals(resultX4.get().getContainments().size(), 1);
-        assertEquals(resultX5.get().getContainments().size(), 0);
+        assertEquals(resultX3.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultX4.orElseThrow().getContainments().size(), 1);
+        assertEquals(resultX5.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultY4 = resultX4.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
-                .filter(c -> ids.get(Y4).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY4 = resultX4.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+                .filter(c -> ids.get(Y4).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY4.isPresent());
 
-        assertEquals(resultY4.get().getContainments().size(), 0);
+        assertEquals(resultY4.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX7 = resultX6.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
-                .filter(c -> ids.get(X7).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX7 = resultX6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+                .filter(c -> ids.get(X7).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX7.isPresent());
 
-        assertEquals(resultX7.get().getContainments().size(), 2);
+        assertEquals(resultX7.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX8 = resultX7.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
-                .filter(c -> ids.get(X8).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX8 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+                .filter(c -> ids.get(X8).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX9 = resultX7.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
-                .filter(c -> ids.get(X9).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX9 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+                .filter(c -> ids.get(X9).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX8.isPresent());
         assertTrue(resultX9.isPresent());
 
-        assertEquals(resultX8.get().getContainments().size(), 0);
-        assertEquals(resultX9.get().getContainments().size(), 2);
+        assertEquals(resultX8.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultX9.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultY5 = resultX9.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y5).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY5 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y5).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY6 = resultX9.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y6).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY6 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y6).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY5.isPresent());
         assertTrue(resultY6.isPresent());
 
-        assertEquals(resultY5.get().getContainments().size(), 1);
-        assertEquals(resultY6.get().getContainments().size(), 2);
+        assertEquals(resultY5.orElseThrow().getContainments().size(), 1);
+        assertEquals(resultY6.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX10 = resultY5.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
-                .filter(c -> ids.get(X10).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX10 = resultY5.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
+                .filter(c -> ids.get(X10).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX10.isPresent());
 
-        assertEquals(resultX10.get().getContainments().size(), 2);
+        assertEquals(resultX10.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultY7 = resultX10.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y7).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY7 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y7).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY8 = resultX10.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
-                .filter(c -> ids.get(Y8).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY8 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+                .filter(c -> ids.get(Y8).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY7.isPresent());
         assertTrue(resultY8.isPresent());
 
-        assertEquals(resultY7.get().getContainments().size(), 0);
-        assertEquals(resultY8.get().getContainments().size(), 1);
+        assertEquals(resultY7.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultY8.orElseThrow().getContainments().size(), 1);
 
-        final Optional<InstanceGraph<UUID>> resultX13 = resultY8.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
-                .filter(c -> ids.get(X13).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX13 = resultY8.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
+                .filter(c -> ids.get(X13).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX13.isPresent());
 
-        assertEquals(resultX13.get().getContainments().size(), 0);
+        assertEquals(resultX13.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX11 = resultY6.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
-                .filter(c -> ids.get(X11).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX11 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
+                .filter(c -> ids.get(X11).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX12 = resultY6.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
-                .filter(c -> ids.get(X12).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultX12 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
+                .filter(c -> ids.get(X12).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX11.isPresent());
         assertTrue(resultX12.isPresent());
 
-        assertEquals(resultX11.get().getContainments().size(), 0);
-        assertEquals(resultX12.get().getContainments().size(), 1);
+        assertEquals(resultX11.orElseThrow().getContainments().size(), 0);
+        assertEquals(resultX12.orElseThrow().getContainments().size(), 1);
 
-        final Optional<InstanceGraph<UUID>> resultY9 = resultX12.get().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
-                .filter(c -> ids.get(Y9).equals(c.getReferencedElement().getId())).map(c -> c.getReferencedElement())
+        final Optional<InstanceGraph<UUID>> resultY9 = resultX12.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+                .filter(c -> ids.get(Y9).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY9.isPresent());
 
-        assertEquals(resultY9.get().getContainments().size(), 0);
+        assertEquals(resultY9.orElseThrow().getContainments().size(), 0);
     }
 
     @Test
     public void testRecursiveDelete(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         testInsertGraph(runtimeFixture, datasourceFixture);
 
-        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).get();
-        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).get();
+        final EClass x = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_X).orElseThrow();
+        final EClass y = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_Y).orElseThrow();
 
-        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).get();
+        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).orElseThrow();
         runtimeFixture.getDao().delete(p, ids.get(X1));
 
         jdbcTemplate = new NamedParameterJdbcTemplate(datasourceFixture.getDataSource());
@@ -512,21 +513,21 @@ public class RecursiveCompositionTest {
     public void testRecursiveQuery(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         testInsertGraph(runtimeFixture, datasourceFixture);
 
-        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).get();
-        final EClass q = runtimeFixture.getAsmUtils().getClassByFQName(Q).get();
+        final EClass p = runtimeFixture.getAsmUtils().getClassByFQName(P).orElseThrow();
+        final EClass q = runtimeFixture.getAsmUtils().getClassByFQName(Q).orElseThrow();
 
         final long queryPrepared = System.currentTimeMillis();
-        final Map<String, Object> resultX1 = runtimeFixture.getDao().getByIdentifier(p, ids.get(X1)).get();
+        final Map<String, Object> resultX1 = runtimeFixture.getDao().getByIdentifier(p, ids.get(X1)).orElseThrow();
         final long queryCompleted = System.currentTimeMillis();
 
         log.debug("Query returned in {} ms:\n{}", (queryCompleted - queryPrepared), resultX1);
 
-        final EReference pOfP = p.getEAllReferences().stream().filter(r -> "p".equals(r.getName())).findAny().get();
-        final EReference psOfP = p.getEAllReferences().stream().filter(r -> "ps".equals(r.getName())).findAny().get();
-        final EReference qOfP = p.getEAllReferences().stream().filter(r -> "q".equals(r.getName())).findAny().get();
-        final EReference qsOfP = p.getEAllReferences().stream().filter(r -> "qs".equals(r.getName())).findAny().get();
-        final EReference pOfQ = q.getEAllReferences().stream().filter(r -> "p".equals(r.getName())).findAny().get();
-        final EReference psOfQ = q.getEAllReferences().stream().filter(r -> "ps".equals(r.getName())).findAny().get();
+        final EReference pOfP = p.getEAllReferences().stream().filter(r -> "p".equals(r.getName())).findAny().orElseThrow();
+        final EReference psOfP = p.getEAllReferences().stream().filter(r -> "ps".equals(r.getName())).findAny().orElseThrow();
+        final EReference qOfP = p.getEAllReferences().stream().filter(r -> "q".equals(r.getName())).findAny().orElseThrow();
+        final EReference qsOfP = p.getEAllReferences().stream().filter(r -> "qs".equals(r.getName())).findAny().orElseThrow();
+        final EReference pOfQ = q.getEAllReferences().stream().filter(r -> "p".equals(r.getName())).findAny().orElseThrow();
+        final EReference psOfQ = q.getEAllReferences().stream().filter(r -> "ps".equals(r.getName())).findAny().orElseThrow();
 
         assertEquals(ids.get(X1), resultX1.get(runtimeFixture.getIdProvider().getName()));
 

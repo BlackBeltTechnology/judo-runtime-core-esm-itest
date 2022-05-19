@@ -6,7 +6,7 @@ import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.hamcrest.Matcher;
@@ -22,7 +22,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class ParameterTest {
 
@@ -65,7 +65,7 @@ public class ParameterTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         assertData(runtimeFixture, eClass, Integer.class, "integer", 2);
         assertData(runtimeFixture, eClass, Boolean.class, "boolean1", false);
         assertData(runtimeFixture, eClass, Boolean.class, "boolean2", false);
@@ -76,7 +76,7 @@ public class ParameterTest {
         assertData(runtimeFixture, eClass, String.class, "stringUndefined", nullValue());
         assertData(runtimeFixture, eClass, OffsetDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-20T04:38:00+00:00"));
         assertData(runtimeFixture, eClass, LocalDate.class, "date", LocalDate.of(2020, 11, 20));
-        assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(17, 38, 01));
+        assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(17, 38, 1));
     }
 
     private void assertData(JudoRuntimeFixture runtimeFixture, EClass eClass, Class<?> resultClass, String attribute, Object expectedValue) {
@@ -89,7 +89,7 @@ public class ParameterTest {
     }
 
     private EAttribute getAttribute(EClass eClass, String currentDate) {
-        return eClass.getEAttributes().stream().filter(a -> a.getName().equals(currentDate)).findAny().get();
+        return eClass.getEAttributes().stream().filter(a -> a.getName().equals(currentDate)).findAny().orElseThrow();
     }
 
 }

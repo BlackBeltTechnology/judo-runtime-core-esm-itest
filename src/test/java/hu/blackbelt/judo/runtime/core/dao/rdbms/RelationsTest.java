@@ -11,7 +11,7 @@ import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceReference;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.executors.StatementExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @TestInstance(TestInstance.Lifecycle.PER_CLASS)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class RelationsTest extends AbstractRelationsTest {
@@ -263,11 +263,11 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         assertThat(J_1, equalTo(payload.getAsPayload(CON_B).getAsCollectionPayload(CON_ES).stream()
-                        .filter(p -> E_1.equals(p.getAs(String.class, REF_ID))).findFirst().get()
+                        .filter(p -> E_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow()
                 .getAsPayload(CON_J).get(REF_ID)));
 
         assertThat(payload.getAsPayload(CON_B).getAsCollectionPayload(CON_ES).stream()
-                        .filter(p -> E_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_KS),
+                        .filter(p -> E_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_KS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, K_1),
                         hasEntry(REF_ID, K_2)
@@ -275,11 +275,11 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         assertThat(J_2, equalTo(payload.getAsPayload(CON_B).getAsCollectionPayload(CON_ES).stream()
-                .filter(p -> E_2.equals(p.getAs(String.class, REF_ID))).findFirst().get()
+                .filter(p -> E_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow()
                 .getAsPayload(CON_J).get(REF_ID)));
 
         assertThat(payload.getAsPayload(CON_B).getAsCollectionPayload(CON_ES).stream()
-                        .filter(p -> E_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_KS),
+                        .filter(p -> E_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_KS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, K_3),
                         hasEntry(REF_ID, K_4)
@@ -287,78 +287,78 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         assertThat(F_1, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).get(REF_ID)));
+                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).get(REF_ID)));
 
         assertThat(L_1, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).getAsPayload(CON_L).get(REF_ID)));
+                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).getAsPayload(CON_L).get(REF_ID)));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).getAsCollectionPayload(CON_MS),
+                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).getAsCollectionPayload(CON_MS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, M_1),
                         hasEntry(REF_ID, M_2)
                 ));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                        .filter(p -> G_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_OS),
+                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                        .filter(p -> G_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_OS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, O_1),
                         hasEntry(REF_ID, O_2)
                 ));
 
         assertThat(N_1, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                        .filter(p -> G_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_N).get(REF_ID)));
+                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                        .filter(p -> G_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_N).get(REF_ID)));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                        .filter(p -> G_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_OS),
+                        .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                        .filter(p -> G_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_OS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, O_3),
                         hasEntry(REF_ID, O_4)
                 ));
 
         assertThat(N_2, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                .filter(p -> G_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_N).get(REF_ID)));
+                .filter(p -> C_1.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                .filter(p -> G_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_N).get(REF_ID)));
 
         assertThat(F_2, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).get(REF_ID)));
+                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).get(REF_ID)));
 
         assertThat(L_2, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).getAsPayload(CON_L).get(REF_ID)));
+                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).getAsPayload(CON_L).get(REF_ID)));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_F).getAsCollectionPayload(CON_MS),
+                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_F).getAsCollectionPayload(CON_MS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, M_3),
                         hasEntry(REF_ID, M_4)
                 ));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                        .filter(p -> G_3.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_OS),
+                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                        .filter(p -> G_3.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_OS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, O_5),
                         hasEntry(REF_ID, O_6)
                 ));
 
         assertThat(N_3, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                .filter(p -> G_3.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_N).get(REF_ID)));
+                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                .filter(p -> G_3.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_N).get(REF_ID)));
 
         assertThat(payload.getAsCollectionPayload(CON_CS).stream()
-                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                        .filter(p -> G_4.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_OS),
+                        .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                        .filter(p -> G_4.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_OS),
                 containsInAnyOrder(
                         hasEntry(REF_ID, O_7),
                         hasEntry(REF_ID, O_8)
                 ));
 
         assertThat(N_4, equalTo(payload.getAsCollectionPayload(CON_CS).stream()
-                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsCollectionPayload(CON_GS).stream()
-                .filter(p -> G_4.equals(p.getAs(String.class, REF_ID))).findFirst().get().getAsPayload(CON_N).get(REF_ID)));
+                .filter(p -> C_2.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsCollectionPayload(CON_GS).stream()
+                .filter(p -> G_4.equals(p.getAs(String.class, REF_ID))).findFirst().orElseThrow().getAsPayload(CON_N).get(REF_ID)));
 
         a_1_id = (UUID) payload.get(runtimeFixture.getIdProvider().getName());
 
@@ -518,9 +518,7 @@ public class RelationsTest extends AbstractRelationsTest {
     public Payload getExpectedResult(Map<UUID, String> updatedNames) {
         TestDataHolder t = new TestDataHolder();
 
-        updatedNames.entrySet().stream().forEach(e -> {
-            t.byId(e.getKey()).setName(e.getValue());
-        });
+        updatedNames.forEach((key, value) -> t.byId(key).setName(value));
 
         return Payload.asPayload(ImmutableMap.<String, Object>builder()
                 .put(uuid.getName(), a_1_id)
@@ -710,17 +708,17 @@ public class RelationsTest extends AbstractRelationsTest {
                 a3_mm_2_1_id, a3_mm_2_2_id, a3_oo_id)
                 .forEach(id -> dao().delete(a3M, id));
 
-        ImmutableSet.of(a4_1_id, a4_2_id).stream().forEach(id -> dao().delete(a4M, id));
-        ImmutableSet.of(a6_mo_1_id, a6_mo_2_id, a6_oo_1_id, a6_oo_2_id).stream().forEach(id -> dao().delete(a6M, id));
+        ImmutableSet.of(a4_1_id, a4_2_id).forEach(id -> dao().delete(a4M, id));
+        ImmutableSet.of(a6_mo_1_id, a6_mo_2_id, a6_oo_1_id, a6_oo_2_id).forEach(id -> dao().delete(a6M, id));
 
-        ImmutableSet.of(b1_1_id, b1_3_id).stream().forEach(id -> dao().delete(b1M, id));
-        ImmutableSet.of(b2_1_id, b2_3_id).stream().forEach(id -> dao().delete(b2M, id));
+        ImmutableSet.of(b1_1_id, b1_3_id).forEach(id -> dao().delete(b1M, id));
+        ImmutableSet.of(b2_1_id, b2_3_id).forEach(id -> dao().delete(b2M, id));
 
         ImmutableSet.of(b3_mo_1_id, b3_mo_2_id,
                 b3_om_1_id, b3_om_2_id,
                 b3_mm_1_1_id, b3_mm_1_2_id,
                 b3_mm_2_1_id, b3_mm_2_2_id,
-                b3_oo_id).stream().forEach(id ->
+                b3_oo_id).forEach(id ->
                 dao().delete(b3M, id));
 
         dao().delete(bM, b_2_id);
@@ -819,7 +817,7 @@ public class RelationsTest extends AbstractRelationsTest {
     @Test
     void testUpdate() {
         // Update call without any data update
-        Payload selectedPayload = dao().getByIdentifier(aM, a_1_id).get();
+        Payload selectedPayload = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         Payload result = dao().update(aM, Payload.asPayload(selectedPayload), null);
         Payload expectedPayload = getExpectedResult(ImmutableMap.of());
 
@@ -861,12 +859,12 @@ public class RelationsTest extends AbstractRelationsTest {
         // Remove single containment entity - with empty payload
         updatedPayload
                 .getAsPayload(CON_B)
-                .getAsCollectionPayload(CON_ES).stream().filter(e -> e.get(uuid.getName()).equals(e_1_id)).findFirst().get()
+                .getAsCollectionPayload(CON_ES).stream().filter(e -> e.get(uuid.getName()).equals(e_1_id)).findFirst().orElseThrow()
                 .put(CON_J, Payload.asPayload(ImmutableMap.of()));
 
         expectedPayload
                 .getAsPayload(CON_B)
-                .getAsCollectionPayload(CON_ES).stream().filter(e -> e.get(uuid.getName()).equals(e_1_id)).findFirst().get()
+                .getAsCollectionPayload(CON_ES).stream().filter(e -> e.get(uuid.getName()).equals(e_1_id)).findFirst().orElseThrow()
                 .put(CON_J, null);
 
         // Remove single containment entity and replace with a new one- with empty payload
@@ -940,14 +938,14 @@ public class RelationsTest extends AbstractRelationsTest {
         expectedPayload
                 .put(ASSOC_A4, map(uuid.getName(), a4_2_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(a4), NAME, A4_2));
 
-        result = dao().getByIdentifier(aM, a_1_id).get();
+        result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         assertThat(removeMetadata(result), equalTo(expectedPayload));
 
         // change reference a1_1.a4 back to a4_1
         dao().setReferencesOfReferencedInstancesOf(aRefMR, a4RefMR, a_1_id, Collections.singleton(a4_1_id));
         expectedPayload
                 .put(ASSOC_A4, map(uuid.getName(), a4_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(a4), NAME, A4_1));
-        result = dao().getByIdentifier(aM, a_1_id).get();
+        result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         assertThat(removeMetadata(result), equalTo(expectedPayload));
 
     }
@@ -995,7 +993,7 @@ public class RelationsTest extends AbstractRelationsTest {
 
         dao().removeAllReferencesOfReferencedInstancesOf(dMR, isMR, d_1_id, Collections.singleton(i_1_id));
 
-        Payload result = dao().getByIdentifier(aM, a_1_id).get();
+        Payload result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
 
         log.debug("Expected: " + expectedPayload);
         log.debug("Results:  " + result);
@@ -1045,7 +1043,7 @@ public class RelationsTest extends AbstractRelationsTest {
 
         dao().removeAllReferencesOfNavigationInstanceAt(b_1_id, dMR, isMR, d_1_id, Collections.singleton(i_1_id));
 
-        Payload result = dao().getByIdentifier(aM, a_1_id).get();
+        Payload result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
 
         log.debug("Expected: " + expectedPayload);
         log.debug("Results:  " + result);
@@ -1096,7 +1094,7 @@ public class RelationsTest extends AbstractRelationsTest {
 
         dao().removeReferences(isMR, d_1_id, ImmutableSet.of(i_1_id));
 
-        Payload result = dao().getByIdentifier(aM, a_1_id).get();
+        Payload result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
 
         log.debug("Expected: " + expectedPayload);
         log.debug("Results:  " + result);
@@ -1106,14 +1104,14 @@ public class RelationsTest extends AbstractRelationsTest {
 
     @Test
     void testQuery() {
-        final Payload result = dao().getByIdentifier(aM, a_1_id).get();
+        final Payload result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         final Payload expectedResult = getExpectedResult(ImmutableMap.of());
 
         log.debug("Expected: " + expectedResult);
         log.debug("Results:  " + result);
         assertThat(removeMetadata(result), equalTo(expectedResult));
 
-        final EReference csOfA = aM.getEAllReferences().stream().filter(r -> CON_CS.equals(r.getName())).findAny().get();
+        final EReference csOfA = aM.getEAllReferences().stream().filter(r -> CON_CS.equals(r.getName())).findAny().orElseThrow();
 
         // check "a1".cs relation
         final List<Payload> csOfA1 = dao().getNavigationResultAt(a_1_id, csOfA);
@@ -1175,7 +1173,7 @@ public class RelationsTest extends AbstractRelationsTest {
     }
 
     @Test
-    void testInstanceCollector(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    void testInstanceCollector(JudoRuntimeFixture runtimeFixture) {
         final long startTs = System.currentTimeMillis();
         @SuppressWarnings("rawtypes")
 		final InstanceCollector instanceCollector = runtimeFixture.getInstanceCollector();
@@ -1191,8 +1189,8 @@ public class RelationsTest extends AbstractRelationsTest {
         log.debug("References of a1: {}", graphs.get(a_1_id).getReferences());
         log.debug("Back references of a1: {}", graphs.get(a_1_id).getBackReferences());
 
-        log.debug("References of b1: {}", graphs.get(a_1_id).getContainments().stream().filter(containment -> b_1_id.equals(containment.getReferencedElement().getId())).findAny().get().getReferencedElement().getReferences());
-        log.debug("Back references of b1: {}", graphs.get(a_1_id).getContainments().stream().filter(containment -> b_1_id.equals(containment.getReferencedElement().getId())).findAny().get().getReferencedElement().getBackReferences());
+        log.debug("References of b1: {}", graphs.get(a_1_id).getContainments().stream().filter(containment -> b_1_id.equals(containment.getReferencedElement().getId())).findAny().orElseThrow().getReferencedElement().getReferences());
+        log.debug("Back references of b1: {}", graphs.get(a_1_id).getContainments().stream().filter(containment -> b_1_id.equals(containment.getReferencedElement().getId())).findAny().orElseThrow().getReferencedElement().getBackReferences());
 
         @SuppressWarnings("rawtypes")
 		final Matcher containmentsOfF1 = createContainmentGraphMatcher(CON_L, CON_MS, l_1_id, m_1_id, m_2_id,
@@ -1452,13 +1450,13 @@ public class RelationsTest extends AbstractRelationsTest {
         result.remove(StatementExecutor.ENTITY_UPDATE_USER_ID_MAP_KEY);
         result.remove(StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
-        result.entrySet().forEach(e -> {
-            if (e.getValue() instanceof Payload) {
-                result.put(e.getKey(), removeMetadata((Payload) e.getValue()));
-            } else if (e.getValue() instanceof Set) {
-                result.put(e.getKey(), ((Set<Payload>) e.getValue()).stream().map(i -> removeMetadata(i)).collect(Collectors.toSet()));
-            } else if (e.getValue() instanceof List) {
-                result.put(e.getKey(), ((List<Payload>) e.getValue()).stream().map(i -> removeMetadata(i)).collect(Collectors.toList()));
+        result.forEach((key, value) -> {
+            if (value instanceof Payload) {
+                result.put(key, removeMetadata((Payload) value));
+            } else if (value instanceof Set) {
+                result.put(key, ((Set<Payload>) value).stream().map(this::removeMetadata).collect(Collectors.toSet()));
+            } else if (value instanceof List) {
+                result.put(key, ((List<Payload>) value).stream().map(this::removeMetadata).collect(Collectors.toList()));
             }
         });
 

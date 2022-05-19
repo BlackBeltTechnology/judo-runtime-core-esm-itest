@@ -6,6 +6,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.ENamedElement;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -20,7 +21,7 @@ import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 public class FQNameTest {
 
@@ -46,7 +47,7 @@ public class FQNameTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }
@@ -115,11 +116,11 @@ public class FQNameTest {
 
         AsmUtils asmUtils = runtimeFixture.getAsmUtils();
 
-        EClass testerEClass = asmUtils.getClassByFQName(DTO + "Tester").get();
-        EClass testResultEClass = asmUtils.getClassByFQName(DTO + "TestResult").get();
+        EClass testerEClass = asmUtils.getClassByFQName(DTO + "Tester").orElseThrow();
+        EClass testResultEClass = asmUtils.getClassByFQName(DTO + "TestResult").orElseThrow();
 
         Map<String, EReference> testResultEReferences = testResultEClass.getEAllReferences().stream()
-                .collect(Collectors.toMap(r -> r.getName(), r -> r));
+                .collect(Collectors.toMap(ENamedElement::getName, r -> r));
 
         DAO<UUID> dao = runtimeFixture.getDao();
 
@@ -159,7 +160,7 @@ public class FQNameTest {
         Payload castResult = cast.get(0);
         assertThat(castResult.getAs(String.class, "name"), nullValue()); // AncientTester
         UUID castResultID = castResult.getAs(UUID.class, ID_KEY);
-        assertThat(dao.getByIdentifier(testerEClass, castResultID).get().getAs(String.class, "name"),
+        assertThat(dao.getByIdentifier(testerEClass, castResultID).orElseThrow().getAs(String.class, "name"),
                    equalTo("cherry"));
     }
 

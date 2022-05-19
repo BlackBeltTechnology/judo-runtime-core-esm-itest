@@ -10,7 +10,7 @@ import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -34,7 +34,7 @@ import static org.hamcrest.collection.IsMapContaining.hasEntry;
 import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class PersonWithParentsTest {
@@ -233,14 +233,14 @@ public class PersonWithParentsTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testWindowing(JudoRuntimeFixture runtimeFixture) {
-        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").get();
-        final EReference parents = personType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().get();
+        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
+        final EReference parents = personType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().orElseThrow();
 
         final Payload person1 = runtimeFixture.getDao().create(personType, map(
                 "name", "Person1",
@@ -311,44 +311,44 @@ public class PersonWithParentsTest {
         assertThat(people, hasSize(3));
         final Optional<Payload> person1Loaded = people.stream().filter(p -> Objects.equals(p.getAs(UUID.class, runtimeFixture.getIdProvider().getName()), person1Id)).findAny();
         assertTrue(person1Loaded.isPresent());
-        assertThat(person1Loaded.get().getAs(String.class, "motherName"), equalTo(mother1.getAs(String.class, "name")));
-        assertThat(person1Loaded.get().getAs(String.class, "fatherName"), equalTo(father1.getAs(String.class, "name")));
-        assertThat(person1Loaded.get().getAs(String.class, "grandMother1Name"), equalTo(grandMother1.getAs(String.class, "name")));
-        assertThat(person1Loaded.get().getAs(String.class, "greatGrandMother1Name"), equalTo(greatGrandMother1.getAs(String.class, "name")));
-        assertThat(person1Loaded.get().getAs(Boolean.class, "motherYoungerThanFather"), equalTo(Boolean.TRUE));
-        assertThat(person1Loaded.get().getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
-        assertThat(person1Loaded.get().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(father1Id)));
-        assertThat(person1Loaded.get().getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
-        assertThat(person1Loaded.get().getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
+        assertThat(person1Loaded.orElseThrow().getAs(String.class, "motherName"), equalTo(mother1.getAs(String.class, "name")));
+        assertThat(person1Loaded.orElseThrow().getAs(String.class, "fatherName"), equalTo(father1.getAs(String.class, "name")));
+        assertThat(person1Loaded.orElseThrow().getAs(String.class, "grandMother1Name"), equalTo(grandMother1.getAs(String.class, "name")));
+        assertThat(person1Loaded.orElseThrow().getAs(String.class, "greatGrandMother1Name"), equalTo(greatGrandMother1.getAs(String.class, "name")));
+        assertThat(person1Loaded.orElseThrow().getAs(Boolean.class, "motherYoungerThanFather"), equalTo(Boolean.TRUE));
+        assertThat(person1Loaded.orElseThrow().getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
+        assertThat(person1Loaded.orElseThrow().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(father1Id)));
+        assertThat(person1Loaded.orElseThrow().getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
+        assertThat(person1Loaded.orElseThrow().getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
 
         final Optional<Payload> person2Loaded = people.stream().filter(p -> Objects.equals(p.getAs(UUID.class, runtimeFixture.getIdProvider().getName()), person2Id)).findAny();
         assertTrue(person2Loaded.isPresent());
-        assertThat(person2Loaded.get().getAs(String.class, "motherName"), equalTo(mother1.getAs(String.class, "name")));
-        assertThat(person2Loaded.get().getAs(String.class, "fatherName"), equalTo(father1.getAs(String.class, "name")));
-        assertThat(person2Loaded.get().getAs(String.class, "grandMother1Name"), equalTo(grandMother1.getAs(String.class, "name")));
-        assertThat(person2Loaded.get().getAs(String.class, "greatGrandMother1Name"), equalTo(greatGrandMother1.getAs(String.class, "name")));
-        assertThat(person2Loaded.get().getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
-        assertThat(person2Loaded.get().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(father1Id)));
-        assertThat(person2Loaded.get().getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
-        assertThat(person2Loaded.get().getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
+        assertThat(person2Loaded.orElseThrow().getAs(String.class, "motherName"), equalTo(mother1.getAs(String.class, "name")));
+        assertThat(person2Loaded.orElseThrow().getAs(String.class, "fatherName"), equalTo(father1.getAs(String.class, "name")));
+        assertThat(person2Loaded.orElseThrow().getAs(String.class, "grandMother1Name"), equalTo(grandMother1.getAs(String.class, "name")));
+        assertThat(person2Loaded.orElseThrow().getAs(String.class, "greatGrandMother1Name"), equalTo(greatGrandMother1.getAs(String.class, "name")));
+        assertThat(person2Loaded.orElseThrow().getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
+        assertThat(person2Loaded.orElseThrow().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(father1Id)));
+        assertThat(person2Loaded.orElseThrow().getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
+        assertThat(person2Loaded.orElseThrow().getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
 
         final Optional<Payload> person3Loaded = people.stream().filter(p -> Objects.equals(p.getAs(UUID.class, runtimeFixture.getIdProvider().getName()), person3Id)).findAny();
         assertTrue(person3Loaded.isPresent());
-        assertThat(person3Loaded.get().getAs(String.class, "motherName"), nullValue());
-        assertThat(person3Loaded.get().getAs(String.class, "fatherName"), equalTo(person1.getAs(String.class, "name")));
-        assertThat(person3Loaded.get().getAs(String.class, "grandMother2Name"), equalTo(mother1.getAs(String.class, "name")));
-        assertThat(person3Loaded.get().getAs(String.class, "grandFather2Name"), equalTo(father1.getAs(String.class, "name")));
-        assertThat(person3Loaded.get().getAsPayload("mother"), nullValue());
-        assertThat(person3Loaded.get().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(person1Id)));
-        assertThat(person3Loaded.get().getAsPayload("father").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
-        assertThat(person3Loaded.get().getAsPayload("father").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
-        assertThat(person3Loaded.get().getAsPayload("father").getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
+        assertThat(person3Loaded.orElseThrow().getAs(String.class, "motherName"), nullValue());
+        assertThat(person3Loaded.orElseThrow().getAs(String.class, "fatherName"), equalTo(person1.getAs(String.class, "name")));
+        assertThat(person3Loaded.orElseThrow().getAs(String.class, "grandMother2Name"), equalTo(mother1.getAs(String.class, "name")));
+        assertThat(person3Loaded.orElseThrow().getAs(String.class, "grandFather2Name"), equalTo(father1.getAs(String.class, "name")));
+        assertThat(person3Loaded.orElseThrow().getAsPayload("mother"), nullValue());
+        assertThat(person3Loaded.orElseThrow().getAsPayload("father"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(person1Id)));
+        assertThat(person3Loaded.orElseThrow().getAsPayload("father").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(mother1Id)));
+        assertThat(person3Loaded.orElseThrow().getAsPayload("father").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(grandMother1Id)));
+        assertThat(person3Loaded.orElseThrow().getAsPayload("father").getAsPayload("mother").getAsPayload("mother").getAsPayload("mother"), hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo(greatGrandMother1Id)));
 
-        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").get();
-        final EReference womenReference = apType.getEAllReferences().stream().filter(r -> "women".equals(r.getName())).findAny().get();
-        final EReference mothersReference = apType.getEAllReferences().stream().filter(r -> "mothers".equals(r.getName())).findAny().get();
-        final EReference fathersReference = apType.getEAllReferences().stream().filter(r -> "fathers".equals(r.getName())).findAny().get();
-        final EReference peopleWithYoungerMotherThanFatherReference = apType.getEAllReferences().stream().filter(r -> "peopleWithYoungerMotherThanFather".equals(r.getName())).findAny().get();
+        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").orElseThrow();
+        final EReference womenReference = apType.getEAllReferences().stream().filter(r -> "women".equals(r.getName())).findAny().orElseThrow();
+        final EReference mothersReference = apType.getEAllReferences().stream().filter(r -> "mothers".equals(r.getName())).findAny().orElseThrow();
+        final EReference fathersReference = apType.getEAllReferences().stream().filter(r -> "fathers".equals(r.getName())).findAny().orElseThrow();
+        final EReference peopleWithYoungerMotherThanFatherReference = apType.getEAllReferences().stream().filter(r -> "peopleWithYoungerMotherThanFather".equals(r.getName())).findAny().orElseThrow();
 
         final Set<UUID> women = runtimeFixture.getDao().getAllReferencedInstancesOf(womenReference, personType).stream()
                 .map(c -> c.getAs(UUID.class, runtimeFixture.getIdProvider().getName()))

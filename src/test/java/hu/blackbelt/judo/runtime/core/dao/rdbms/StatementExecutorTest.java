@@ -10,7 +10,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.StringToGpsConverter;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.model.northwind.Demo;
 import hu.blackbelt.structured.map.proxy.MapHolder;
 import lombok.extern.slf4j.Slf4j;
@@ -34,7 +34,7 @@ import static hu.blackbelt.judo.sdk.query.Filter.THIS_NAME;
 import static hu.blackbelt.judo.sdk.query.StringFilter.matches;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class StatementExecutorTest {
@@ -56,7 +56,7 @@ public class StatementExecutorTest {
 
     protected Model getPsmModel() {
         PsmModel psmModel = new Demo().fullDemo();
-        return PsmModelResourceSupport.psmModelResourceSupportBuilder().resourceSet(psmModel.getResourceSet()).uri(psmModel.getUri()).build().getStreamOf(Model.class).findFirst().get();
+        return PsmModelResourceSupport.psmModelResourceSupportBuilder().resourceSet(psmModel.getResourceSet()).uri(psmModel.getUri()).build().getStreamOf(Model.class).findFirst().orElseThrow();
     }
 
     @BeforeEach
@@ -64,32 +64,32 @@ public class StatementExecutorTest {
         runtimeFixture.setIgnoreSdk(false);
         runtimeFixture.init(getPsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        final EDataType gpsType = runtimeFixture.getAsmUtils().resolve(DEMO_GPS_TYPE).map(dataType -> (EDataType) dataType).get();
+        final EDataType gpsType = runtimeFixture.getAsmUtils().resolve(DEMO_GPS_TYPE).map(dataType -> (EDataType) dataType).orElseThrow();
         runtimeFixture.getDataTypeManager().registerCustomType(gpsType, Gps.class.getName(), Collections.singleton(new StringToGpsConverter()));
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     private UUID init(JudoRuntimeFixture runtimeFixture) {
-        final EClass categoryInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).get();
+        final EClass categoryInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).orElseThrow();
 
         final Payload category1 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory1()).toMap()), null);
         @SuppressWarnings("unused")
 		final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
         final Payload category3 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory3()).toMap()), null);
 
-        final EClass shipperInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_SHIPPER_INFO).get();
+        final EClass shipperInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_SHIPPER_INFO).orElseThrow();
         final Payload shipper = runtimeFixture.getDao().create(shipperInfoClass, asPayload(((MapHolder) buildShipper()).toMap()), null);
 
-        final EClass productInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_PRODUCT_INFO).get();
+        final EClass productInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_PRODUCT_INFO).orElseThrow();
         final Payload product1 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct1(CategoryInfo.builder().with__identifier(category1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
         final Payload product2 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct2(CategoryInfo.builder().with__identifier(category3.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
         final Payload product3 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct3(CategoryInfo.builder().with__identifier(category1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
 
-        final EClass orderInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).get();
+        final EClass orderInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow();
         final Payload order = runtimeFixture.getDao().create(orderInfoClass, asPayload(((MapHolder) buildInternationalOrder(ShipperInfo.builder().with__identifier(shipper.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
                 ProductInfo.builder().with__identifier(product1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
                 ProductInfo.builder().with__identifier(product2.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
@@ -99,7 +99,7 @@ public class StatementExecutorTest {
     }
 
     private void cleanup(JudoRuntimeFixture runtimeFixture, final Collection<UUID> ids) {
-        final EClass orderInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_ORDER_INFO).get();
+        final EClass orderInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_ORDER_INFO).orElseThrow();
         ids.forEach(id -> runtimeFixture.getDao().delete(orderInfo, id));
     }
 
@@ -108,15 +108,15 @@ public class StatementExecutorTest {
     public void testSingleOrderInsertQueryDelete(JudoRuntimeFixture runtimeFixture) {
         final UUID id = init(runtimeFixture);
 
-        final EClass _internationalOrderInfoQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).get();
+        final EClass _internationalOrderInfoQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow();
 
-        final EClass _internalAP = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_INTERNAL_AP).get();
+        final EClass _internalAP = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_INTERNAL_AP).orElseThrow();
         final Optional<EReference> _lastTwoWeekOrders = _internalAP.getEAllReferences().stream().filter(r -> "LastTwoWeekOrders".equals(r.getName())).findAny();
 
         final long startTs = System.currentTimeMillis();
         final Collection<? extends Map<String, Object>> results;
         if (_lastTwoWeekOrders.isPresent()) {
-            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.get(), _lastTwoWeekOrders.get().getEReferenceType());
+            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.orElseThrow(), _lastTwoWeekOrders.orElseThrow().getEReferenceType());
         } else {
             results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.get(), _internationalOrderInfoQuery);
         }
@@ -162,49 +162,49 @@ public class StatementExecutorTest {
         final OrderItem expectedItem3 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(2);
         final OrderItem expectedItem4 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(3);
 
-        assertEquals(expectedItem1.getUnitPrice(), item1.get().get("unitPrice"));
-        assertEquals(expectedItem1.getQuantity(), item1.get().get("quantity"));
-        assertEquals(expectedItem1.getUnitPrice() * expectedItem1.getQuantity() * (1 - expectedItem1.getDiscount()), item1.get().get("price"));
-        assertEquals(expectedItem1.getDiscount(), item1.get().get("discount"));
-        assertEquals(buildProduct1(null).getProductName(), item1.get().get("productName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item1.get().get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item1.get().get("category")).get("categoryName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item1.get().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildProduct1(null).getProductName(), ((Map<String, Object>) item1.get().get("product")).get("productName"));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item1.get().get("product")).get("category")).get("categoryName"));
+        assertEquals(expectedItem1.getUnitPrice(), item1.orElseThrow().get("unitPrice"));
+        assertEquals(expectedItem1.getQuantity(), item1.orElseThrow().get("quantity"));
+        assertEquals(expectedItem1.getUnitPrice() * expectedItem1.getQuantity() * (1 - expectedItem1.getDiscount()), item1.orElseThrow().get("price"));
+        assertEquals(expectedItem1.getDiscount(), item1.orElseThrow().get("discount"));
+        assertEquals(buildProduct1(null).getProductName(), item1.orElseThrow().get("productName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item1.orElseThrow().get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item1.orElseThrow().get("category")).get("categoryName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item1.orElseThrow().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildProduct1(null).getProductName(), ((Map<String, Object>) item1.orElseThrow().get("product")).get("productName"));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item1.orElseThrow().get("product")).get("category")).get("categoryName"));
 
-        assertEquals(expectedItem2.getUnitPrice(), item2.get().get("unitPrice"));
-        assertEquals(expectedItem2.getQuantity(), item2.get().get("quantity"));
-        assertEquals(expectedItem2.getUnitPrice() * expectedItem2.getQuantity() * (1 - expectedItem2.getDiscount()), item2.get().get("price"));
-        assertEquals(expectedItem2.getDiscount(), item2.get().get("discount"));
-        assertEquals(buildProduct2(null).getProductName(), item2.get().get("productName"));
-        assertEquals(category3Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item2.get().get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildCategory3().getCategoryName(), ((Map<String, Object>) item2.get().get("category")).get("categoryName"));
-        assertEquals(category3Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item2.get().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildProduct2(null).getProductName(), ((Map<String, Object>) item2.get().get("product")).get("productName"));
-        assertEquals(buildCategory3().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item2.get().get("product")).get("category")).get("categoryName"));
+        assertEquals(expectedItem2.getUnitPrice(), item2.orElseThrow().get("unitPrice"));
+        assertEquals(expectedItem2.getQuantity(), item2.orElseThrow().get("quantity"));
+        assertEquals(expectedItem2.getUnitPrice() * expectedItem2.getQuantity() * (1 - expectedItem2.getDiscount()), item2.orElseThrow().get("price"));
+        assertEquals(expectedItem2.getDiscount(), item2.orElseThrow().get("discount"));
+        assertEquals(buildProduct2(null).getProductName(), item2.orElseThrow().get("productName"));
+        assertEquals(category3Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item2.orElseThrow().get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildCategory3().getCategoryName(), ((Map<String, Object>) item2.orElseThrow().get("category")).get("categoryName"));
+        assertEquals(category3Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item2.orElseThrow().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildProduct2(null).getProductName(), ((Map<String, Object>) item2.orElseThrow().get("product")).get("productName"));
+        assertEquals(buildCategory3().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item2.orElseThrow().get("product")).get("category")).get("categoryName"));
 
-        assertEquals(expectedItem3.getUnitPrice(), item3.get().get("unitPrice"));
-        assertEquals(expectedItem3.getQuantity(), item3.get().get("quantity"));
-        assertEquals(expectedItem3.getUnitPrice() * expectedItem3.getQuantity() * (1 - expectedItem3.getDiscount()), item3.get().get("price"));
-        assertEquals(expectedItem3.getDiscount(), item3.get().get("discount"));
-        assertEquals(buildProduct3(null).getProductName(), item3.get().get("productName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item3.get().get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item3.get().get("category")).get("categoryName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item3.get().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildProduct3(null).getProductName(), ((Map<String, Object>) item3.get().get("product")).get("productName"));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item3.get().get("product")).get("category")).get("categoryName"));
+        assertEquals(expectedItem3.getUnitPrice(), item3.orElseThrow().get("unitPrice"));
+        assertEquals(expectedItem3.getQuantity(), item3.orElseThrow().get("quantity"));
+        assertEquals(expectedItem3.getUnitPrice() * expectedItem3.getQuantity() * (1 - expectedItem3.getDiscount()), item3.orElseThrow().get("price"));
+        assertEquals(expectedItem3.getDiscount(), item3.orElseThrow().get("discount"));
+        assertEquals(buildProduct3(null).getProductName(), item3.orElseThrow().get("productName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item3.orElseThrow().get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item3.orElseThrow().get("category")).get("categoryName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item3.orElseThrow().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildProduct3(null).getProductName(), ((Map<String, Object>) item3.orElseThrow().get("product")).get("productName"));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item3.orElseThrow().get("product")).get("category")).get("categoryName"));
 
-        assertEquals(expectedItem4.getUnitPrice(), item4.get().get("unitPrice"));
-        assertEquals(expectedItem4.getQuantity(), item4.get().get("quantity"));
-        assertEquals(expectedItem4.getUnitPrice() * expectedItem4.getQuantity() * (1 - expectedItem4.getDiscount()), item4.get().get("price"));
-        assertEquals(expectedItem4.getDiscount(), item4.get().get("discount"));
-        assertEquals(buildProduct3(null).getProductName(), item4.get().get("productName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item4.get().get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item4.get().get("category")).get("categoryName"));
-        assertEquals(category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item4.get().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
-        assertEquals(buildProduct3(null).getProductName(), ((Map<String, Object>) item4.get().get("product")).get("productName"));
-        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item4.get().get("product")).get("category")).get("categoryName"));
+        assertEquals(expectedItem4.getUnitPrice(), item4.orElseThrow().get("unitPrice"));
+        assertEquals(expectedItem4.getQuantity(), item4.orElseThrow().get("quantity"));
+        assertEquals(expectedItem4.getUnitPrice() * expectedItem4.getQuantity() * (1 - expectedItem4.getDiscount()), item4.orElseThrow().get("price"));
+        assertEquals(expectedItem4.getDiscount(), item4.orElseThrow().get("discount"));
+        assertEquals(buildProduct3(null).getProductName(), item4.orElseThrow().get("productName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) item4.orElseThrow().get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) item4.orElseThrow().get("category")).get("categoryName"));
+        assertEquals(category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName()), ((Map<String, Object>) ((Map<String, Object>) item4.orElseThrow().get("product")).get("category")).get(runtimeFixture.getIdProvider().getName()));
+        assertEquals(buildProduct3(null).getProductName(), ((Map<String, Object>) item4.orElseThrow().get("product")).get("productName"));
+        assertEquals(buildCategory1().getCategoryName(), ((Map<String, Object>) ((Map<String, Object>) item4.orElseThrow().get("product")).get("category")).get("categoryName"));
 
         assertTrue((boolean) orderInfo.get("hasHeavyItem"));
         assertEquals(orderInfo.get("numberOfCategories"), categories.size());
@@ -212,30 +212,30 @@ public class StatementExecutorTest {
         assertEquals(orderInfo.get("numberOfItems"), items.size());
         assertFalse((boolean) orderInfo.get("shipped"));
 
-        final double expectedTotalPrice = new BigDecimal(item1.get().get("price").toString())
-                .add(new BigDecimal(item2.get().get("price").toString()))
-                .add(new BigDecimal(item3.get().get("price").toString()))
-                .add(new BigDecimal(item4.get().get("price").toString())).doubleValue();
-        final double expectedTotalWeight = new BigDecimal(item1.get().get("weight").toString())
-                .add(new BigDecimal(item2.get().get("weight").toString()))
-                .add(new BigDecimal(item3.get().get("weight").toString()))
-                .add(new BigDecimal(item4.get().get("weight").toString())).doubleValue();
+        final double expectedTotalPrice = new BigDecimal(item1.orElseThrow().get("price").toString())
+                .add(new BigDecimal(item2.orElseThrow().get("price").toString()))
+                .add(new BigDecimal(item3.orElseThrow().get("price").toString()))
+                .add(new BigDecimal(item4.orElseThrow().get("price").toString())).doubleValue();
+        final double expectedTotalWeight = new BigDecimal(item1.orElseThrow().get("weight").toString())
+                .add(new BigDecimal(item2.orElseThrow().get("weight").toString()))
+                .add(new BigDecimal(item3.orElseThrow().get("weight").toString()))
+                .add(new BigDecimal(item4.orElseThrow().get("weight").toString())).doubleValue();
 
         assertEquals(orderInfo.get("totalPrice"), expectedTotalPrice);
         assertEquals(orderInfo.get("totalWeight"), expectedTotalWeight);
 
-        final UUID item1Id = (UUID) item1.get().get(runtimeFixture.getIdProvider().getName());
-        final EClass _orderItemQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_ORDER_ITEM).get();
-        final EReference _orderItemCategory = _orderItemQuery.getEAllReferences().stream().filter(r -> "category".equals(r.getName())).findAny().get();
+        final UUID item1Id = (UUID) item1.orElseThrow().get(runtimeFixture.getIdProvider().getName());
+        final EClass _orderItemQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_ORDER_ITEM).orElseThrow();
+        final EReference _orderItemCategory = _orderItemQuery.getEAllReferences().stream().filter(r -> "category".equals(r.getName())).findAny().orElseThrow();
 
         final long startTs2 = System.currentTimeMillis();
         final Collection<? extends Map<String, Object>> results2 = runtimeFixture.getDao().getNavigationResultAt(item1Id, _orderItemCategory);
         final long endTs2 = System.currentTimeMillis();
         log.debug("Results returned in {} ms:\n{}", (endTs2 - startTs2), results2);
 
-        final UUID category1Id = (UUID) category1Ofcategories.get().get(runtimeFixture.getIdProvider().getName());
-        final EClass _categoryInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).get();
-        final EReference _products = _categoryInfo.getEAllReferences().stream().filter(r -> "products".equals(r.getName())).findAny().get();
+        final UUID category1Id = (UUID) category1Ofcategories.orElseThrow().get(runtimeFixture.getIdProvider().getName());
+        final EClass _categoryInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).orElseThrow();
+        final EReference _products = _categoryInfo.getEAllReferences().stream().filter(r -> "products".equals(r.getName())).findAny().orElseThrow();
 
         final long startTs3 = System.currentTimeMillis();
         final Collection<? extends Map<String, Object>> results3 = runtimeFixture.getDao().getNavigationResultAt(category1Id, _products);
@@ -244,9 +244,9 @@ public class StatementExecutorTest {
 
         final Optional<? extends Map<String, Object>> product3Ofcategory1 = results3.stream().filter(c -> Objects.equals(c.get("productName"), buildProduct3(null).getProductName())).findAny();
 
-        final UUID product3Id = (UUID) product3Ofcategory1.get().get(runtimeFixture.getIdProvider().getName());
-        final EClass _productInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_PRODUCT_INFO).get();
-        final EReference _category = _productInfo.getEAllReferences().stream().filter(r -> "category".equals(r.getName())).findAny().get();
+        final UUID product3Id = (UUID) product3Ofcategory1.orElseThrow().get(runtimeFixture.getIdProvider().getName());
+        final EClass _productInfo = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_PRODUCT_INFO).orElseThrow();
+        final EReference _category = _productInfo.getEAllReferences().stream().filter(r -> "category".equals(r.getName())).findAny().orElseThrow();
 
         final long startTs4 = System.currentTimeMillis();
         final Collection<? extends Map<String, Object>> results4 = runtimeFixture.getDao().getNavigationResultAt(product3Id, _category);

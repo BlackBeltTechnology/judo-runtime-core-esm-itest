@@ -9,7 +9,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -27,7 +27,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class DefaultsTest {
@@ -110,9 +110,9 @@ public class DefaultsTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tester").get();
-        final EClass testerDTO1Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO1").get();
-        final EClass testerDTO2Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO2").get();
+        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tester").orElseThrow();
+        final EClass testerDTO1Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO1").orElseThrow();
+        final EClass testerDTO2Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO2").orElseThrow();
 
         final Payload tester10 = runtimeFixture.getDao().create(testerType, Payload.map("number", 10L), null);
         log.debug("Tester 10: {}", tester10);
@@ -160,7 +160,7 @@ public class DefaultsTest {
         assertFalse(testerDto1Defaults.containsKey("_n_default_M_TesterDTO1"));
         assertThat(testerDto1Defaults.getAsPayload("selected").getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(testerDefaults.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())));
 
-        final Payload testerDto1DefaultsEntity = runtimeFixture.getDao().getByIdentifier(testerType, testerDto1Defaults.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).get();
+        final Payload testerDto1DefaultsEntity = runtimeFixture.getDao().getByIdentifier(testerType, testerDto1Defaults.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow();
         log.debug("Tester DTO1 entity: {}", testerDto1DefaultsEntity);
 
         assertThat(testerDto1DefaultsEntity.get("number"), equalTo(1L));
@@ -184,7 +184,7 @@ public class DefaultsTest {
         assertFalse(testerDto2Defaults.containsKey("_string_default_M_Tester"));
         assertFalse(testerDto2Defaults.containsKey("_selected_default_M_Tester"));
 
-        final Payload testerDto2DefaultsEntity = runtimeFixture.getDao().getByIdentifier(testerType, testerDto2Defaults.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).get();
+        final Payload testerDto2DefaultsEntity = runtimeFixture.getDao().getByIdentifier(testerType, testerDto2Defaults.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow();
         log.debug("Tester DTO2 entity: {}", testerDto2DefaultsEntity);
 
         assertThat(testerDto2DefaultsEntity.get("number"), equalTo(4L));
@@ -247,15 +247,15 @@ public class DefaultsTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass categoryType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Category").get();
-        final EClass orderItemType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".OrderItem").get();
-        final EClass orderItemDTOType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".OrderItemDTO").get();
+        final EClass categoryType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Category").orElseThrow();
+        final EClass orderItemType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".OrderItem").orElseThrow();
+        final EClass orderItemDTOType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".OrderItemDTO").orElseThrow();
 
         runtimeFixture.getDao().create(categoryType, Payload.map(
                 "name", "Category"
         ), null);
         final Payload orderItem1 = runtimeFixture.getDao().create(orderItemDTOType, Payload.empty(), null);
-        final Payload orderItem1Loaded = runtimeFixture.getDao().getByIdentifier(orderItemType, orderItem1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).get();
+        final Payload orderItem1Loaded = runtimeFixture.getDao().getByIdentifier(orderItemType, orderItem1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow();
 
         assertThat(orderItem1Loaded.get("quantityquantityquantityquantityquantityquantityquantityquantityquantityquantity"), equalTo(1L));
         assertThat(orderItem1Loaded.getAsPayload("category").get("name"), equalTo("Category"));
@@ -303,8 +303,8 @@ public class DefaultsTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass ballType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Ball").get();
-        final EClass testerType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Tester").get();
+        final EClass ballType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Ball").orElseThrow();
+        final EClass testerType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Tester").orElseThrow();
 
         final Payload ball1 = runtimeFixture.getDao().create(ballType, Payload.empty(), null);
         final Payload testerDefaults = runtimeFixture.getDao().getDefaultsOf(testerType);

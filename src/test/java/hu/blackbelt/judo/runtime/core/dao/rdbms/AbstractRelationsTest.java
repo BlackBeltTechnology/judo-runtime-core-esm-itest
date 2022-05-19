@@ -421,11 +421,11 @@ public abstract class AbstractRelationsTest {
         }
 
         public TestEntry byName(String name) {
-            return entities.stream().filter(e -> e.name.equals(name)).findFirst().get();
+            return entities.stream().filter(e -> e.name.equals(name)).findFirst().orElseThrow();
         }
 
         public TestEntry byId(UUID id) {
-            return entities.stream().filter(e -> e.id.equals(id)).findFirst().get();
+            return entities.stream().filter(e -> e.id.equals(id)).findFirst().orElseThrow();
         }
 
     }
@@ -468,78 +468,78 @@ public abstract class AbstractRelationsTest {
 
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        a = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A").get();
-        b = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B").get();
-        c = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".C").get();
-        d = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".D").get();
-        e = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".E").get();
-        f = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".F").get();
-        g = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".G").get();
-        h = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".H").get();
-        i = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".I").get();
-        j = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".J").get();
-        k = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".K").get();
-        l = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".L").get();
-        m = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".M").get();
-        n = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".N").get();
-        o = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".O").get();
+        a = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A").orElseThrow();
+        b = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B").orElseThrow();
+        c = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".C").orElseThrow();
+        d = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".D").orElseThrow();
+        e = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".E").orElseThrow();
+        f = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".F").orElseThrow();
+        g = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".G").orElseThrow();
+        h = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".H").orElseThrow();
+        i = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".I").orElseThrow();
+        j = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".J").orElseThrow();
+        k = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".K").orElseThrow();
+        l = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".L").orElseThrow();
+        m = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".M").orElseThrow();
+        n = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".N").orElseThrow();
+        o = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".O").orElseThrow();
 
-        a1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A1").get();
-        a2 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2").get();
-        a3 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3").get();
-        a4 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A4").get();
-        a5 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5").get();
-        a6 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6").get();
-        a7 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7").get();
+        a1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A1").orElseThrow();
+        a2 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2").orElseThrow();
+        a3 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3").orElseThrow();
+        a4 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A4").orElseThrow();
+        a5 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5").orElseThrow();
+        a6 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6").orElseThrow();
+        a7 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7").orElseThrow();
 
         a1s = (EReference) a.getEStructuralFeature(ASSOC_A1S);
         as = (EReference) a2.getEStructuralFeature(ASSOC_AS);
         a3s = (EReference) a.getEStructuralFeature(ASSOC_A3MM);
 
-        b1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B1").get();
-        b2 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2").get();
-        b3 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3").get();
+        b1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B1").orElseThrow();
+        b2 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2").orElseThrow();
+        b3 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3").orElseThrow();
 
         b1s = (EReference) b.getEStructuralFeature(ASSOC_B1S);
         bs = (EReference) b2.getEStructuralFeature(ASSOC_BS);
         b3s = (EReference) b.getEStructuralFeature(ASSOC_B3MM);
 
-        aM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AM").get();
-        bM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".BM").get();
-        cM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CM").get();
-        dM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".DM").get();
-        eM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".EM").get();
-        fM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".FM").get();
-        gM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".GM").get();
-        hM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".HM").get();
-        iM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IM").get();
-        jM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".JM").get();
-        kM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".KM").get();
-        lM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".LM").get();
-        mM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".MM").get();
-        nM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".NM").get();
-        oM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".OM").get();
+        aM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AM").orElseThrow();
+        bM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".BM").orElseThrow();
+        cM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CM").orElseThrow();
+        dM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".DM").orElseThrow();
+        eM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".EM").orElseThrow();
+        fM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".FM").orElseThrow();
+        gM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".GM").orElseThrow();
+        hM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".HM").orElseThrow();
+        iM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IM").orElseThrow();
+        jM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".JM").orElseThrow();
+        kM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".KM").orElseThrow();
+        lM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".LM").orElseThrow();
+        mM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".MM").orElseThrow();
+        nM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".NM").orElseThrow();
+        oM = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".OM").orElseThrow();
 
-        a1M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A1M").get();
-        a2M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2M").get();
-        a2M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2M_INS").get();
+        a1M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A1M").orElseThrow();
+        a2M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2M").orElseThrow();
+        a2M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A2M_INS").orElseThrow();
 
-        a3M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3M").get();
-        a3M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3M_INS").get();
-        a4M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A4M").get();
+        a3M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3M").orElseThrow();
+        a3M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A3M_INS").orElseThrow();
+        a4M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A4M").orElseThrow();
 
-        a5M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5M").get();
-        a5M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5M_INS").get();
-        a6M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6M").get();
-        a6M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6M_INS").get();
-        a7M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7M").get();
-        a7M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7M_INS").get();
+        a5M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5M").orElseThrow();
+        a5M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A5M_INS").orElseThrow();
+        a6M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6M").orElseThrow();
+        a6M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A6M_INS").orElseThrow();
+        a7M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7M").orElseThrow();
+        a7M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".A7M_INS").orElseThrow();
 
-        b1M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B1M").get();
-        b2M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2M").get();
-        b2M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2M_INS").get();
-        b3M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3M").get();
-        b3M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3M_INS").get();
+        b1M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B1M").orElseThrow();
+        b2M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2M").orElseThrow();
+        b2M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B2M_INS").orElseThrow();
+        b3M = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3M").orElseThrow();
+        b3M_Insert = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".B3M_INS").orElseThrow();
 
         a1sMR = (EReference) aM.getEStructuralFeature(ASSOC_A1S);
         asMR = (EReference) a2M.getEStructuralFeature(ASSOC_AS);
@@ -551,7 +551,7 @@ public abstract class AbstractRelationsTest {
         b3ooMR = (EReference) bM.getEStructuralFeature(ASSOC_B3OO);
         isMR = (EReference) dM.getEStructuralFeature(CON_IS);
 
-        dummy = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + DUMMY_ACCESS_POINT_NAME).get();
+        dummy = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + DUMMY_ACCESS_POINT_NAME).orElseThrow();
         allMsInDummy = (EReference) dummy.getEStructuralFeature(DUMMY_ALL_MS);
 
         aRefMR = (EReference) a2M.getEStructuralFeature(ASSOC_A);
@@ -1232,7 +1232,7 @@ public abstract class AbstractRelationsTest {
         final NamedParameterJdbcTemplate jdbcTemplate = new NamedParameterJdbcTemplate(datasourceFixture.getDataSource());
         String tableName;
         if (runtimeFixture.getAsmUtils().isMappedTransferObjectType(clazz)) {
-            tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(runtimeFixture.getAsmUtils().getMappedEntityType(clazz).get()).getSqlName();
+            tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(runtimeFixture.getAsmUtils().getMappedEntityType(clazz).orElseThrow()).getSqlName();
         } else {
             tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(clazz).getSqlName();
         }
@@ -1247,7 +1247,7 @@ public abstract class AbstractRelationsTest {
         final NamedParameterJdbcTemplate jdbcTemplate = new NamedParameterJdbcTemplate(datasourceFixture.getDataSource());
         String tableName;
         if (runtimeFixture.getAsmUtils().isMappedTransferObjectType(clazz)) {
-            tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(runtimeFixture.getAsmUtils().getMappedEntityType(clazz).get()).getSqlName();
+            tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(runtimeFixture.getAsmUtils().getMappedEntityType(clazz).orElseThrow()).getSqlName();
         } else {
             tableName = runtimeFixture.getRdbmsResolver().rdbmsTable(clazz).getSqlName();
         }
