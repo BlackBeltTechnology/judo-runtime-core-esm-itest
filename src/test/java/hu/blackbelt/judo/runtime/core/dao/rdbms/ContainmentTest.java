@@ -13,7 +13,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -39,7 +39,7 @@ import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class ContainmentTest {
@@ -193,16 +193,16 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentCreatedBeforeContainer(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).get();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().get();
+        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+        // BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
-        EClass container1Type = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Container1").get();
-        EClass containmentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Containment").get();
+        EClass container1Type = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Container1").orElseThrow();
+        EClass containmentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Containment").orElseThrow();
         EClass c1Type = getClass.apply("C1");
         EClass d1Type = getClass.apply("D1");
         EClass d2Type = getClass.apply("D2");
-        EReference containment1Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().get();
-        final EReference containment1sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().get();
+        EReference containment1Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().orElseThrow();
+        final EReference containment1sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().orElseThrow();
         UUID container1Id = create(runtimeFixture, container1Type, "Container1");
         UUID containment1Id = create(runtimeFixture, containmentType, "C1");
         UUID d1Id = create(runtimeFixture, d1Type, "D1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
@@ -210,7 +210,8 @@ public class ContainmentTest {
         UUID containment5Id = create(runtimeFixture, containmentType, "C5", "C1Name", "C1Name");
 
         UUID containment2Id = create(runtimeFixture, containmentType, "C1");
-        UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass.apply("Containment"), containment2Id).get());
+        @SuppressWarnings("unused")
+		UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass.apply("Containment"), containment2Id).orElseThrow());
 
         runtimeFixture.getDao().setReference(containment1Of1Reference, container1Id, Collections.singleton(containment1Id));
         runtimeFixture.getDao().setReference(containment1sOf1Reference, container1Id, Arrays.asList(containment1Id, containment5Id, d1Id, d2Id));
@@ -222,13 +223,13 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentInRelation(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).get();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().get();
+        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
         UUID c1Id = create(runtimeFixture, getClass.apply("C1"), "C1", "ContainmentName", "ContainmentName");
         UUID d1Id = create(runtimeFixture, getClass.apply("D1"), "C1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
         UUID d1Id2 = create(runtimeFixture, getClass.apply("D1"), "D12", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
         UUID d1Id3 = create(runtimeFixture, getClass.apply("D1"), "D13", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID relatedId = create(runtimeFixture, getClass.apply("Related"), "Related", "relation", runtimeFixture.getDao().getByIdentifier(getClass.apply("D1"), d1Id).get());
+        UUID relatedId = create(runtimeFixture, getClass.apply("Related"), "Related", "relation", runtimeFixture.getDao().getByIdentifier(getClass.apply("D1"), d1Id).orElseThrow());
         EReference relationRef = getReference.apply(getClass.apply("Related"), "relation");
         runtimeFixture.getDao().setReference(relationRef, relatedId, Collections.singleton(d1Id));
         EReference relationD1Ref = getReference.apply(getClass.apply("Related"), "relationD1");
@@ -289,18 +290,18 @@ public class ContainmentTest {
 
     @Test
     public void testContainment(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).get();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().get();
+        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
         EClass container1Type = getClass.apply("Container1");
         EClass container2Type = getClass.apply("Container2");
         EClass containmentType = getClass.apply("Containment");
         EReference containment1Of1Reference = getReference.apply(container1Type, "ContainmentContainment1");
         EReference containment1sOf1Reference = getReference.apply(container1Type, "ContainmentMultiContainment1");
-        EReference containment2Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment2".equals(r.getName())).findAny().get();
-        EReference containment2sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment2".equals(r.getName())).findAny().get();
-        EReference containment1Of2Reference = container2Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().get();
-        EReference containment1sOf2Reference = container2Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().get();
+        EReference containment2Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment2".equals(r.getName())).findAny().orElseThrow();
+        EReference containment2sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment2".equals(r.getName())).findAny().orElseThrow();
+        EReference containment1Of2Reference = container2Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().orElseThrow();
+        EReference containment1sOf2Reference = container2Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().orElseThrow();
         UUID container1Id = create(runtimeFixture, container1Type, "Container1", REFERENCE_ID, "Container1");
         UUID container2Id = create(runtimeFixture, container2Type, "Container2");
         UUID containment1Id = createNavigation(runtimeFixture, container1Id, containment1Of1Reference, "C1");
@@ -329,37 +330,37 @@ public class ContainmentTest {
         final Optional<Payload> containment7Loaded = containments.stream().filter(c -> containment7Id.equals(c.getAs(UUID.class, runtimeFixture.getIdProvider().getName()))).findAny();
         final Optional<Payload> containment8Loaded = containments.stream().filter(c -> containment8Id.equals(c.getAs(UUID.class, runtimeFixture.getIdProvider().getName()))).findAny();
 
-        assertThat(containment1Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C1"));
-        assertThat(containment1Loaded.get().getAs(String.class, "container1Name"), equalTo("Container1"));
-        assertThat(containment1Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C1"));
+        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("Container1"));
+        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment2Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C2"));
-        assertThat(containment2Loaded.get().getAs(String.class, "container1Name"), equalTo("Container1"));
-        assertThat(containment2Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C2"));
+        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("Container1"));
+        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment3Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C3"));
-        assertThat(containment3Loaded.get().getAs(String.class, "container1Name"), nullValue());
-        assertThat(containment3Loaded.get().getAs(String.class, "container2Name"), equalTo("Container2"));
+        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C3"));
+        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "container2Name"), equalTo("Container2"));
 
-        assertThat(containment4Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C4"));
-        assertThat(containment4Loaded.get().getAs(String.class, "container1Name"), nullValue());
-        assertThat(containment4Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C4"));
+        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment5Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C5"));
-        assertThat(containment5Loaded.get().getAs(String.class, "container1Name"), equalTo("Container1"));
-        assertThat(containment5Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C5"));
+        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("Container1"));
+        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment6Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C6"));
-        assertThat(containment6Loaded.get().getAs(String.class, "container1Name"), equalTo("Container1"));
-        assertThat(containment6Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C6"));
+        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("Container1"));
+        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment7Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C7"));
-        assertThat(containment7Loaded.get().getAs(String.class, "container1Name"), equalTo("Container1"));
-        assertThat(containment7Loaded.get().getAs(String.class, "container2Name"), nullValue());
+        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C7"));
+        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("Container1"));
+        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "container2Name"), nullValue());
 
-        assertThat(containment8Loaded.get().getAs(String.class, "ContainmentName"), equalTo("C8"));
-        assertThat(containment8Loaded.get().getAs(String.class, "container1Name"), nullValue());
-        assertThat(containment8Loaded.get().getAs(String.class, "container2Name"), equalTo("Container2"));
+        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "ContainmentName"), equalTo("C8"));
+        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "container2Name"), equalTo("Container2"));
     }
 
 

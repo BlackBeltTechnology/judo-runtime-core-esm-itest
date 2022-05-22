@@ -8,8 +8,7 @@ import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
-import lombok.extern.slf4j.Slf4j;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EAttribute;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
@@ -25,9 +24,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class SequenceTest {
 
     public static final String MODEL_NAME = "M";
@@ -65,12 +63,12 @@ public class SequenceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EAttribute nextOfTesterAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".Tester#" + NEXT_VALUE).get();
+        final EAttribute nextOfTesterAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".Tester#" + NEXT_VALUE).orElseThrow();
 
         final Payload payload1 = runtimeFixture.getDao().getStaticData(nextOfTesterAttribute);
-        assertThat(payload1, equalTo(Payload.map(NEXT_VALUE, (int) 1)));
+        assertThat(payload1, equalTo(Payload.map(NEXT_VALUE, 1)));
 
         final Payload payload2 = runtimeFixture.getDao().getStaticData(nextOfTesterAttribute);
-        assertThat(payload2, equalTo(Payload.map(NEXT_VALUE, (int) 2)));
+        assertThat(payload2, equalTo(Payload.map(NEXT_VALUE, 2)));
     }
 }

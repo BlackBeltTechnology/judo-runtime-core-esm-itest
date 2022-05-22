@@ -15,12 +15,11 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.NumericTypeBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,7 +37,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class NavigationExpressionTest {
@@ -124,7 +123,7 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
 
         final Payload entityBasePayload = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("bs",
@@ -193,8 +192,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
-        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
+        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
         final Payload entityBase1 = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("a", Payload.map("number", 1)), DAO.QueryCustomizer.<UUID>builder()
@@ -270,8 +269,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
-        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
+        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
         final Payload entityBase1 = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 1), Payload.map("number", 2))), DAO.QueryCustomizer.<UUID>builder()
@@ -339,7 +338,7 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
 
         final Payload entityBasePayload = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("a", Payload.empty(),
@@ -407,8 +406,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
-        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
+        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
 
         final UUID entityAID = runtimeFixture.getDao()
                 .create(entityAEClass, Payload.map("number", 314), DAO.QueryCustomizer.<UUID>builder()
@@ -482,8 +481,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
-        final EClass entityBEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".B").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
+        final EClass entityBEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".B").orElseThrow();
 
         final UUID entityB1ID = runtimeFixture.getDao()
                 .create(entityBEClass, Payload.map("number", 1), DAO.QueryCustomizer.<UUID>builder()
@@ -563,8 +562,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").get();
-        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").get();
+        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
+        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
         final UUID entityA1ID = runtimeFixture.getDao()
                 .create(entityAEClass, Payload.map("number", 1), DAO.QueryCustomizer.<UUID>builder()
@@ -621,7 +620,7 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
 
         final Payload entityBasePayload1 = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("number", 25), null);
@@ -683,7 +682,7 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
 
         final Payload entityBase1Payload = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("a", Payload.map("number", 25)), null);
@@ -808,8 +807,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").get();
-        final EClass entityBEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".B").get();
+        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
+        final EClass entityBEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".B").orElseThrow();
 
         final Payload entityAPayload = runtimeFixture.getDao()
                 .create(entityAEClass, Payload.map("number", 10,
@@ -835,9 +834,9 @@ public class NavigationExpressionTest {
         assertThat(testAttributeResults1, equalTo(of(6)));
         assertThat(testAttributeResults2, equalTo(of(10)));
 
-        final EAttribute testEAttribute1 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_a").get();
-        final EAttribute testEAttribute2 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_b_filtered").get();
-        final EAttribute testEAttribute3 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_b").get();
+        final EAttribute testEAttribute1 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_a").orElseThrow();
+        final EAttribute testEAttribute2 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_b_filtered").orElseThrow();
+        final EAttribute testEAttribute3 = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute_from_all_b").orElseThrow();
         assertThat(runtimeFixture.getDao().getStaticData(testEAttribute1).getAs(Integer.class, "testAttribute_from_all_a"), equalTo(10));
         assertThat(runtimeFixture.getDao().getStaticData(testEAttribute2).getAs(Integer.class, "testAttribute_from_all_b_filtered"), equalTo(6));
         assertThat(runtimeFixture.getDao().getStaticData(testEAttribute3).getAs(Integer.class, "testAttribute_from_all_b"), equalTo(6));
@@ -917,7 +916,7 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").get();
+        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
 
         final Payload entityAPayload = runtimeFixture.getDao()
                 .create(entityAEClass, Payload.map("number", 10,
@@ -928,7 +927,7 @@ public class NavigationExpressionTest {
                         .build());
         log.debug("{} created with payload: {}", entityAEClass.getName(), entityAPayload);
 
-        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute").get();
+        final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute").orElseThrow();
         assertThat(runtimeFixture.getDao().getStaticData(testEAttribute).getAs(Integer.class, "testAttribute"), equalTo(10));
     }
 

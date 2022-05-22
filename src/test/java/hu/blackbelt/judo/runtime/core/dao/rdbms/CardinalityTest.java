@@ -16,13 +16,11 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
-import liquibase.pro.packaged.r;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -41,7 +39,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class CardinalityTest {
@@ -137,9 +135,9 @@ public class CardinalityTest {
 
     private void testCardinalityViolationsSingle(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.beginTransaction();
-        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).get();
-        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).get();
-        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).get();
+        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
+        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
+        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
 
         final UUID targetAID = runtimeFixture.getDao()
                 .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"),
@@ -190,9 +188,9 @@ public class CardinalityTest {
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
         runtimeFixture.beginTransaction();
-        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).get();
-        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).get();
-        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).get();
+        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
+        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
+        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
 
         final UUID targetAID = runtimeFixture.getDao()
                 .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"),
@@ -246,9 +244,9 @@ public class CardinalityTest {
     private void testCardinalityViolationsFiniteCollection(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.beginTransaction();
 
-        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).get();
-        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).get();
-        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).get();
+        final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
+        final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
+        final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
 
         final UUID targetAID = runtimeFixture.getDao()
                 .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"), DAO.QueryCustomizer.<UUID>builder()

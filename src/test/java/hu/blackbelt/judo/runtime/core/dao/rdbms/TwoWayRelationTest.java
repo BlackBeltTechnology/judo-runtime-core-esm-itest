@@ -11,7 +11,7 @@ import hu.blackbelt.judo.meta.psm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -33,7 +33,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardi
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class TwoWayRelationTest {
@@ -157,11 +157,12 @@ public class TwoWayRelationTest {
         final Payload b1 = map(NAME, "b1");
         final Payload b2 = map(NAME, "b2");
 
-        final EClass aDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).get();
-        final EClass bDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + B_DTO).get();
+        final EClass aDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).orElseThrow();
+        final EClass bDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + B_DTO).orElseThrow();
 
-        final EReference bsOfA = aDto.getEAllReferences().stream().filter(a -> BS_OF_A.equals(a.getName())).findAny().get();
-        final EReference aOfB = bDto.getEAllReferences().stream().filter(a -> A_OF_B.equals(a.getName())).findAny().get();
+        final EReference bsOfA = aDto.getEAllReferences().stream().filter(a -> BS_OF_A.equals(a.getName())).findAny().orElseThrow();
+        @SuppressWarnings("unused")
+		final EReference aOfB = bDto.getEAllReferences().stream().filter(a -> A_OF_B.equals(a.getName())).findAny().orElseThrow();
 
         log.debug("Saving a1...");
         final Payload savedA1 = testFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.<UUID>builder()

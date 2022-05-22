@@ -3,7 +3,6 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.script;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -15,14 +14,9 @@ import java.util.stream.Stream;
 import static hu.blackbelt.judo.meta.psm.PsmTestModelBuilder.Cardinality.cardinality;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class EscapedCharactersTest {
-
-    private static final String DTO = "demo._default_transferobjecttypes.entities.";
-    public static final String OUTPUT = "output";
-    public static final String ID_KEY = "__identifier";
 
     public static Payload run(JudoRuntimeFixture fixture, String operationName, Payload exchange) {
         Function<Payload, Payload> operationImplementation =
@@ -42,7 +36,7 @@ public class EscapedCharactersTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }

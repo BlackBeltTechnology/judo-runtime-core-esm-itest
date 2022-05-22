@@ -16,7 +16,7 @@ import hu.blackbelt.judo.meta.esm.type.TimestampType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -42,7 +42,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class PaginationTest {
@@ -145,17 +145,17 @@ public class PaginationTest {
     public void testWindowing(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.init(getEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        final EClass listType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".List").get();
-        final EAttribute nameOfListAttribute = listType.getEAllAttributes().stream().filter(a -> "name".equals(a.getName())).findAny().get();
-        final EReference sortedItemsReference = listType.getEAllReferences().stream().filter(a -> "sortedItems".equals(a.getName())).findAny().get();
+        final EClass listType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".List").orElseThrow();
+        final EAttribute nameOfListAttribute = listType.getEAllAttributes().stream().filter(a -> "name".equals(a.getName())).findAny().orElseThrow();
+        final EReference sortedItemsReference = listType.getEAllReferences().stream().filter(a -> "sortedItems".equals(a.getName())).findAny().orElseThrow();
 
-        final EClass listItemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").get();
-        final EAttribute numberOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "number".equals(a.getName())).findAny().get();
-        final EAttribute listNameOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "listName".equals(a.getName())).findAny().get();
-        final EAttribute topicOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "topic".equals(a.getName())).findAny().get();
+        final EClass listItemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EAttribute numberOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "number".equals(a.getName())).findAny().orElseThrow();
+        final EAttribute listNameOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "listName".equals(a.getName())).findAny().orElseThrow();
+        final EAttribute topicOfListItemAttribute = listItemType.getEAllAttributes().stream().filter(a -> "topic".equals(a.getName())).findAny().orElseThrow();
 
-        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").get();
-        final EReference apListsReference = apType.getEAllReferences().stream().filter(r -> "lists".equals(r.getName())).findAny().get();
+        final EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").orElseThrow();
+        final EReference apListsReference = apType.getEAllReferences().stream().filter(r -> "lists".equals(r.getName())).findAny().orElseThrow();
 
         final Map<Character, UUID> listIds = new HashMap<>();
         for (char ch = 'A'; ch <= 'Z'; ch++) {
@@ -184,9 +184,9 @@ public class PaginationTest {
             listIds.put(ch, id);
         }
         final Map<Character, UUID> orderedListIds = new LinkedHashMap<>();
-        listIds.values().stream().map(value -> value.toString()).sorted().forEach(value -> {
+        listIds.values().stream().map(UUID::toString).sorted().forEach(value -> {
             final UUID id = UUID.fromString(value);
-            final Character key = listIds.entrySet().stream().filter(e -> Objects.equals(e.getValue(), id)).map(e -> e.getKey()).findAny().get();
+            final Character key = listIds.entrySet().stream().filter(e -> Objects.equals(e.getValue(), id)).map(Map.Entry::getKey).findAny().orElseThrow();
             orderedListIds.put(key, id);
         });
         log.debug("List IDs: {}", orderedListIds);
@@ -201,7 +201,7 @@ public class PaginationTest {
         final List<UUID> lists1To4Ids = lists1To4.stream().map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList());
         final List<UUID> expectedLists1To4Ids = orderedListIds.entrySet().stream()
                 .limit(4)
-                .map(e -> e.getValue()).collect(Collectors.toList());
+                .map(Map.Entry::getValue).collect(Collectors.toList());
         assertThat(lists1To4Ids, equalTo(expectedLists1To4Ids));
 
         final List<Payload> lists5To8 = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
@@ -215,7 +215,7 @@ public class PaginationTest {
         final List<UUID> expectedLists5To8Ids = orderedListIds.entrySet().stream()
                 .skip(4)
                 .limit(4)
-                .map(e -> e.getValue()).collect(Collectors.toList());
+                .map(Map.Entry::getValue).collect(Collectors.toList());
         assertThat(lists5To8Ids, equalTo(expectedLists5To8Ids));
 
         final List<Payload> lists2Of4 = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
@@ -229,7 +229,7 @@ public class PaginationTest {
         final List<UUID> expectedLists2Of4Ids = orderedListIds.entrySet().stream()
                 .filter(e -> e.getKey() == 'A' || e.getKey() == 'B')
                 .limit(2)
-                .map(e -> e.getValue()).collect(Collectors.toList());
+                .map(Map.Entry::getValue).collect(Collectors.toList());
         assertThat(lists2Of4Ids, equalTo(expectedLists2Of4Ids));
 
         final List<Payload> orderedLists1To4 = runtimeFixture.getDao().searchReferencedInstancesOf(apListsReference, apListsReference.getEReferenceType(), DAO.QueryCustomizer.<UUID>builder()
@@ -613,8 +613,8 @@ public class PaginationTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass logEntryType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".LogEntry").get();
-        final EAttribute timestampOfLogEntryAttribute = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".LogEntry#timestamp").get();
+        final EClass logEntryType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".LogEntry").orElseThrow();
+        final EAttribute timestampOfLogEntryAttribute = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".LogEntry#timestamp").orElseThrow();
 
         final BiFunction<OffsetDateTime, String, UUID> create = (timestamp, message) -> runtimeFixture.getDao().create(logEntryType,
                         Payload.map("timestamp", timestamp, "message", message),

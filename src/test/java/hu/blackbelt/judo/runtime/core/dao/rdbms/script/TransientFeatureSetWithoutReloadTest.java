@@ -7,7 +7,6 @@ import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -22,14 +21,11 @@ import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static org.junit.jupiter.api.Assertions.*;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class TransientFeatureSetWithoutReloadTest {
 
-    private static final String DTO = "demo._default_transferobjecttypes.entities.";
     public static final String OUTPUT = "output";
-    public static final String ID_KEY = "__identifier";
 
     private static final StringType STRING_TYPE = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
@@ -51,7 +47,7 @@ public class TransientFeatureSetWithoutReloadTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         if (runtimeFixture.isInitialized()) {
             runtimeFixture.dropDatabase();
         }

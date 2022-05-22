@@ -5,7 +5,6 @@ import com.atomikos.icatch.jta.UserTransactionManager;
 import com.atomikos.jdbc.AtomikosNonXADataSourceBean;
 import lombok.Getter;
 import lombok.SneakyThrows;
-import lombok.extern.slf4j.Slf4j;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.function.Executable;
 import org.testcontainers.containers.JdbcDatabaseContainer;
@@ -20,7 +19,6 @@ import java.time.Duration;
 import java.util.UUID;
 import java.util.function.Supplier;
 
-@Slf4j
 public class JudoDatasourceFixture {
 
 //    static {

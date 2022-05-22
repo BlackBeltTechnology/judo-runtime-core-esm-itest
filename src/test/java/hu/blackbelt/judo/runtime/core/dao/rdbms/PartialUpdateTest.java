@@ -12,7 +12,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -23,7 +23,6 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
@@ -37,7 +36,7 @@ import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class PartialUpdateTest {
@@ -129,15 +128,15 @@ public class PartialUpdateTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testPartialUpdate(JudoRuntimeFixture runtimeFixture) {
-        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + PERSON).get();
-        final EClass petType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + PET).get();
-        final EReference petsReference = personType.getEAllReferences().stream().filter(r -> PETS.equals(r.getName())).findAny().get();
+        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + PERSON).orElseThrow();
+        final EClass petType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + PET).orElseThrow();
+        final EReference petsReference = personType.getEAllReferences().stream().filter(r -> PETS.equals(r.getName())).findAny().orElseThrow();
 
         final Payload father1 = runtimeFixture.getDao().create(personType, map(
                 NAME, FATHER1_NAME
@@ -252,7 +251,7 @@ public class PartialUpdateTest {
 
         if (expectedPetIds != null) {
 	        expectedPetIds.forEach(expectedPetId -> {
-	        	Collection<Map<String, Object>> pets = person.getAsCollectionPayload(PETS).stream().collect(Collectors.toList());
+	        	Collection<Map<String, Object>> pets = new ArrayList<>(person.getAsCollectionPayload(PETS));
 	        	assertThat(pets,  hasItem(hasEntry(equalTo(runtimeFixture.getIdProvider().getName()), equalTo((Object) expectedPetId))));
 	        });
             assertTrue(person.getAsCollectionPayload(PETS).size() == expectedPetIds.size());

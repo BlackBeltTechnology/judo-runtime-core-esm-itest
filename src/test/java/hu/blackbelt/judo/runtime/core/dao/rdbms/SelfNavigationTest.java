@@ -9,7 +9,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -34,7 +34,7 @@ import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class SelfNavigationTest {
@@ -134,9 +134,9 @@ public class SelfNavigationTest {
 
     @Test
     public void testSelfNavigation() {
-        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".E").get();
-        final EReference selfOfE = entityType.getEAllReferences().stream().filter(r -> "self".equals(r.getName())).findAny().get();
-        final EClass transferObjectType1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".T1").get();
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".E").orElseThrow();
+        final EReference selfOfE = entityType.getEAllReferences().stream().filter(r -> "self".equals(r.getName())).findAny().orElseThrow();
+        final EClass transferObjectType1 = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".T1").orElseThrow();
 
         final Payload entity1 = runtimeFixture.getDao().create(entityType, map("name", "Entity1"), null);
         log.debug("Saved entity #1: {}", entity1);
@@ -162,7 +162,7 @@ public class SelfNavigationTest {
         final Payload expected1T1 = Payload.asPayload(entity1);
         final Payload expected1T2 = Payload.asPayload(entity1);
         expected1T1.put("self", expected1T2);
-        assertThat(transferObject1.get(), equalTo(expected1T1));
+        assertThat(transferObject1.orElseThrow(), equalTo(expected1T1));
 
         final Optional<Payload> transferObject2 = runtimeFixture.getDao().getByIdentifier(transferObjectType1, entity2Id);
         log.debug("TransferObject1 of E #2: {}", transferObject2);
@@ -170,6 +170,6 @@ public class SelfNavigationTest {
         final Payload expected2T1 = Payload.asPayload(entity2);
         final Payload expected2T2 = Payload.asPayload(entity2);
         expected2T1.put("self", expected2T2);
-        assertThat(transferObject2.get(), equalTo(expected2T1));
+        assertThat(transferObject2.orElseThrow(), equalTo(expected2T1));
     }
 }
