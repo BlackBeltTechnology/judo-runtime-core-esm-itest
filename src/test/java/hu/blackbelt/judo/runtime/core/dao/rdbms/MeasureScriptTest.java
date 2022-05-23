@@ -22,11 +22,10 @@ import hu.blackbelt.judo.meta.esm.structure.util.builder.MappingBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -44,7 +43,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class MeasureScriptTest {
@@ -110,7 +109,7 @@ public class MeasureScriptTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        final EClass testEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Test").get();
+        final EClass testEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Test").orElseThrow();
 
         final UUID testEntityID1 = runtimeFixture.getDao()
                 .create(testEntityEClass, Payload.map("lengthIn_dm", 0), DAO.QueryCustomizer.<UUID>builder()

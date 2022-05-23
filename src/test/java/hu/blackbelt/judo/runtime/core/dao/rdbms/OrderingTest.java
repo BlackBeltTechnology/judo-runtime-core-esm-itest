@@ -13,7 +13,7 @@ import hu.blackbelt.judo.meta.esm.type.TimestampType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class OrderingTest {
@@ -124,10 +124,10 @@ public class OrderingTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass userType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".User").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass groupType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Group").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass testerType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Tester").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EReference groupsReference = testerType.getEAllReferences().stream().filter(r -> "groups".equals(r.getName())).findAny().get();
+        final EClass userType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".User").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass groupType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Group").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass testerType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Tester").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EReference groupsReference = testerType.getEAllReferences().stream().filter(r -> "groups".equals(r.getName())).findAny().orElseThrow();
 
 
         final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(
@@ -144,27 +144,31 @@ public class OrderingTest {
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group4",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group3"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group2",
                 "owner", user2
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group1",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
@@ -264,10 +268,10 @@ public class OrderingTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass userType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".User").get();
-        final EClass groupType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Group").get();
-        final EAttribute nameOfUserAttribute = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".User#name").get();
-        final EReference allGroupMembersReference = runtimeFixture.getAsmUtils().resolveReference(MODEL_NAME + ".Access#allGroupMembers").get();
+        final EClass userType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".User").orElseThrow();
+        final EClass groupType = (EClass) runtimeFixture.getAsmUtils().resolve(DTO_PACKAGE + ".Group").orElseThrow();
+        final EAttribute nameOfUserAttribute = runtimeFixture.getAsmUtils().resolveAttribute(DTO_PACKAGE + ".User#name").orElseThrow();
+        final EReference allGroupMembersReference = runtimeFixture.getAsmUtils().resolveReference(MODEL_NAME + ".Access#allGroupMembers").orElseThrow();
 
         final Payload u1 = runtimeFixture.getDao().create(userType, Payload.map(
                 "firstName", "Eszter",
@@ -282,11 +286,13 @@ public class OrderingTest {
                 "lastName", "Teszt"
         ), null);
 
-        final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Manager",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
-        final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        @SuppressWarnings("unused")
+		final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Employee",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
@@ -382,7 +388,7 @@ public class OrderingTest {
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
-        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").get();
+        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
 
         var rolexName = "rolex";
         UUID rolexId = runtimeFixture.getDao()
@@ -438,7 +444,7 @@ public class OrderingTest {
     public void testTimestampOrder(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         createWatchSchemaAndRecords(runtimeFixture, datasourceFixture);
 
-        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").get();
+        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
         EAttribute time = watchEClass.getEAllAttributes().stream().filter(a -> "time".equals(a.getName())).collect(Collectors.toList()).get(0);
 
         List<Payload> watches = runtimeFixture.getDao()
@@ -466,7 +472,7 @@ public class OrderingTest {
     public void testBooleanOrder(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         createWatchSchemaAndRecords(runtimeFixture, datasourceFixture);
 
-        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").get();
+        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
         EAttribute isGolden = watchEClass.getEAllAttributes().stream().filter(a -> "isGolden".equals(a.getName())).collect(Collectors.toList()).get(0);
 
         // ascending order
@@ -503,7 +509,7 @@ public class OrderingTest {
     public void testTimestampPaging(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         createWatchSchemaAndRecords(runtimeFixture, datasourceFixture);
 
-        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").get();
+        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
         EAttribute time = watchEClass.getEAllAttributes().stream().filter(a -> "time".equals(a.getName())).collect(Collectors.toList()).get(0);
 
         List<Payload> watches1to2 = runtimeFixture.getDao()

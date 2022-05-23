@@ -10,8 +10,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
-import lombok.extern.slf4j.Slf4j;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
@@ -30,9 +29,8 @@ import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStrin
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class StatefulFlagTest {
 
     public static final String MODEL_NAME = "M";
@@ -95,10 +93,10 @@ public class StatefulFlagTest {
 
     @Test
     public void testRange(JudoRuntimeFixture runtimeFixture) {
-        final EClass referencedType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Referenced").get();
-        final EClass referrerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Referrer").get();
-        final EReference singleOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "single".equals(r.getName())).findAny().get();
-        final EReference manyOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "many".equals(r.getName())).findAny().get();
+        final EClass referencedType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Referenced").orElseThrow();
+        final EClass referrerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Referrer").orElseThrow();
+        final EReference singleOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "single".equals(r.getName())).findAny().orElseThrow();
+        final EReference manyOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "many".equals(r.getName())).findAny().orElseThrow();
 
         final UUID referenced1Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())

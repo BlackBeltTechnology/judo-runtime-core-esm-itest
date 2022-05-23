@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.psm.type.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -41,7 +41,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class FruitTest {
@@ -225,14 +225,14 @@ public class FruitTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     void testDate(JudoRuntimeFixture runtimeFixture) {
-        final LocalDate plantedOn = LocalDate.of(2020, 02, 12);
-        final OffsetDateTime producedOn = OffsetDateTime.of(2020, 05, 10, 14, 56, 10, 123456000, ZoneOffset.UTC);
+        final LocalDate plantedOn = LocalDate.of(2020, 2, 12);
+        final OffsetDateTime producedOn = OffsetDateTime.of(2020, 5, 10, 14, 56, 10, 123456000, ZoneOffset.UTC);
 
         final Double ripeningTimeInDays = 60.0;
         final Double qualityDurationInHours = 252.0;
@@ -243,7 +243,7 @@ public class FruitTest {
                 PRODUCED_ON, producedOn,
                 QUALITY_DURATION, qualityDurationInHours);
 
-        final EClass dto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + FRUIT_DTO).get();
+        final EClass dto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + FRUIT_DTO).orElseThrow();
 
         final Payload saved = runtimeFixture.getDao().create(dto, fruit, null);
         final UUID id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

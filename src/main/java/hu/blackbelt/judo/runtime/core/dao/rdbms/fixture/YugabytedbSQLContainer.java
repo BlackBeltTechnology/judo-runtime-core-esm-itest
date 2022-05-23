@@ -10,9 +10,6 @@ import java.util.Set;
 
 import static java.time.temporal.ChronoUnit.SECONDS;
 
-/**
- * @author richardnorth
- */
 public class YugabytedbSQLContainer<SELF extends org.testcontainers.containers.PostgreSQLContainer<SELF>> extends JdbcDatabaseContainer<SELF> {
     public static final String IMAGE = "yugabytedb/yugabyte";
     public static final String DEFAULT_TAG = "2.1.8.2-b1";
@@ -68,8 +65,8 @@ public class YugabytedbSQLContainer<SELF extends org.testcontainers.containers.P
 
     @Override
     public String getJdbcUrl() {
-        String additionalUrlParams = constructUrlParameters("?", "&");
-        return "jdbc:postgresql://" + getContainerIpAddress() + ":" + getMappedPort(YUGABYTE_PORT)
+        String additionalUrlParams = constructUrlParameters("?", QUERY_PARAM_SEPARATOR);
+        return "jdbc:postgresql://" + getHost() + ":" + getMappedPort(YUGABYTE_PORT)
                 + "/" + databaseName + additionalUrlParams;
     }
 

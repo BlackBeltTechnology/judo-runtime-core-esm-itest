@@ -21,7 +21,7 @@ import hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -53,7 +53,7 @@ import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class FilterTest {
@@ -77,7 +77,8 @@ public class FilterTest {
         final NumericType doubleType = newNumericTypeBuilder().withName("Double").withPrecision(15).withScale(4).build();
         final BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
         final DateType dateType = newDateTypeBuilder().withName("Date").build();
-        final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
+        @SuppressWarnings("unused")
+		final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
         final Unit day = newDurationUnitBuilder().withName("day").withRateDividend(1.0).withRateDivisor(1.0).withUnitType(DurationType.DAY).build();
         final Measure time = newMeasureBuilder().withName("Time").withUnits(Arrays.asList(day)).build();
         final NumericType yearType = newNumericTypeBuilder().withName("Day").withPrecision(9).withScale(0).build();
@@ -212,7 +213,8 @@ public class FilterTest {
                 .filter(r -> "children".equals(r.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Children relation of Person not found in ASM model"));
-        final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
+        @SuppressWarnings("unused")
+		final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Email attribute not found"));
         final EAttribute firstNameOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "firstName".equals(a.getName()))
@@ -221,7 +223,6 @@ public class FilterTest {
         final EAttribute lastNameOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "lastName".equals(a.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Lastname attribute not found"));
-        ;
 
         final Payload p1 = runtimeFixture.getDao().create(personType, Payload.map(
                 "firstName", "Jakab",
@@ -577,15 +578,15 @@ public class FilterTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass countryType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Country").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass cityType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".City").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass personType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Person").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass carType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Car").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass testerType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Tester").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EReference carsOfTesztElekReference = testerType.getEAllReferences().stream().filter(r -> "carsOfTesztElek".equals(r.getName())).findAny().get();
-        final EReference carsInBudapestReference = testerType.getEAllReferences().stream().filter(r -> "carsInBudapest".equals(r.getName())).findAny().get();
-        final EReference carsInHungaryReference = testerType.getEAllReferences().stream().filter(r -> "carsInHungary".equals(r.getName())).findAny().get();
-        final EReference carsOfKnownContinentsReference = testerType.getEAllReferences().stream().filter(r -> "carsOfKnownContinents".equals(r.getName())).findAny().get();
+        final EClass countryType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Country").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass cityType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".City").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass personType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Person").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass carType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Car").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass testerType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Tester").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EReference carsOfTesztElekReference = testerType.getEAllReferences().stream().filter(r -> "carsOfTesztElek".equals(r.getName())).findAny().orElseThrow();
+        final EReference carsInBudapestReference = testerType.getEAllReferences().stream().filter(r -> "carsInBudapest".equals(r.getName())).findAny().orElseThrow();
+        final EReference carsInHungaryReference = testerType.getEAllReferences().stream().filter(r -> "carsInHungary".equals(r.getName())).findAny().orElseThrow();
+        final EReference carsOfKnownContinentsReference = testerType.getEAllReferences().stream().filter(r -> "carsOfKnownContinents".equals(r.getName())).findAny().orElseThrow();
 
         final Payload country1 = runtimeFixture.getDao().create(countryType, Payload.map("name", "Hungary", "continent", 2), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
@@ -687,11 +688,11 @@ public class FilterTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass systemType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".System").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass accessType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Access").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EAttribute productionUrlOfAccessAttribute = accessType.getEAllAttributes().stream().filter(a -> "productionUrl".equals(a.getName())).findAny().get();
-        final EAttribute developmentUrlOfAccessAttribute = accessType.getEAllAttributes().stream().filter(a -> "developmentUrl".equals(a.getName())).findAny().get();
-        final EReference systemsOfAccessReference = accessType.getEAllReferences().stream().filter(r -> "systems".equals(r.getName())).findAny().get();
+        final EClass systemType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".System").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass accessType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Access").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EAttribute productionUrlOfAccessAttribute = accessType.getEAllAttributes().stream().filter(a -> "productionUrl".equals(a.getName())).findAny().orElseThrow();
+        final EAttribute developmentUrlOfAccessAttribute = accessType.getEAllAttributes().stream().filter(a -> "developmentUrl".equals(a.getName())).findAny().orElseThrow();
+        final EReference systemsOfAccessReference = accessType.getEAllReferences().stream().filter(r -> "systems".equals(r.getName())).findAny().orElseThrow();
 
         final Payload system1 = runtimeFixture.getDao().create(systemType, Payload.map(
                 "production", true,
@@ -843,10 +844,10 @@ public class FilterTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass boxType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Box").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EReference ballsOfBoxReference = boxType.getEAllReferences().stream().filter(r -> "balls".equals(r.getName())).findAny().get();
-        final EClass ballType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Ball").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
-        final EClass accessType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Access").equals(AsmUtils.getClassifierFQName(c))).findAny().get();
+        final EClass boxType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Box").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EReference ballsOfBoxReference = boxType.getEAllReferences().stream().filter(r -> "balls".equals(r.getName())).findAny().orElseThrow();
+        final EClass ballType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (DTO_PACKAGE + ".Ball").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
+        final EClass accessType = runtimeFixture.getAsmUtils().all(EClass.class).filter(c -> (MODEL_NAME + ".Access").equals(AsmUtils.getClassifierFQName(c))).findAny().orElseThrow();
 
         final Payload info1 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #1: {}", info1);
@@ -878,7 +879,8 @@ public class FilterTest {
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        @SuppressWarnings("unused")
+		final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info3 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #3: {}", info3);
@@ -899,7 +901,7 @@ public class FilterTest {
         assertThat(box1.get("hasNoBalls3"), equalTo(true));
 
         runtimeFixture.getDao().setReference(ballsOfBoxReference, box1Id, Collections.singleton(ball1Id));
-        final Payload box1Reloaded = runtimeFixture.getDao().getByIdentifier(boxType, box1Id).get();
+        final Payload box1Reloaded = runtimeFixture.getDao().getByIdentifier(boxType, box1Id).orElseThrow();
         log.debug("Box1 with balls: {}", box1Reloaded);
         assertThat(box1Reloaded.get("hasBalls1"), equalTo(true));
         assertThat(box1Reloaded.get("hasBalls2"), equalTo(true));

@@ -11,7 +11,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.StringToGpsConverter;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
@@ -35,7 +35,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class EnvironmentVariableTest {
@@ -55,7 +55,7 @@ public class EnvironmentVariableTest {
         Model model = modelBuilder.build();
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         Payload payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "currentTimestamp"));
         OffsetDateTime returnedTimestamp = payload.getAs(OffsetDateTime.class, "currentTimestamp");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
@@ -78,7 +78,7 @@ public class EnvironmentVariableTest {
         Model model = modelBuilder.build();
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         Payload payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "currentTime"));
         LocalTime returnedTime = payload.getAs(LocalTime.class, "currentTime");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
@@ -100,7 +100,7 @@ public class EnvironmentVariableTest {
         Model model = modelBuilder.build();
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         Payload payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "currentDate"));
         LocalDate returnedCurrentDate = payload.getAs(LocalDate.class, "currentDate");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "dateNow"));
@@ -148,10 +148,10 @@ public class EnvironmentVariableTest {
         Model model = modelBuilder.build();
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        EDataType gpsType = runtimeFixture.getAsmUtils().resolve("demo.types.GPS").map(dataType -> (EDataType) dataType).get();
+        EDataType gpsType = runtimeFixture.getAsmUtils().resolve("demo.types.GPS").map(dataType -> (EDataType) dataType).orElseThrow();
         runtimeFixture.getDataTypeManager().registerCustomType(gpsType, Gps.class.getName(), Collections.singleton(new StringToGpsConverter()));
 
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         assertData(runtimeFixture, eClass, Integer.class, "integer", 1);
         assertData(runtimeFixture, eClass, Boolean.class, "boolean1", true);
         assertData(runtimeFixture, eClass, Boolean.class, "boolean2", true);
@@ -165,7 +165,7 @@ public class EnvironmentVariableTest {
         assertData(runtimeFixture, eClass, String.class, "gps", "47.510746,19.0346693");
         assertData(runtimeFixture, eClass, OffsetDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-19T16:38:00+00:00"));
         assertData(runtimeFixture, eClass, LocalDate.class, "date", LocalDate.of(2020, 11, 19));
-        assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(16, 38, 01));
+        assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(16, 38, 1));
     }
 
     @Test
@@ -190,7 +190,7 @@ public class EnvironmentVariableTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName("demo._default_transferobjecttypes.entities.Entity").get();
+        EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName("demo._default_transferobjecttypes.entities.Entity").orElseThrow();
         Payload e1 = runtimeFixture.getDao().create(entityType, Payload.map("attribute", "X"), null);
         e1.remove("__$created");
         Payload e2 = runtimeFixture.getDao().create(entityType, Payload.map("attribute", "Y"), null);
@@ -198,7 +198,7 @@ public class EnvironmentVariableTest {
         Payload e3 = runtimeFixture.getDao().create(entityType, Payload.empty(), null);
         e3.remove("__$created");
 
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         Payload result = runtimeFixture.getDao().getStaticFeatures(eClass);
         log.debug("Result of filtering by variables: {}", result);
         assertThat(result.getAsCollectionPayload("filteredInstances"), equalTo(Collections.singletonList(e1)));
@@ -273,7 +273,7 @@ public class EnvironmentVariableTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").get();
+        EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
         Payload result = runtimeFixture.getDao().getStaticFeatures(eClass);
         log.debug("Result of testCheckingEnumVariableIsDefined: {}", result);
 
@@ -296,7 +296,7 @@ public class EnvironmentVariableTest {
     }
 
     private EAttribute getAttribute(EClass eClass, String currentDate) {
-        return eClass.getEAttributes().stream().filter(a -> a.getName().equals(currentDate)).findAny().get();
+        return eClass.getEAttributes().stream().filter(a -> a.getName().equals(currentDate)).findAny().orElseThrow();
     }
 
 }

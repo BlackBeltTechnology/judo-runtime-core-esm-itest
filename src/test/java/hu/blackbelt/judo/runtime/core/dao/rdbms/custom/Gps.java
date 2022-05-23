@@ -3,17 +3,14 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.custom;
 import lombok.Builder;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
-import lombok.NonNull;
 
 @Getter
 @Builder
 @EqualsAndHashCode
 public class Gps {
 
-    @NonNull
     private final double latitude;
 
-    @NonNull
     private final double longitude;
 
     @Override

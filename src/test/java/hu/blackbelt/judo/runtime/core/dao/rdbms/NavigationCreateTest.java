@@ -17,12 +17,11 @@ import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuild
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -42,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class NavigationCreateTest {
@@ -110,9 +109,9 @@ public class NavigationCreateTest {
     }
 
     private void test(JudoRuntimeFixture runtimeFixture) {
-        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_BASE_FQ_NAME).get();
-        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_A_FQ_NAME).get();
-        final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQ_NAME).get();
+        final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_BASE_FQ_NAME).orElseThrow();
+        final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_A_FQ_NAME).orElseThrow();
+        final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQ_NAME).orElseThrow();
 
         final UUID entityBaseID = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
@@ -210,9 +209,9 @@ public class NavigationCreateTest {
         runtimeFixture.init(getEsmModelWithUpperCardinality(isCollection ? -1 : 1), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass transferEntityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(TRANSFER_ENTITY_BASE_FQ_NAME).get();
-        final EClass transferEntityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(TRANSFER_ENTITY_A_FQ_NAME).get();
-        final EReference transferEntityAEReference = runtimeFixture.getAsmUtils().resolveReference(TRANSFER_RELATION_FQ_NAME).get();
+        final EClass transferEntityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(TRANSFER_ENTITY_BASE_FQ_NAME).orElseThrow();
+        final EClass transferEntityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(TRANSFER_ENTITY_A_FQ_NAME).orElseThrow();
+        final EReference transferEntityAEReference = runtimeFixture.getAsmUtils().resolveReference(TRANSFER_RELATION_FQ_NAME).orElseThrow();
 
         final UUID transferEntityBaseID = runtimeFixture.getDao()
                 .create(transferEntityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()

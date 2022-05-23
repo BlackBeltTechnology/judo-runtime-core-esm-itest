@@ -13,7 +13,7 @@ import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -35,7 +35,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class StatisticalTest {
@@ -60,7 +60,7 @@ public class StatisticalTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
@@ -401,8 +401,8 @@ public class StatisticalTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass productType = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Product").get();
-        final EClass orderType = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Order").get();
+        final EClass productType = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Product").orElseThrow();
+        final EClass orderType = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Order").orElseThrow();
 
         final Payload product1 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product1",

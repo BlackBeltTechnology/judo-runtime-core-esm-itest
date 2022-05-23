@@ -17,8 +17,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
-import lombok.extern.slf4j.Slf4j;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
@@ -40,9 +39,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
-@Slf4j
 public class ParameterizedQueryTest {
 
     public static final String MODEL_NAME = "M";
@@ -232,15 +230,15 @@ public class ParameterizedQueryTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").get();
-        final EClass examType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Exam").get();
-        final EClass accessType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Access").get();
-        final EReference peopleReference = accessType.getEAllReferences().stream().filter(r -> "people".equals(r.getName())).findAny().get();
-        final EReference lastExamsReference = personType.getEAllReferences().stream().filter(r -> "lastExams".equals(r.getName())).findAny().get();
-        final EReference peopleWithOldParentReference = accessType.getEAllReferences().stream().filter(r -> "peopleWithOldParent".equals(r.getName())).findAny().get();
-        final EReference peopleWithOldParentLivingAtReference = accessType.getEAllReferences().stream().filter(r -> "peopleWithOldParentLivingAt".equals(r.getName())).findAny().get();
-        final EReference motherReference = personType.getEAllReferences().stream().filter(r -> "mother".equals(r.getName())).findAny().get();
-        final EReference fatherReference = personType.getEAllReferences().stream().filter(r -> "father".equals(r.getName())).findAny().get();
+        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
+        final EClass examType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Exam").orElseThrow();
+        final EClass accessType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Access").orElseThrow();
+        final EReference peopleReference = accessType.getEAllReferences().stream().filter(r -> "people".equals(r.getName())).findAny().orElseThrow();
+        final EReference lastExamsReference = personType.getEAllReferences().stream().filter(r -> "lastExams".equals(r.getName())).findAny().orElseThrow();
+        final EReference peopleWithOldParentReference = accessType.getEAllReferences().stream().filter(r -> "peopleWithOldParent".equals(r.getName())).findAny().orElseThrow();
+        final EReference peopleWithOldParentLivingAtReference = accessType.getEAllReferences().stream().filter(r -> "peopleWithOldParentLivingAt".equals(r.getName())).findAny().orElseThrow();
+        final EReference motherReference = personType.getEAllReferences().stream().filter(r -> "mother".equals(r.getName())).findAny().orElseThrow();
+        final EReference fatherReference = personType.getEAllReferences().stream().filter(r -> "father".equals(r.getName())).findAny().orElseThrow();
 
         final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
@@ -272,7 +270,7 @@ public class ParameterizedQueryTest {
                 .stream()
                 .map(p -> p.getAs(Boolean.class, "overage"))
                 .findAny();
-        assertThat(p1Overage.get(), equalTo(Boolean.FALSE));
+        assertThat(p1Overage.orElseThrow(), equalTo(Boolean.FALSE));
         final List<Payload> lastExamsOfP1 = runtimeFixture.getDao().searchNavigationResultAt(p1Id, lastExamsReference, DAO.QueryCustomizer.<UUID>builder()
                 .parameters(Collections.singletonMap("duration", 365))
                 .build());

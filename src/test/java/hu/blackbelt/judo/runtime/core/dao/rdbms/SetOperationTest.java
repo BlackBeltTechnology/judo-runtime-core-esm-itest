@@ -16,12 +16,11 @@ import hu.blackbelt.judo.meta.esm.type.util.builder.StringTypeBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -38,9 +37,8 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SuppressWarnings("OptionalGetWithoutIsPresent")
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class SetOperationTest {
@@ -148,10 +146,10 @@ public class SetOperationTest {
         runtimeFixture.init(getEsmModelWithTwoWayCardinality(0, 1, 0, -1), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).get();
-        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).get();
-        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).get();
-        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).get();
+        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).orElseThrow();
+        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).orElseThrow();
+        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
+        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
 
         final UUID groupID = runtimeFixture.getDao()
                 .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
@@ -224,10 +222,10 @@ public class SetOperationTest {
 
     private void testEntityToEntityTwoWayAssociationSingleToCollection(JudoRuntimeFixture runtimeFixture, boolean allowRemove) {
         runtimeFixture.beginTransaction();
-        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).get();
-        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).get();
-        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).get();
-        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).get();
+        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).orElseThrow();
+        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).orElseThrow();
+        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
+        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
 
         final UUID groupAID = runtimeFixture.getDao()
                 .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
@@ -331,10 +329,10 @@ public class SetOperationTest {
 
         runtimeFixture.beginTransaction();
 
-        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).get();
-        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).get();
-        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).get();
-        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).get();
+        final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).orElseThrow();
+        final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).orElseThrow();
+        final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
+        final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
 
         final UUID groupAID = runtimeFixture.getDao()
                 .create(groupEClass, Payload.map("name", "A"), DAO.QueryCustomizer.<UUID>builder()

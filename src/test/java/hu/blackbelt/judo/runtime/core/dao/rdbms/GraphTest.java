@@ -11,7 +11,7 @@ import hu.blackbelt.judo.meta.psm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -32,7 +32,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newCardi
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class GraphTest {
@@ -133,9 +133,9 @@ public class GraphTest {
         final Payload target1 = map(NAME, "target1");
         final Payload target2 = map(NAME, "target2");
 
-        final EClass nodeDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + NODE_DTO).get();
+        final EClass nodeDto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + NODE_DTO).orElseThrow();
 
-        final EReference targets = nodeDto.getEAllReferences().stream().filter(a -> TARGETS_RELATION.equals(a.getName())).findAny().get();
+        final EReference targets = nodeDto.getEAllReferences().stream().filter(a -> TARGETS_RELATION.equals(a.getName())).findAny().orElseThrow();
 
         log.debug("Saving source1...");
         final Payload savedSource1 = testFixture.getDao().create(nodeDto, source1, DAO.QueryCustomizer.<UUID>builder()

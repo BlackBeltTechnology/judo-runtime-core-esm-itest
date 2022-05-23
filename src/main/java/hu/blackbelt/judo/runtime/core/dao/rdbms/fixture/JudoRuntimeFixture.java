@@ -49,6 +49,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.RdbmsResolver;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionConfiguration;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
+import hu.blackbelt.judo.tatami.asm2script.Asm2Script;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
@@ -85,6 +86,7 @@ import static hu.blackbelt.judo.framework.compiler.api.CompilerContext.compilerC
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
+import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
@@ -138,14 +140,16 @@ public class JudoRuntimeFixture {
     @Getter
     private Dialect dialect;
         
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     DAO dao;
     
     @Inject
     @Getter
     MetricsCollector metricsCollector;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     InstanceCollector instanceCollector;
 
@@ -157,7 +161,8 @@ public class JudoRuntimeFixture {
     @Getter
     VariableResolver variableResolver;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     IdentifierProvider idProvider;
 
     @Inject
@@ -172,7 +177,8 @@ public class JudoRuntimeFixture {
     @Getter
     DataTypeManager dataTypeManager;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     Sequence sequence;
 
@@ -180,7 +186,8 @@ public class JudoRuntimeFixture {
     @Getter
     RdbmsResolver rdbmsResolver;
 
-    @Inject
+    @SuppressWarnings("rawtypes")
+	@Inject
     @Getter
     RdbmsParameterMapper rdbmsParameterMapper;
 
@@ -233,7 +240,8 @@ public class JudoRuntimeFixture {
         }
     }
 
-    public void init(Model model, JudoDatasourceFixture datasourceFixture) {
+    @SuppressWarnings("unchecked")
+	public void init(Model model, JudoDatasourceFixture datasourceFixture) {
 
         try {
             this.psmModel = createPsmModel(model);
@@ -295,11 +303,9 @@ public class JudoRuntimeFixture {
                         .rdbmsModel(rdbmsModel)
                         .measureModel(measureModel)
                         .expressionModel(expressionModel)
-                        .scriptModel(scriptModel)
                         .liquibaseModel(liquibaseModel)
                         .asm2rdbms(asm2RdbmsTransformationTrace)
                         .build();
-
             } else {
                 judoModelHolder =  JudoModelHolder.loadFromURL(modelName, modelDirectory.toURI(), dialect, false);
                 asmModel = judoModelHolder.getAsmModel();
@@ -307,8 +313,18 @@ public class JudoRuntimeFixture {
                 rdbmsModel = judoModelHolder.getRdbmsModel();
                 liquibaseModel = judoModelHolder.getLiquibaseModel();
                 expressionModel = judoModelHolder.getExpressionModel();
-                scriptModel = judoModelHolder.getScriptModel();
                 asm2RdbmsTransformationTrace = judoModelHolder.getAsm2rdbms();
+
+                ScriptModel scriptModel = buildScriptModel()
+                        .name(modelName)
+                        .build();
+
+                Asm2Script.executeAsm2Script(
+                        Asm2Script.Asm2ScriptParameter.asm2ScriptParameter()
+                                .asmModel(asmModel)
+                                .measureModel(measureModel)
+                                .scriptModel(scriptModel));
+
             }
 
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
@@ -358,7 +374,8 @@ public class JudoRuntimeFixture {
             });
 
             if (!sourceCodesByFqName.isEmpty()) {
-                Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
+                @SuppressWarnings("rawtypes")
+				Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
                         .classLoader(compositeClassLoader)
                         .useEclipseCompiler(true)
                         .compilationFiles(listjavaFileTree(sourceCodeDirectory))
@@ -373,7 +390,7 @@ public class JudoRuntimeFixture {
 
                 scriptModelResourceSupport.getStreamOfScriptBindingOperationBinding()
                         .forEach(binding -> {
-                            Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
+							Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
                                     .filter(clazz -> Function.class.isAssignableFrom(clazz))
                                     .filter(clazz -> clazz.getSimpleName().equalsIgnoreCase(binding.getOperationName()))
                                     .map(aClass -> {
@@ -388,7 +405,8 @@ public class JudoRuntimeFixture {
                             scripts.put(asmUtils.resolveOperation(operationFqName).get(), operationImplementation);
                             operationImplementations.put(binding.getOperationName(), operationImplementation);
 
-                            Class aClass = operationImplementation.getClass();
+                            @SuppressWarnings("rawtypes")
+							Class aClass = operationImplementation.getClass();
                             try {
                                 aClass.getMethod("setDao", DAO.class).invoke(operationImplementation, getDao());
                                 aClass.getMethod("setDispatcher", Dispatcher.class).invoke(operationImplementation, getDispatcher());

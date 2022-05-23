@@ -15,7 +15,7 @@ import hu.blackbelt.judo.meta.psm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -37,7 +37,7 @@ import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class CountTest {
@@ -257,7 +257,7 @@ public class CountTest {
                         )
                 ));
 
-        final EClass aDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).get();
+        final EClass aDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).orElseThrow();
 
         final Payload saved1 = runtimeFixture.getDao().create(aDto, a1, null);
         final Payload saved2 = runtimeFixture.getDao().create(aDto, a2, null);
@@ -288,8 +288,8 @@ public class CountTest {
                         )
                 ));
 
-        final EClass aDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).get();
-        final EClass aAdditionDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_ADDITION_DTO).get();
+        final EClass aDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).orElseThrow();
+        final EClass aAdditionDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_ADDITION_DTO).orElseThrow();
 
         final Payload saved = runtimeFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
@@ -297,7 +297,7 @@ public class CountTest {
         log.debug("Saved: {}", saved);
         final UUID id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload loaded = runtimeFixture.getDao().getByIdentifier(aAdditionDto, id).get();
+        final Payload loaded = runtimeFixture.getDao().getByIdentifier(aAdditionDto, id).orElseThrow();
         log.debug("Loaded: {}", loaded);
 
         assertEquals(Long.valueOf(3L), loaded.getAs(Long.class, COUNT_C1_PLUS_ONE));

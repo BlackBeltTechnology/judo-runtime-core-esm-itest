@@ -13,7 +13,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -37,7 +37,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class AggregatedFilterTest {
@@ -125,17 +125,17 @@ public class AggregatedFilterTest {
     }
 
     @AfterEach
-    public void teardown(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
     @Test
     public void testAggregatedFilter(JudoRuntimeFixture runtimeFixture) {
-        final EClass customerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Customer").get();
-        final EClass orderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Order").get();
+        final EClass customerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Customer").orElseThrow();
+        final EClass orderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Order").orElseThrow();
 
-        final EReference ordersOfCustomer = customerType.getEAllReferences().stream().filter(r -> "orders".equals(r.getName())).findAny().get();
-        final EReference ordersWithMultipleItemsOfCustomer = customerType.getEAllReferences().stream().filter(r -> "ordersWithMultipleItems".equals(r.getName())).findAny().get();
+        final EReference ordersOfCustomer = customerType.getEAllReferences().stream().filter(r -> "orders".equals(r.getName())).findAny().orElseThrow();
+        final EReference ordersWithMultipleItemsOfCustomer = customerType.getEAllReferences().stream().filter(r -> "ordersWithMultipleItems".equals(r.getName())).findAny().orElseThrow();
 
         final Payload customer = runtimeFixture.getDao().create(customerType, empty(), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())

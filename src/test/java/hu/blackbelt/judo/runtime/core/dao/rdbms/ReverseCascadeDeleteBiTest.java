@@ -10,12 +10,11 @@ import hu.blackbelt.judo.meta.esm.structure.TwoWayRelationMember;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -32,9 +31,8 @@ import static java.util.Arrays.asList;
 import static java.util.Collections.emptyMap;
 import static org.junit.jupiter.api.Assertions.*;
 
-@SuppressWarnings("OptionalGetWithoutIsPresent")
 @ExtendWith(MockitoExtension.class)
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class ReverseCascadeDeleteBiTest {
@@ -109,9 +107,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -140,10 +138,10 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").get();
-        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").orElseThrow();
+        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         /////////////////////////////////////////
         // Delete from "b" relation
@@ -200,9 +198,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
                 .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -231,9 +229,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
                 .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -262,9 +260,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         /////////////////////////////////////////
         // Delete from relation "a"
@@ -321,9 +319,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -359,9 +357,9 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -450,10 +448,10 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EClass cEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "C").get();
-        final EReference referenceC = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EClass cEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "C").orElseThrow();
+        final EReference referenceC = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
                 .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
@@ -571,12 +569,12 @@ public class ReverseCascadeDeleteBiTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").get();
-        final EReference bOfAReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").get();
-        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").get();
-        final EReference cOfBReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").get();
-        final EClass cEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "C").get();
-        final EReference aOfCReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "C#a").get();
+        final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "A").orElseThrow();
+        final EReference bOfAReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").orElseThrow();
+        final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
+        final EReference cOfBReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").orElseThrow();
+        final EClass cEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "C").orElseThrow();
+        final EReference aOfCReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "C#a").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())

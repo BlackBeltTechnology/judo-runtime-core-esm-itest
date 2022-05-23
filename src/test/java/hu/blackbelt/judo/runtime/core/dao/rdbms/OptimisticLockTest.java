@@ -10,7 +10,7 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingetonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.executors.StatementExecutor;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
@@ -31,7 +31,7 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@ExtendWith(JudoDatasourceSingetonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
 public class OptimisticLockTest {
@@ -77,7 +77,7 @@ public class OptimisticLockTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").get();
+        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
         final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final OffsetDateTime ts1 = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
@@ -131,7 +131,7 @@ public class OptimisticLockTest {
         ), null));
 
         // ensure update is not executed
-        final Payload p4 = runtimeFixture.getDao().getByIdentifier(personType, p1Id).get();
+        final Payload p4 = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
         log.debug("Person #4: {}", p4);
         final OffsetDateTime updatedTs4 = p4.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
         assertThat(p4.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
@@ -178,8 +178,8 @@ public class OptimisticLockTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").get();
-        final EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").get();
+        final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
+        final EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
         final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload p1 = runtimeFixture.getDao().create(studentType, Payload.map(
@@ -204,8 +204,8 @@ public class OptimisticLockTest {
 
         final OffsetDateTime ts2 = OffsetDateTime.now();
 
-        final Payload p1UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p1Id).get();
-        final Payload p1UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p1Id).get();
+        final Payload p1UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p1Id).orElseThrow();
+        final Payload p1UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
         final OffsetDateTime p1UpdatedAsStudentTs = p1UpdatedAsStudent.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
         final OffsetDateTime p1UpdatedAsPersonTs = p1UpdatedAsPerson.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
@@ -216,8 +216,8 @@ public class OptimisticLockTest {
         assertTrue((p1UpdatedAsStudentTs.isBefore(ts2) || p1UpdatedAsStudentTs.isEqual(ts2)) && (p1UpdatedAsStudentTs.isAfter(ts1) || p1UpdatedAsStudentTs.isEqual(ts1)));
         assertTrue((p1UpdatedAsPersonTs.isBefore(ts2) || p1UpdatedAsPersonTs.isEqual(ts2)) && (p1UpdatedAsPersonTs.isAfter(ts1) || p1UpdatedAsPersonTs.isEqual(ts1)));
 
-        final Payload p2UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p2Id).get();
-        final Payload p2UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p2Id).get();
+        final Payload p2UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p2Id).orElseThrow();
+        final Payload p2UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p2Id).orElseThrow();
         final OffsetDateTime p2UpdatedAsStudentTs = p2UpdatedAsStudent.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
         final OffsetDateTime p2UpdatedAsPersonTs = p2UpdatedAsPerson.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
