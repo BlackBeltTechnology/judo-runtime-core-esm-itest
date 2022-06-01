@@ -67,6 +67,7 @@ import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EOperation;
 import org.eclipse.emf.ecore.EReference;
+import org.junit.jupiter.api.Assertions;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 import uk.org.lidalia.sysoutslf4j.context.SysOutOverSLF4J;
 
@@ -139,11 +140,11 @@ public class JudoRuntimeFixture {
 
     @Getter
     private Dialect dialect;
-        
+
     @SuppressWarnings("rawtypes")
 	@Inject
     DAO dao;
-    
+
     @Inject
     @Getter
     MetricsCollector metricsCollector;
@@ -156,7 +157,7 @@ public class JudoRuntimeFixture {
     @Inject
     @Getter
     Dispatcher dispatcher;
-    
+
     @Inject
     @Getter
     VariableResolver variableResolver;
@@ -203,7 +204,7 @@ public class JudoRuntimeFixture {
     }
 
     public void init(hu.blackbelt.judo.meta.esm.namespace.Model model, JudoDatasourceFixture datasourceFixture) {
-    	
+
         try {
             final EsmModel esmModel = createEsmModel(model);
 
@@ -265,8 +266,11 @@ public class JudoRuntimeFixture {
             asm2ExpressionConfiguration.setResolveOnlyCurrentLambdaScope(false);
             defaultWorkflow.getTransformationContext().put(asm2ExpressionConfiguration);
 
-            final WorkReport workReport = defaultWorkflow.startDefaultWorkflow();
-            assertEquals(WorkStatus.COMPLETED, workReport.getStatus());
+            try {
+                assertEquals(WorkStatus.COMPLETED, defaultWorkflow.startDefaultWorkflow().getStatus());
+            } catch (Exception e) {
+                Assertions.fail("Transformation failed with exception", e);
+            }
 
             File modelDirectory = new File("target/test-classes/");
 
