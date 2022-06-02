@@ -36,6 +36,9 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_SECRET_KEYS }}
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
+      - name: List GPG keys
+        run: gpg --list-keys
+
       - name: Calculate version number
         id: version
         run: |-
@@ -45,9 +48,6 @@ jobs:
           echo "Base version from POM: $BASE_VERSION"
           echo "Building version: ${VERSION_NUMBER}"
           echo "::set-output name=version::${VERSION_NUMBER}"
-
-      - name: List GPG keys
-        run: gpg --list-keys
 
       - name: Grep config
         run: gpg --version
