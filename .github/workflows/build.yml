@@ -36,6 +36,12 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_SECRET_KEYS }}
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
+      - name: List GPG keys
+        run: gpg --list-keys
+
+      - name: Grep config
+        run: gpg --version
+
       - name: Calculate version number
         id: version
         run: |-
@@ -46,12 +52,6 @@ jobs:
           VERSION_NUMBER=${BASE_VERSION}.$(date +%Y%m%d_%H%M%S)_${{ steps.context.outputs.shortCommitId }}_${TAG_NAME//[(\)]}
           echo "Building version: ${VERSION_NUMBER}"
           echo "::set-output name=version::${VERSION_NUMBER}"
-
-      - name: List GPG keys
-        run: gpg --list-keys
-
-      - name: Grep config
-        run: gpg --version
 
       - name: Remove settings.xml
         run: rm $HOME/.m2/settings.xml || true
