@@ -1,20 +1,13 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
 
 import com.google.common.collect.Maps;
-import com.google.inject.Guice;
-import com.google.inject.Inject;
-import com.google.inject.Injector;
 import com.google.inject.Module;
+import com.google.inject.*;
 import com.google.inject.util.Modules;
-
-import hu.blackbelt.epsilon.runtime.execution.impl.Slf4jLog;
-import hu.blackbelt.judo.dao.api.DAO;
-import hu.blackbelt.judo.dao.api.IdentifierProvider;
-import hu.blackbelt.judo.dao.api.Payload;
-import hu.blackbelt.judo.dispatcher.api.Context;
-import hu.blackbelt.judo.dispatcher.api.Dispatcher;
-import hu.blackbelt.judo.dispatcher.api.Sequence;
-import hu.blackbelt.judo.dispatcher.api.VariableResolver;
+import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.judo.dao.api.*;
+import hu.blackbelt.judo.dispatcher.api.*;
 import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
@@ -29,13 +22,6 @@ import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
 import hu.blackbelt.judo.meta.rdbms.runtime.RdbmsModel;
 import hu.blackbelt.judo.meta.script.runtime.ScriptModel;
 import hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport;
-import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.Dialect;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.hsqldb.HsqldbDialect;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.liquibase.SimpleLiquibaseExecutor;
-import hu.blackbelt.judo.runtime.core.dispatcher.DispatcherFunctionProvider;
-import hu.blackbelt.judo.runtime.core.query.QueryFactory;
-import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import hu.blackbelt.judo.runtime.core.DataTypeManager;
 import hu.blackbelt.judo.runtime.core.MetricsCollector;
 import hu.blackbelt.judo.runtime.core.bootstrap.JudoDefaultModule;
@@ -44,29 +30,26 @@ import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbDatas
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbModules;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.postgresql.JudoPostgresqlDatasourceWrapperModule;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.postgresql.JudoPostgresqlModules;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.RdbmsParameterMapper;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.RdbmsResolver;
+import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.*;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.hsqldb.HsqldbDialect;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.liquibase.SimpleLiquibaseExecutor;
+import hu.blackbelt.judo.runtime.core.dispatcher.DispatcherFunctionProvider;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
+import hu.blackbelt.judo.runtime.core.query.QueryFactory;
+import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionConfiguration;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
 import hu.blackbelt.judo.tatami.asm2script.Asm2Script;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
-import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSave;
-import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
-import hu.blackbelt.judo.tatami.workflow.PsmDefaultWorkflow;
+import hu.blackbelt.judo.tatami.workflow.*;
 import hu.blackbelt.structured.map.proxy.CompositeClassLoader;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.SneakyThrows;
+import lombok.*;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.BasicEMap;
-import org.eclipse.emf.common.util.EMap;
-import org.eclipse.emf.common.util.URI;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EOperation;
-import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.common.util.*;
+import org.eclipse.emf.ecore.*;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 import uk.org.lidalia.sysoutslf4j.context.SysOutOverSLF4J;
 
@@ -212,7 +195,9 @@ public class JudoRuntimeFixture {
                     throw new IllegalStateException("Esm model is invalid:\n" + esmModel.getDiagnosticsAsString());
                 }
 
-                EsmEpsilonValidator.validateEsm(new Slf4jLog(log), esmModel, calculateEsmValidationScriptURI());
+                try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+                    EsmEpsilonValidator.validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
+                }
             }
 
             esmModel.saveEsmModel(esmSaveArgumentsBuilder()
