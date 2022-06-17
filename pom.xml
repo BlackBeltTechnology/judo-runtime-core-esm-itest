@@ -41,17 +41,17 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
 
-        <epsilon-runtime-version>1.4.0.20220316_214617_dcae201c_develop</epsilon-runtime-version>
-        <judo-framework-version>2.0.0.20220325_152807_8a68406e_develop</judo-framework-version>
+        <epsilon-runtime-version>1.4.0.20220616_093846_72efef9e_develop</epsilon-runtime-version>
+        <judo-framework-version>2.0.0.20220616_142338_b5c75a39_develop</judo-framework-version>
         <judo-tatami-core-version>1.1.0.20220405_161751_7fec76d0_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.0.20220601_144023_f7e93d35_feature_JNG_2690_Support_calling_parameterized_queries</judo-runtime-core-version>
-        <judo-meta-esm-version>1.1.0.20220405_162202_08801cc6_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20220405_162250_fee181a8_develop</judo-meta-psm-version>
-        <judo-meta-openapi-version>1.0.0.20220405_162229_f202387c_develop</judo-meta-openapi-version>
+        <judo-runtime-core-version>1.0.0.20220617_133859_b81611ce_feature_JNG_3777_ReplaceDerivedWithQuery</judo-runtime-core-version>
+        <judo-meta-esm-version>1.1.0.20220616_233610_9dfe1524_feature_JNG_3784_FixingTycho</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20220616_233527_1f1d6701_feature_JNG_3784_FixingTycho</judo-meta-psm-version>
+        <judo-meta-openapi-version>1.0.0.20220616_233814_a791be1f_feature_JNG_3784_FixingTycho</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20220601_142405_ab5abe2d_feature_JNG_2690_Support_calling_parameterized_queries</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20220617_085025_1fbd6153_feature_JNG_3769_Improve_logging</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -272,13 +272,13 @@
     </build>
 	<dependencyManagement>
 		<dependencies>
-	            <dependency>
-	                <groupId>hu.blackbelt.judo.runtime</groupId>
-	                <artifactId>judo-runtime-core-dependencies</artifactId>
-	                <version>${judo-runtime-core-version}</version>
-					<type>pom</type>
-					<scope>import</scope>
-	            </dependency>
+            <dependency>
+                <groupId>hu.blackbelt.judo.runtime</groupId>
+                <artifactId>judo-runtime-core-dependencies</artifactId>
+                <version>${judo-runtime-core-version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+            </dependency>
 		</dependencies>
 	</dependencyManagement>
     <dependencies>
