@@ -41,7 +41,6 @@ import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionConfiguration;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
 import hu.blackbelt.judo.tatami.asm2script.Asm2Script;
-import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.script2operation.Script2Operation;
 import hu.blackbelt.judo.tatami.workflow.*;
@@ -50,6 +49,7 @@ import lombok.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.common.util.*;
 import org.eclipse.emf.ecore.*;
+import org.junit.jupiter.api.Assertions;
 import org.slf4j.bridge.SLF4JBridgeHandler;
 import uk.org.lidalia.sysoutslf4j.context.SysOutOverSLF4J;
 
