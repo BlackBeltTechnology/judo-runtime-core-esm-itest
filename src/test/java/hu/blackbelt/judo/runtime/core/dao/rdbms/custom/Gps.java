@@ -30,4 +30,9 @@ public class Gps {
             }
         }
     }
+
+    public static String asString(final String value) {
+        Gps gps = parseString(value);
+        return gps != null ? gps.toString() : null;
+    }
 }
