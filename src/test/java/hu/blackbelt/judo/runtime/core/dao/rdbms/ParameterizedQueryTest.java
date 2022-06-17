@@ -9,22 +9,25 @@ import hu.blackbelt.judo.meta.esm.measure.DurationUnit;
 import hu.blackbelt.judo.meta.esm.measure.Measure;
 import hu.blackbelt.judo.meta.esm.measure.MeasuredType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
+import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
+import hu.blackbelt.judo.meta.esm.operation.Operation;
 import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import hu.blackbelt.judo.meta.esm.type.DateType;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.structure.Class;
+import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.Gps;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.StringToGpsConverter;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
-import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EReference;
+import org.eclipse.emf.ecore.*;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
+import java.math.BigDecimal;
+import java.math.BigInteger;
+import java.time.*;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.function.Function;
@@ -32,11 +35,19 @@ import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.measure.util.builder.MeasureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newPackageBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.OperationType.STATIC;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
+import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newParameterBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.*;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.core.IsNull.nullValue;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -355,4 +366,403 @@ public class ParameterizedQueryTest {
         final Set<UUID> peopleWithOldParentLivingAtMiskolcIds = peopleWithOldParentLivingAtMiskolc.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(peopleWithOldParentLivingAtMiskolcIds, equalTo(Collections.emptySet()));
     }
+
+
+    @Test
+    public void testParameterizedQueryCallsInScript(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        Map<String, NamespaceElement> namespaceElements = new HashMap<>();
+
+        namespaceElements.put("string", newStringTypeBuilder().withName("String").withMaxLength(255).build());
+
+        addQueryInput(namespaceElements);
+        addQueryTarget(namespaceElements);
+        addHelper(namespaceElements);
+        addTesterScript(namespaceElements);
+
+        Model model = newModelBuilder()
+                .withName("M")
+                .withElements(newPackageBuilder()
+                                      .withName("Test")
+                                      .withElements(namespaceElements.values())
+                                      .build())
+                .build();
+
+        runtimeFixture.setValidateModels(true); // TODO: remove
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
+
+        EClass queryTarget = runtimeFixture.getAsmUtils().getClassByFQName("M.Test.QueryTargetTO").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        dao.create(queryTarget, Payload.map("name", "qt"), DAO.QueryCustomizer.<UUID>builder().build());
+        dao.create(queryTarget, Payload.map("name", "qt"), DAO.QueryCustomizer.<UUID>builder().build());
+        dao.create(queryTarget, Payload.map("name", "qt1"), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Collection<Payload> result = getOperationImplementation(runtimeFixture, "testCq")
+                .apply(Payload.empty())
+                .getAsCollectionPayload("output");
+        assertEquals(2, result.size());
+        result.forEach(p -> assertEquals("qt", p.getAs(String.class, "name")));
+
+        assertEquals("qt",
+                     getOperationImplementation(runtimeFixture, "testPq")
+                             .apply(Payload.empty())
+                             .getAsPayload("output")
+                             .getAs(String.class, "name"));
+    }
+
+    private Function<Payload, Payload> getOperationImplementation(JudoRuntimeFixture runtimeFixture, String operationName) {
+        return runtimeFixture.getOperationImplementations().entrySet().stream()
+                         .filter(entry -> operationName.equals(entry.getKey()))
+                         .findAny().orElseThrow()
+                         .getValue();
+    }
+
+    private static void addQueryInput(Map<String, NamespaceElement> namespaceElements) {
+        TransferObjectType queryInputTO = newTransferObjectTypeBuilder()
+                .withName("QueryInputTO")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withMemberType(TRANSIENT)
+                                        .withDataType((StringType) namespaceElements.get("string"))
+                                        .build())
+                .build();
+        namespaceElements.put("QueryInputTO", queryInputTO);
+    }
+
+    private static void addQueryTarget(Map<String, NamespaceElement> namespaceElements) {
+        StringType string = (StringType) namespaceElements.get("string");
+
+        DataMember nameAttribute = newDataMemberBuilder()
+                .withName("name")
+                .withRequired(true)
+                .withDataType(string)
+                .withMemberType(STORED)
+                .build();
+
+        EntityType queryTarget = newEntityTypeBuilder()
+                .withName("QueryTarget")
+                .withAttributes(nameAttribute)
+                .build();
+        queryTarget.setMappedEntity(queryTarget);
+        namespaceElements.put("QueryTarget", queryTarget);
+
+        TransferObjectType queryTargetTO = newTransferObjectTypeBuilder()
+                .withName("QueryTargetTO")
+                .withMappedEntity(queryTarget)
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withDataType(string)
+                                        .withMemberType(MAPPED)
+                                        .withBinding(nameAttribute)
+                                        .build())
+                .build();
+        namespaceElements.put("QueryTargetTO", queryTargetTO);
+    }
+
+    private static void addHelper(Map<String, NamespaceElement> namespaceElements) {
+        TransferObjectType queryInputTO = (TransferObjectType) namespaceElements.get("QueryInputTO");
+
+        EntityType helper = newEntityTypeBuilder().withName("Helper").build();
+        helper.setMapping(newMappingBuilder().withTarget(helper).build());
+        namespaceElements.put("Helper", helper);
+
+        DataMember pq = newDataMemberBuilder()
+                .withName("pq")
+                .withIsQuery(true)
+                .withInput(queryInputTO)
+                .withMemberType(DERIVED)
+                .withGetterExpression("input.name")
+                .withDataType((StringType) namespaceElements.get("string"))
+                .build();
+        pq.setBinding(pq);
+        OneWayRelationMember cq = newOneWayRelationMemberBuilder()
+                .withName("cq")
+                .withIsQuery(true)
+                .withInput(queryInputTO)
+                .withMemberType(DERIVED)
+                .withLower(0).withUpper(-1)
+                .withRelationKind(ASSOCIATION)
+                .withTarget((TransferObjectType) namespaceElements.get("QueryTargetTO"))
+                .withGetterExpression("QueryTarget!filter(qi | qi.name == input.name)")
+                .build();
+        cq.setBinding(cq);
+
+        TransferObjectType helperTO = newTransferObjectTypeBuilder()
+                .withRelations(cq)
+                .withAttributes(pq)
+                .withQueries(pq, cq)
+                .withName("HelperTO")
+                .withMappedEntity(helper)
+                .build();
+        namespaceElements.put("HelperTO", helperTO);
+    }
+
+    private static void addTesterScript(Map<String, NamespaceElement> namespaceElements) {
+        TransferObjectType testerTO = newTransferObjectTypeBuilder()
+                .withName("TesterTO")
+                .withOperations(
+                        getTestOperation("testCq", "var HelperTO h = new HelperTO()\n" +
+                                                   "return h.cq(new QueryInputTO(name = 'qt'))",
+                                         -1, namespaceElements),
+                        getTestOperation("testPq", "var HelperTO h = new HelperTO()\n" +
+                                                   "var QueryTargetTO tr = new QueryTargetTO(name = h.pq(new QueryInputTO(name = 'qt')))\n" +
+                                                   "return tr",
+                                         1, namespaceElements))
+                .build();
+        namespaceElements.put("TesterTO", testerTO);
+    }
+
+    private static Operation getTestOperation(String operationName, String body, int outputUpper, Map<String, NamespaceElement> namespaceElements) {
+        return newOperationBuilder()
+                .withBody(body)
+                .withBinding("")
+                .withName(operationName)
+                .withOperationType(STATIC)
+                .withCustomImplementation(false)
+                .withOutput(newParameterBuilder()
+                                    .withName("output")
+                                    .withLower(1).withUpper(outputUpper)
+                                    .withTarget((Class) namespaceElements.get("QueryTargetTO"))
+                                    .build())
+                .build();
+    }
+
+    @Test
+    public void testPrimitiveQueryCombinations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+        NumericType decimalType = newNumericTypeBuilder().withName("Decimal").withPrecision(15).withScale(5).build();
+        EnumerationType enumerationType = newEnumerationTypeBuilder()
+                .withName("Enum")
+                .withMembers(newEnumerationMemberBuilder()
+                                     .withName("E1")
+                                     .withOrdinal(1)
+                                     .build(),
+                             newEnumerationMemberBuilder()
+                                     .withName("E2")
+                                     .withOrdinal(2)
+                                     .build())
+                .build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        TimeType timeType = newTimeTypeBuilder().withName("Time").withBaseUnit(DurationType.SECOND).build();
+        TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.MILLISECOND).build();
+        CustomType gpsType = newCustomTypeBuilder().withName("Gps").build();
+
+        TransferObjectType helper = newTransferObjectTypeBuilder()
+                .withName("Helper")
+                .withAttributes(createAttribute(booleanType),
+                                createAttribute(dateType),
+                                createAttribute(decimalType),
+                                createAttribute(enumerationType),
+                                createAttribute(integerType),
+                                createAttribute(stringType),
+                                createAttribute(timeType),
+                                createAttribute(timestampType),
+                                createAttribute(gpsType))
+                .build();
+
+        DataFeature booleanQuery = createQuery(booleanType, helper);
+        DataFeature dateQuery = createQuery(dateType, helper);
+        DataFeature decimalQuery = createQuery(decimalType, helper);
+        DataFeature enumerationQuery = createQuery(enumerationType, helper);
+        DataFeature integerQuery = createQuery(integerType, helper);
+        DataFeature stringQuery = createQuery(stringType, helper);
+        DataFeature timeQuery = createQuery(timeType, helper);
+        DataFeature timestampQuery = createQuery(timestampType, helper);
+        DataFeature gpsQuery = createQuery(gpsType, helper);
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(booleanQuery, dateQuery, decimalQuery, enumerationQuery, integerQuery, stringQuery,
+                                timeQuery, timestampQuery, gpsQuery)
+                .withQueries(booleanQuery, dateQuery, decimalQuery, enumerationQuery, integerQuery, stringQuery,
+                             timeQuery, timestampQuery, gpsQuery)
+                .withOperations(newOperationBuilder()
+                                        .withName("testOp")
+                                        .withBinding("")
+                                        .withStateful(true)
+                                        .withOperationType(STATIC)
+                                        .withCustomImplementation(false)
+                                        .withOutput(newParameterBuilder()
+                                                            .withName("output")
+                                                            .withTarget(helper)
+                                                            .withLower(1).withUpper(1)
+                                                            .build())
+                                        .withBody("var Tester t = new Tester()\n" +
+                                                  "var M::Boolean b = t.booleanQuery(new M::Helper(booleanAttribute = true))\n" +
+                                                  "var M::Date da = t.dateQuery(new M::Helper(dateAttribute = '2022-05-10'))\n" +
+                                                  "var M::Decimal de = t.decimalQuery(new M::Helper(decimalAttribute = 10.5))\n" +
+                                                  "var M::Enum e = t.enumQuery(new M::Helper(enumAttribute = M::Enum#E2))\n" +
+                                                  "var M::Integer i = t.integerQuery(new M::Helper(integerAttribute = 5))\n" +
+                                                  "var M::String s = t.stringQuery(new M::Helper(stringAttribute = 'str'))\n" +
+                                                  "var M::Time ti = t.timeQuery(new M::Helper(timeAttribute = '10:30:00'))\n" +
+                                                  "var M::Timestamp tt = t.timestampQuery(new M::Helper(timestampAttribute = '2022-05-10T10:30Z'))\n" +
+                                                  "var M::Gps g = t.gpsQuery(new M::Helper(gpsAttribute = '123,456'))\n" +
+                                                  "\n" +
+                                                  "var M::Helper h = new M::Helper(\n" +
+                                                  "    booleanAttribute = b,\n" +
+                                                  "    dateAttribute = da,\n" +
+                                                  "    decimalAttribute = de,\n" +
+                                                  "    enumAttribute = e,\n" +
+                                                  "    integerAttribute = i,\n" +
+                                                  "    stringAttribute = s,\n" +
+                                                  "    timeAttribute = ti,\n" +
+                                                  "    timestampAttribute = tt,\n" +
+                                                  "    gpsAttribute = g\n" +
+                                                  ")\n" +
+                                                  "return h")
+                                        .build(),
+                                newOperationBuilder()
+                                        .withName("testOp1")
+                                        .withBinding("")
+                                        .withStateful(true)
+                                        .withOperationType(STATIC)
+                                        .withCustomImplementation(false)
+                                        .withOutput(newParameterBuilder()
+                                                            .withName("output")
+                                                            .withTarget(helper)
+                                                            .withLower(1).withUpper(1)
+                                                            .build())
+                                        .withBody("var Tester t = new Tester()\n" +
+                                                  "var M::Boolean b = t.booleanQuery(new M::Helper(booleanAttribute = true)) or\n" +
+                                                  "                   t.booleanQuery(new M::Helper(booleanAttribute = false))\n" +
+                                                  "var M::Decimal de = t.decimalQuery(new M::Helper(decimalAttribute = 10.5)) + \n" +
+                                                  "                    t.decimalQuery(new M::Helper(decimalAttribute = 20.4))\n" +
+                                                  "var M::Integer i = t.integerQuery(new M::Helper(integerAttribute = 5)) -\n" +
+                                                  "                   t.integerQuery(new M::Helper(integerAttribute = 2))" +
+                                                  "var M::String s = t.stringQuery(new M::Helper(stringAttribute = 'str'))!first(1)\n" +
+                                                  "\n" +
+                                                  "var M::Helper h = new M::Helper(\n" +
+                                                  "    booleanAttribute = b,\n" +
+                                                  "    decimalAttribute = de,\n" +
+                                                  "    integerAttribute = i,\n" +
+                                                  "    stringAttribute = s\n" +
+                                                  ")\n" +
+                                                  "return h")
+                                        .build())
+                .build();
+        tester.setMappedEntity(tester);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(
+                        // types
+                        booleanType, dateType, decimalType, enumerationType,
+                        integerType, stringType, timeType, timestampType, gpsType,
+
+                        // classes
+                        helper, tester
+                )
+                .build();
+
+        runtimeFixture.setValidateModels(true); // TODO: remove
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+        runtimeFixture.getDataTypeManager().registerCustomType((EDataType) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Gps").orElseThrow(),
+                                             Gps.class.getName(),
+                                             Collections.singletonList(new StringToGpsConverter()));
+
+        Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
+
+        assertTrue(result.getAs(Boolean.class, "booleanAttribute"));
+        assertEquals(LocalDate.of(2022, 5, 10), result.getAs(LocalDate.class, "dateAttribute"));
+        assertEquals(BigDecimal.valueOf(10.5), result.getAs(BigDecimal.class, "decimalAttribute"));
+        assertEquals(2, result.getAs(Integer.class, "enumAttribute"));
+        assertEquals(new BigInteger("5"), result.getAs(BigInteger.class, "integerAttribute"));
+        assertEquals("str", result.getAs(String.class, "stringAttribute"));
+        assertEquals(LocalTime.of(10, 30, 0), result.getAs(LocalTime.class, "timeAttribute"));
+        assertEquals(OffsetDateTime.of(LocalDateTime.of(2022, 5, 10, 10, 30), ZoneOffset.UTC),
+                     result.getAs(OffsetDateTime.class, "timestampAttribute"));
+        assertEquals(Gps.asString("123,456"), result.getAs(String.class, "gpsAttribute"));
+
+        Payload result1 = runtimeFixture.getOperationImplementations().get("testOp1").apply(Payload.empty()).getAsPayload("output");
+        assertTrue(result1.getAs(Boolean.class, "booleanAttribute"));
+        assertEquals(new BigDecimal("30.9"), result1.getAs(BigDecimal.class, "decimalAttribute"));
+        assertEquals(new BigInteger("3"), result1.getAs(BigInteger.class, "integerAttribute"));
+        assertEquals("s", result1.getAs(String.class, "stringAttribute"));
+    }
+
+    private static DataFeature createAttribute(Primitive dateType) {
+        return newDataMemberBuilder()
+                .withName(dateType.getName().toLowerCase() + "Attribute")
+                .withRequired(false)
+                .withDataType(dateType)
+                .withMemberType(TRANSIENT)
+                .build();
+    }
+
+    private static DataFeature createQuery(Primitive dateType, TransferObjectType input) {
+        String dataTypeName = dateType.getName().toLowerCase();
+        return newDataMemberBuilder()
+                .withName(dataTypeName + "Query")
+                .withInput(input)
+                .withIsQuery(true)
+                .withRequired(false)
+                .withDataType(dateType)
+                .withMemberType(DERIVED)
+                .withGetterExpression("input." + (dataTypeName + "Attribute"))
+                .build();
+    }
+
+    @Test
+    public void testStaticQuery(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        TransferObjectType queryInput = newTransferObjectTypeBuilder()
+                .withName("QueryInput")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("attr")
+                                        .withRequired(true)
+                                        .withDataType(stringType)
+                                        .withMemberType(TRANSIENT)
+                                        .build())
+                .build();
+
+        DataMember query = newDataMemberBuilder()
+                .withName("q")
+                .withIsQuery(true)
+                .withInput(queryInput)
+                .withMemberType(DERIVED)
+                .withDataType(stringType)
+                .withGetterExpression("input.attr")
+                .build();
+        TransferObjectType tester = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(query)
+                .withQueries(query)
+                .withOperations(newOperationBuilder()
+                                        .withName("testOp")
+                                        .withBinding("")
+                                        .withStateful(true)
+                                        .withOperationType(STATIC)
+                                        .withCustomImplementation(false)
+                                        .withOutput(newParameterBuilder()
+                                                            .withName("output")
+                                                            .withTarget(queryInput)
+                                                            .withLower(1).withUpper(1)
+                                                            .build())
+                                        .withBody("var String s = Tester.q(new QueryInput(attr = 'str'))\n" +
+                                                  "var QueryInput qi = new QueryInput(attr = s)\n" +
+                                                  "return qi")
+                                        .build())
+                .build();
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, queryInput, tester)
+                .build();
+
+        runtimeFixture.setValidateModels(true); // TODO: remove
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
+        assertEquals("str", result.getAs(String.class, "attr"));
+    }
+
 }
