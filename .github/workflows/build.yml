@@ -36,7 +36,6 @@ jobs:
           gpg-private-key: ${{ secrets.GPG_SECRET_KEYS }}
           gpg-passphrase: ${{ secrets.GPG_PASSPHRASE }}
 
-
       - name: List GPG keys
         run: gpg --list-keys
 

@@ -25,7 +25,7 @@ import hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport;
 import hu.blackbelt.judo.runtime.core.DataTypeManager;
 import hu.blackbelt.judo.runtime.core.MetricsCollector;
 import hu.blackbelt.judo.runtime.core.bootstrap.JudoDefaultModule;
-import hu.blackbelt.judo.runtime.core.bootstrap.JudoModelHolder;
+import hu.blackbelt.judo.runtime.core.bootstrap.JudoModelLoader;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbDatasourceWrapperModule;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbModules;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.postgresql.JudoPostgresqlDatasourceWrapperModule;
@@ -122,11 +122,11 @@ public class JudoRuntimeFixture {
 
     @Getter
     private Dialect dialect;
-        
+
     @SuppressWarnings("rawtypes")
 	@Inject
     DAO dao;
-    
+
     @Inject
     @Getter
     MetricsCollector metricsCollector;
@@ -139,7 +139,7 @@ public class JudoRuntimeFixture {
     @Inject
     @Getter
     Dispatcher dispatcher;
-    
+
     @Inject
     @Getter
     VariableResolver variableResolver;
@@ -186,7 +186,7 @@ public class JudoRuntimeFixture {
     }
 
     public void init(hu.blackbelt.judo.meta.esm.namespace.Model model, JudoDatasourceFixture datasourceFixture) {
-    	
+
         try {
             final EsmModel esmModel = createEsmModel(model);
 
@@ -250,8 +250,11 @@ public class JudoRuntimeFixture {
             asm2ExpressionConfiguration.setResolveOnlyCurrentLambdaScope(false);
             defaultWorkflow.getTransformationContext().put(asm2ExpressionConfiguration);
 
-            final WorkReport workReport = defaultWorkflow.startDefaultWorkflow();
-            assertEquals(WorkStatus.COMPLETED, workReport.getStatus());
+            try {
+                assertEquals(WorkStatus.COMPLETED, defaultWorkflow.startDefaultWorkflow().getStatus());
+            } catch (Exception e) {
+                Assertions.fail("Transformation failed with exception", e);
+            }
 
             File modelDirectory = new File("target/test-classes/");
 
@@ -273,7 +276,7 @@ public class JudoRuntimeFixture {
                 throw new IllegalArgumentException("Unknown dialect: " + rdbmsDatasourceFixture.getDialect());
             }
 
-            JudoModelHolder judoModelHolder;
+            JudoModelLoader judoModelLoader;
 
             if (!saveAndReloadModels) {
                 asmModel = defaultWorkflow.getTransformationContext().getByClass(AsmModel.class).get();
@@ -283,7 +286,7 @@ public class JudoRuntimeFixture {
                 expressionModel = defaultWorkflow.getTransformationContext().getByClass(ExpressionModel.class).get();
                 scriptModel = defaultWorkflow.getTransformationContext().getByClass(ScriptModel.class).get();
                 asm2RdbmsTransformationTrace = defaultWorkflow.getTransformationContext().get(Asm2RdbmsTransformationTrace.class, "asm2rdbmstrace:" + rdbmsDatasourceFixture.getDialect()).get();
-                judoModelHolder = JudoModelHolder.builder()
+                judoModelLoader = JudoModelLoader.builder()
                         .asmModel(asmModel)
                         .rdbmsModel(rdbmsModel)
                         .measureModel(measureModel)
@@ -292,13 +295,13 @@ public class JudoRuntimeFixture {
                         .asm2rdbms(asm2RdbmsTransformationTrace)
                         .build();
             } else {
-                judoModelHolder =  JudoModelHolder.loadFromURL(modelName, modelDirectory.toURI(), dialect, false);
-                asmModel = judoModelHolder.getAsmModel();
-                measureModel = judoModelHolder.getMeasureModel();
-                rdbmsModel = judoModelHolder.getRdbmsModel();
-                liquibaseModel = judoModelHolder.getLiquibaseModel();
-                expressionModel = judoModelHolder.getExpressionModel();
-                asm2RdbmsTransformationTrace = judoModelHolder.getAsm2rdbms();
+                judoModelLoader =  JudoModelLoader.loadFromURL(modelName, modelDirectory.toURI(), dialect, false);
+                asmModel = judoModelLoader.getAsmModel();
+                measureModel = judoModelLoader.getMeasureModel();
+                rdbmsModel = judoModelLoader.getRdbmsModel();
+                liquibaseModel = judoModelLoader.getLiquibaseModel();
+                expressionModel = judoModelLoader.getExpressionModel();
+                asm2RdbmsTransformationTrace = judoModelLoader.getAsm2rdbms();
 
                 ScriptModel scriptModel = buildScriptModel()
                         .name(modelName)
@@ -314,7 +317,7 @@ public class JudoRuntimeFixture {
 
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
 
-            injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelHolder));
+            injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
 
             final EMap<EOperation, Function<Payload, Payload>> scripts = new BasicEMap<>();
 
