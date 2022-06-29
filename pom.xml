@@ -1,5 +1,4 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
-         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <groupId>hu.blackbelt.judo.runtime</groupId>
     <artifactId>judo-runtime-core-esm-itest</artifactId>
@@ -42,17 +41,17 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
 
-        <epsilon-runtime-version>1.4.0.20220616_093846_72efef9e_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.4.0.20220629_123622_4279f257_develop</epsilon-runtime-version>
         <judo-framework-version>2.0.0.20220616_142338_b5c75a39_develop</judo-framework-version>
-        <judo-tatami-core-version>1.1.0.20220405_161751_7fec76d0_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.0.20220629_124119_2b63ca1f_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.0.20220617_133859_b81611ce_feature_JNG_3777_ReplaceDerivedWithQuery</judo-runtime-core-version>
-        <judo-meta-esm-version>1.1.0.20220616_233610_9dfe1524_feature_JNG_3784_FixingTycho</judo-meta-esm-version>
-        <judo-meta-psm-version>1.1.0.20220616_233527_1f1d6701_feature_JNG_3784_FixingTycho</judo-meta-psm-version>
-        <judo-meta-openapi-version>1.0.0.20220616_233814_a791be1f_feature_JNG_3784_FixingTycho</judo-meta-openapi-version>
+        <judo-runtime-core-version>1.0.0.20220629_163417_94959347_develop</judo-runtime-core-version>
+        <judo-meta-esm-version>1.1.0.20220629_125034_53b4c718_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.1.0.20220629_153936_5f8dd2bf_develop</judo-meta-psm-version>
+        <judo-meta-openapi-version>1.0.0.20220629_125107_66590ebc_develop</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20220617_085025_1fbd6153_feature_JNG_3769_Improve_logging</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20220629_164040_0dc5452d_develop</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -174,7 +173,7 @@
                     <extensions>true</extensions>
                     <configuration>
                         <instructions>
-                            <Export-Package/>
+                            <Export-Package />
                             <Import-Package>
                                 ${osgi-default-import},
                                 *
@@ -218,7 +217,7 @@
         								</goals>
         							</pluginExecutionFilter>
         							<action>
-                                        <ignore/>
+                                        <ignore />
         							</action>
         						</pluginExecution>
         					</pluginExecutions>
