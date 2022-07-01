@@ -423,6 +423,18 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "trimEmpty", "''!trim()")
                 .withProperty("String", "trimWhitespace", "'    '!trim()")
                 .withProperty("String", "trimUndefined", "self.undefined!trim()")
+                //ltrim
+                .withProperty("String", "ltrim", "'    apple   '!ltrim()")
+                .withProperty("String", "ltrimWithoutWhitespace", "'apple'!ltrim()")
+                .withProperty("String", "ltrimEmpty", "''!ltrim()")
+                .withProperty("String", "ltrimWhitespace", "'    '!ltrim()")
+                .withProperty("String", "ltrimUndefined", "self.undefined!ltrim()")
+                //rtrim
+                .withProperty("String", "rtrim", "'    apple   '!rtrim()")
+                .withProperty("String", "rtrimWithoutWhitespace", "'apple'!rtrim()")
+                .withProperty("String", "rtrimEmpty", "''!rtrim()")
+                .withProperty("String", "rtrimWhitespace", "'    '!rtrim()")
+                .withProperty("String", "rtrimUndefined", "self.undefined!rtrim()")
         ;
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -516,6 +528,18 @@ public class PrimitiveOperationTest {
         assertNull(result.get("trimUndefined"));
         assertEquals("", result.get("trimEmpty"));
         assertEquals("", result.get("trimWhitespace"));
+        //ltrim
+        assertEquals("apple   ", result.get("ltrim"));
+        assertEquals("apple", result.get("ltrimWithoutWhitespace"));
+        assertNull(result.get("ltrimUndefined"));
+        assertEquals("", result.get("ltrimEmpty"));
+        assertEquals("", result.get("ltrimWhitespace"));
+        //rtrim
+        assertEquals("    apple", result.get("rtrim"));
+        assertEquals("apple", result.get("rtrimWithoutWhitespace"));
+        assertNull(result.get("rtrimUndefined"));
+        assertEquals("", result.get("rtrimEmpty"));
+        assertEquals("", result.get("rtrimWhitespace"));
     }
 
     @Test
