@@ -707,6 +707,28 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "round5", "-1.23!round()")
                 .withProperty("Integer", "round6", "-7.83!round()")
                 .withProperty("Integer", "roundDefined", "self.doubleUndefined!round()")
+                //CEIL
+                .withProperty("Integer", "ceilZero", "0.0!ceil()")
+                .withProperty("Integer", "ceil1", "1.23!ceil()")
+                .withProperty("Integer", "ceil2", "7.89!ceil()")
+                .withProperty("Integer", "ceil3", "2.50!ceil()")
+                .withProperty("Integer", "ceil4", "(-2.5)!ceil()")
+                .withProperty("Integer", "ceil5", "(-1.23)!ceil()")
+                .withProperty("Integer", "ceil6", "(-7.83)!ceil()")
+                .withProperty("Integer", "ceilDefined", "self.doubleUndefined!ceil()")
+                //CEIL
+                .withProperty("Integer", "floorZero", "0.0!floor()")
+                .withProperty("Integer", "floor1", "1.23!floor()")
+                .withProperty("Integer", "floor2", "7.89!floor()")
+                .withProperty("Integer", "floor3", "2.50!floor()")
+                .withProperty("Integer", "floor4", "(-2.5)!floor()")
+                .withProperty("Integer", "floor5", "(-1.23)!floor()")
+                .withProperty("Integer", "floor6", "(-7.83)!floor()")
+                .withProperty("Integer", "floorDefined", "self.doubleUndefined!floor()")
+                //ABS
+                .withProperty("Double", "abs", "2.50!abs()")
+                .withProperty("Double", "abs1", "(-2.5)!abs()")
+                .withProperty("Double", "absDefined", "self.doubleUndefined!abs()")
         ;
 
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
@@ -764,6 +786,28 @@ public class PrimitiveOperationTest {
         assertEquals(-1, result.get("round5"));
         assertEquals(-8, result.get("round6"));
         assertNull(result.get("roundUndefined"));
+
+        assertEquals(0, result.get("ceilZero"));
+        assertEquals(2, result.get("ceil1"));
+        assertEquals(8, result.get("ceil2"));
+        assertEquals(3, result.get("ceil3"));
+        assertEquals(-2, result.get("ceil4"));
+        assertEquals(-1, result.get("ceil5"));
+        assertEquals(-7, result.get("ceil6"));
+        assertNull(result.get("ceilUndefined"));
+
+        assertEquals(0, result.get("floorZero"));
+        assertEquals(1, result.get("floor1"));
+        assertEquals(7, result.get("floor2"));
+        assertEquals(2, result.get("floor3"));
+        assertEquals(-3, result.get("floor4"));
+        assertEquals(-2, result.get("floor5"));
+        assertEquals(-8, result.get("floor6"));
+        assertNull(result.get("floorUndefined"));
+
+        assertEquals(2.5, result.get("abs"));
+        assertEquals(2.5, result.get("abs1"));
+        assertNull(result.get("absUndefined"));
     }
 
     @Test
