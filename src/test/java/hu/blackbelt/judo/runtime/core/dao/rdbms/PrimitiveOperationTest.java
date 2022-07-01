@@ -385,6 +385,17 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "upperCase", "self.smallApple!upperCase()")
                 .withProperty("String", "upperCaseEmpty", "''!upperCase()")
                 .withProperty("String", "upperCaseUndefined", "self.undefined!upperCase()")
+                //lower, upper
+                .withProperty("String", "lower", "self.bigApple!lower()")
+                .withProperty("String", "lowerEmpty", "''!lower()")
+                .withProperty("String", "lowerUndefined", "self.undefined!lower()")
+                .withProperty("String", "upper", "self.smallApple!upper()")
+                .withProperty("String", "upperEmpty", "''!upper()")
+                .withProperty("String", "upperUndefined", "self.undefined!upper()")
+                //capitalize (only supported in postgresql currently)
+//                .withProperty("String", "capitalize", "self.bigApple!capitalize()")
+//                .withProperty("String", "capitalizeEmpty", "''!capitalize()")
+//                .withProperty("String", "capitalizeUndefined", "self.undefined!capitalize()")
                 //matches
                 .withProperty("Boolean", "matches", "self.name!matches('.*pl.')")
                 .withProperty("Boolean", "matchesFalse", "self.name!matches('.*qwe.*')")
@@ -467,6 +478,17 @@ public class PrimitiveOperationTest {
         assertEquals("APPLE", result.get("upperCase"));
         assertEquals("", result.get("upperCaseEmpty"));
         assertNull(result.get("upperCaseUndefined"));
+        //lower, upper
+        assertEquals("apple", result.get("lower"));
+        assertEquals("", result.get("lowerEmpty"));
+        assertNull(result.get("lowerUndefined"));
+        assertEquals("APPLE", result.get("upper"));
+        assertEquals("", result.get("upperEmpty"));
+        assertNull(result.get("upperUndefined"));
+        //capitalize (only supported in postgresql currently)
+//        assertEquals("Apple", result.get("capitalize"));
+//        assertEquals("", result.get("capitalizeEmpty"));
+//        assertNull(result.get("capitalizeUndefined"));
         //matches
         assertTrue((Boolean) result.get("matches"));
         assertFalse((Boolean) result.get("matchesFalse"));
