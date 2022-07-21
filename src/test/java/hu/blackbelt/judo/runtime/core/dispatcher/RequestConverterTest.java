@@ -182,6 +182,7 @@ public class RequestConverterTest {
                 .payloadValidator(payloadValidator)
                 .trimString(false)
                 .validatorProvider(validatorProvider)
+                .throwValidationException(true)
                 .build();
 
         try {
@@ -264,6 +265,7 @@ public class RequestConverterTest {
                         .coercer(COERCER)
                         .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_EMPTY)
                         .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
                         .build())
                 .trimString(false)
                 .validatorProvider(validatorProvider)
@@ -279,6 +281,7 @@ public class RequestConverterTest {
                         .coercer(COERCER)
                         .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_NON_EMPTY)
                         .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
                         .build())
                 .trimString(false)
                 .validatorProvider(validatorProvider)
@@ -294,6 +297,7 @@ public class RequestConverterTest {
                         .coercer(COERCER)
                         .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_NON_EMPTY)
                         .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
                         .build())
                 .trimString(true)
                 .validatorProvider(validatorProvider)
