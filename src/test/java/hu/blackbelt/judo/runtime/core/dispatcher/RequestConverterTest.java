@@ -37,6 +37,7 @@ import java.util.stream.Collectors;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.runtime.core.validator.DefaultPayloadValidator.*;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -187,9 +188,9 @@ public class RequestConverterTest {
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverter.convert(request, validationContext).get();
             fail("Validation error expected");
@@ -307,9 +308,9 @@ public class RequestConverterTest {
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterMissing.convert(payload, validationContext).get();
             fail("Validation error expected");
@@ -325,9 +326,9 @@ public class RequestConverterTest {
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterEmpty.convert(payload, validationContext).get();
             fail("Validation error expected");
@@ -344,9 +345,9 @@ public class RequestConverterTest {
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterTrimmedEmpty.convert(payload, validationContext).get();
             fail("Validation error expected");
