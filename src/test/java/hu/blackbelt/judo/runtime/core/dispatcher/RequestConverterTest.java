@@ -165,7 +165,7 @@ public class RequestConverterTest {
                 )
         );
 
-        final ValidatorProvider validatorProvider = new ValidatorProvider() {};
+        final ValidatorProvider validatorProvider = new DefaultValidatorProvider();
 
         final PayloadValidator payloadValidator = DefaultPayloadValidator.builder()
                 .asmUtils(asmUtils)
@@ -255,7 +255,7 @@ public class RequestConverterTest {
                 "valid", "x"
         );
 
-        ValidatorProvider validatorProvider = new ValidatorProvider() {};
+        ValidatorProvider validatorProvider = new DefaultValidatorProvider();
 
         final RequestConverter requestConverterMissing = RequestConverter.builder()
                 .transferObjectType(testerType)
