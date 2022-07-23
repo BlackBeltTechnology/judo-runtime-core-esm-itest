@@ -133,8 +133,8 @@ public class StatementExecutorTest {
         // TODO - workaround because zoned datetime is not supported yet (JNG-1586)
         final OffsetDateTime expectedOrderDate = buildInternationalOrder(null, null, null, null).getOrderDate().withOffsetSameInstant(ZoneOffset.UTC);
         assertEquals(expectedOrderDate, runtimeFixture.getDataTypeManager().getCoercer().coerce(orderInfo.get("orderDate"), OffsetDateTime.class).withOffsetSameInstant(ZoneOffset.UTC));
-        assertEquals(buildInternationalOrder(null, null, null, null).getPriority().getOrdinal(), orderInfo.get("priority"));
-        assertEquals(buildShipper().getLocation(), orderInfo.get("shipperLocation"));
+        assertEquals(buildInternationalOrder(null, null, null, null).getPriority().get().getOrdinal(), orderInfo.get("priority"));
+        assertEquals(buildShipper().getLocation(), Optional.of(orderInfo.get("shipperLocation")));
 
 		final Collection<Map<String, Object>> categories = (Collection<Map<String, Object>>) orderInfo.get("categories");
 		final Collection<Map<String, Object>> items = (Collection<Map<String, Object>>) orderInfo.get("items");
@@ -260,7 +260,7 @@ public class StatementExecutorTest {
         ((internal.demo.services.OrderInfoDaoImpl) orderInfoDao).setAsmModel(runtimeFixture.getAsmModel());
         ((internal.demo.services.OrderInfoDaoImpl) orderInfoDao).setDao(runtimeFixture.getDao());
 
-        List<sdk.demo.services.OrderInfo> daoResult = orderInfoDao.search()
+        List<sdk.demo.services.OrderInfo> daoResult = orderInfoDao.query()
                 .orderBy(sdk.demo.services.OrderInfo.Attribute.ORDER_DATE)
                 .orderBy(sdk.demo.services.OrderInfo.Attribute.TOTAL_WEIGHT)
                 .limit(10)
@@ -268,14 +268,14 @@ public class StatementExecutorTest {
         assertEquals(daoResult.size(), 1);
         assertEquals(daoResult.get(0).get__identifier(), id);
 
-        final List<sdk.demo.services.CategoryInfo> daoCategories1 = orderInfoDao.searchCategories(daoResult.get(0).get__identifier())
+        final List<sdk.demo.services.CategoryInfo> daoCategories1 = orderInfoDao.queryCategories(daoResult.get(0).get__identifier())
                 .filterByCategoryName(matches("[Cc]ategory-[0-9]+"))
                 .orderByDescending(sdk.demo.services.CategoryInfo.Attribute.CATEGORY_NAME)
                 .limit(1)
                 .execute();
         assertEquals(1, daoCategories1.size());
         assertEquals(buildCategory3().getCategoryName(), daoCategories1.get(0).getCategoryName());
-        final List<sdk.demo.services.CategoryInfo> daoCategories2 = orderInfoDao.searchCategories(daoResult.get(0).get__identifier())
+        final List<sdk.demo.services.CategoryInfo> daoCategories2 = orderInfoDao.queryCategories(daoResult.get(0).get__identifier())
                 .filterBy(THIS_NAME + ".categoryName!like('Cat%')")
                 .orderBy(sdk.demo.services.CategoryInfo.Attribute.CATEGORY_NAME)
                 .maskedBy(sdk.demo.services.CategoryInfo.CategoryInfoDao.Mask.categoryInfoMask()

@@ -3,6 +3,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 import com.google.common.collect.ImmutableList;
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.ValidationResult;
 import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
@@ -18,7 +19,6 @@ import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.esm.ui.util.builder.UiBuilders;
-import hu.blackbelt.judo.runtime.core.exception.FeedbackItem;
 import hu.blackbelt.judo.runtime.core.exception.ValidationException;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
@@ -262,12 +262,12 @@ public class RangeTest {
             ), null);
             fail();
         } catch (ValidationException ex) {
-            final Collection<FeedbackItem> feedbackItems = ex.getFeedbackItems();
-            assertThat(feedbackItems, hasSize(1));
-            final FeedbackItem feedbackItem = feedbackItems.iterator().next();
-            assertThat(feedbackItem.getCode(), equalTo("ENTITY_NOT_FOUND"));
-            assertThat(feedbackItem.getLevel(), equalTo(FeedbackItem.Level.ERROR));
-            assertThat(feedbackItem.getDetails().get(runtimeFixture.getIdProvider().getName()), equalTo(galaAppleId));
+            final Collection<ValidationResult> validationResults = ex.getValidationResults();
+            assertThat(validationResults, hasSize(1));
+            final ValidationResult validationResult = validationResults.iterator().next();
+            assertThat(validationResult.getCode(), equalTo("ENTITY_NOT_FOUND"));
+            assertThat(validationResult.getLevel(), equalTo(ValidationResult.Level.ERROR));
+            assertThat(validationResult.getDetails().get(runtimeFixture.getIdProvider().getName()), equalTo(galaAppleId));
         }
     }
 
