@@ -52,7 +52,7 @@
         <judo-meta-psm-version>1.1.0.20220629_153936_5f8dd2bf_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.0.20220629_125107_66590ebc_develop</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20220724_101130_1a50b7f5_feature_JNG_3857_MandatoryRelationsDoesNotAllowToUnset</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20220724_142116_f6d2e158_develop</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
