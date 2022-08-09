@@ -2,6 +2,8 @@ package hu.blackbelt.judo.runtime.core.dispatcher;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.PayloadValidator;
+import hu.blackbelt.judo.dao.api.ValidationResult;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
@@ -13,12 +15,9 @@ import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.runtime.core.exception.FeedbackItem;
 import hu.blackbelt.judo.runtime.core.exception.ValidationException;
 import hu.blackbelt.judo.runtime.core.dispatcher.security.IdentifierSigner;
-import hu.blackbelt.judo.runtime.core.dispatcher.validators.MaxLengthValidator;
-import hu.blackbelt.judo.runtime.core.dispatcher.validators.PatternValidator;
-import hu.blackbelt.judo.runtime.core.dispatcher.validators.PrecisionValidator;
+import hu.blackbelt.judo.runtime.core.validator.*;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkReport;
 import hu.blackbelt.judo.tatami.core.workflow.work.WorkStatus;
 import hu.blackbelt.judo.tatami.workflow.DefaultWorkflowSetupParameters;
@@ -38,6 +37,7 @@ import java.util.stream.Collectors;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.runtime.core.validator.DefaultPayloadValidator.*;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.hamcrest.MatcherAssert.assertThat;
@@ -166,29 +166,36 @@ public class RequestConverterTest {
                 )
         );
 
-        final RequestConverter requestConverter = new RequestConverter(
-                testerType,
-                asmUtils,
-                COERCER,
-                null,
-                false,
-                RequestConverter.RequiredStringValidatorOption.ACCEPT_EMPTY,
-                null,
-                null,
-                Arrays.asList(new MaxLengthValidator(), new PatternValidator(), new PrecisionValidator()),
-                true,
-                Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY));
+        final ValidatorProvider validatorProvider = new DefaultValidatorProvider();
+
+        final PayloadValidator payloadValidator = DefaultPayloadValidator.builder()
+                .asmUtils(asmUtils)
+                .validatorProvider(validatorProvider)
+                .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_EMPTY)
+                .coercer(COERCER)
+                .build();
+
+
+        final RequestConverter requestConverter = RequestConverter.builder()
+                .transferObjectType(testerType)
+                .asmUtils(asmUtils)
+                .coercer(COERCER)
+                .payloadValidator(payloadValidator)
+                .trimString(false)
+                .validatorProvider(validatorProvider)
+                .throwValidationException(true)
+                .build();
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverter.convert(request, validationContext).get();
             fail("Validation error expected");
         } catch (ValidationException ex) {
-            log.info("Validation items: {}", ex.getFeedbackItems().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
+            log.info("Validation items: {}", ex.getValidationResults().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
         }
     }
 
@@ -249,98 +256,111 @@ public class RequestConverterTest {
                 "valid", "x"
         );
 
-        final RequestConverter requestConverterMissing = new RequestConverter(
-                testerType,
-                asmUtils,
-                COERCER,
-                null,
-                false,
-                RequestConverter.RequiredStringValidatorOption.ACCEPT_EMPTY,
-                null,
-                null,
-                Arrays.asList(new MaxLengthValidator(), new PatternValidator(), new PrecisionValidator()),
-                true,
-                Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY));
-        final RequestConverter requestConverterEmpty = new RequestConverter(
-                testerType,
-                asmUtils,
-                COERCER,
-                null,
-                false,
-                RequestConverter.RequiredStringValidatorOption.ACCEPT_NON_EMPTY,
-                null,
-                null,
-                Arrays.asList(new MaxLengthValidator(), new PatternValidator(), new PrecisionValidator()),
-                true,
-                Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY));
-        final RequestConverter requestConverterTrimmedEmpty = new RequestConverter(
-                testerType,
-                asmUtils,
-                COERCER,
-                null,
-                true,
-                RequestConverter.RequiredStringValidatorOption.ACCEPT_NON_EMPTY,
-                null,
-                null,
-                Arrays.asList(new MaxLengthValidator(), new PatternValidator(), new PrecisionValidator()),
-                true,
-                Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY));
+        ValidatorProvider validatorProvider = new DefaultValidatorProvider();
+
+        final RequestConverter requestConverterMissing = RequestConverter.builder()
+                .transferObjectType(testerType)
+                .asmUtils(asmUtils)
+                .coercer(COERCER)
+                .payloadValidator(DefaultPayloadValidator.builder()
+                        .coercer(COERCER)
+                        .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_EMPTY)
+                        .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
+                        .build())
+                .trimString(false)
+                .validatorProvider(validatorProvider)
+                .throwValidationException(true)
+                .keepProperties(Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY))
+                .build();
+
+        final RequestConverter requestConverterEmpty = RequestConverter.builder()
+                .transferObjectType(testerType)
+                .asmUtils(asmUtils)
+                .coercer(COERCER)
+                .payloadValidator(DefaultPayloadValidator.builder()
+                        .coercer(COERCER)
+                        .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_NON_EMPTY)
+                        .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
+                        .build())
+                .trimString(false)
+                .validatorProvider(validatorProvider)
+                .throwValidationException(true)
+                .keepProperties(Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY))
+                .build();
+
+        final RequestConverter requestConverterTrimmedEmpty = RequestConverter.builder()
+                .transferObjectType(testerType)
+                .asmUtils(asmUtils)
+                .coercer(COERCER)
+                .payloadValidator(DefaultPayloadValidator.builder()
+                        .coercer(COERCER)
+                        .requiredStringValidatorOption(DefaultPayloadValidator.RequiredStringValidatorOption.ACCEPT_NON_EMPTY)
+                        .asmUtils(asmUtils)
+                        .validatorProvider(validatorProvider)
+                        .build())
+                .trimString(true)
+                .validatorProvider(validatorProvider)
+                .throwValidationException(true)
+                .keepProperties(Arrays.asList(IdentifierSigner.SIGNED_IDENTIFIER_KEY))
+                .build();
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterMissing.convert(payload, validationContext).get();
             fail("Validation error expected");
         } catch (ValidationException ex) {
-            log.debug("Validation items: {}", ex.getFeedbackItems().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
+            log.debug("Validation items: {}", ex.getValidationResults().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
 
-            assertThat(ex.getFeedbackItems(), hasSize(2));
-            assertTrue(ex.getFeedbackItems().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
-                    && FeedbackItem.Level.ERROR.equals(f.getLevel())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
+            assertThat(ex.getValidationResults(), hasSize(2));
+            assertTrue(ex.getValidationResults().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
+                    && ValidationResult.Level.ERROR.equals(f.getLevel())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
         }
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterEmpty.convert(payload, validationContext).get();
             fail("Validation error expected");
         } catch (ValidationException ex) {
-            log.debug("Validation items: {}", ex.getFeedbackItems().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
+            log.debug("Validation items: {}", ex.getValidationResults().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
 
-            assertThat(ex.getFeedbackItems(), hasSize(3));
-            assertTrue(ex.getFeedbackItems().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
-                    && FeedbackItem.Level.ERROR.equals(f.getLevel())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/empty".equals(f.getLocation())));
+            assertThat(ex.getValidationResults(), hasSize(3));
+            assertTrue(ex.getValidationResults().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
+                    && ValidationResult.Level.ERROR.equals(f.getLevel())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/empty".equals(f.getLocation())));
         }
 
         try {
             final Map<String, Object> validationContext = ImmutableMap.of(
-                    RequestConverter.LOCATION_KEY, "test",
-                    RequestConverter.VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
-                    RequestConverter.VALIDATE_MISSING_FEATURES_KEY, true
+                    LOCATION_KEY, "test",
+                    VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false,
+                    VALIDATE_MISSING_FEATURES_KEY, true
             );
             requestConverterTrimmedEmpty.convert(payload, validationContext).get();
             fail("Validation error expected");
         } catch (ValidationException ex) {
-            log.debug("Validation items: {}", ex.getFeedbackItems().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
+            log.debug("Validation items: {}", ex.getValidationResults().stream().map(vi -> "\n  - " + vi.toString()).collect(Collectors.joining()));
 
-            assertThat(ex.getFeedbackItems(), hasSize(4));
-            assertTrue(ex.getFeedbackItems().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
-                    && FeedbackItem.Level.ERROR.equals(f.getLevel())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/empty".equals(f.getLocation())));
-            assertTrue(ex.getFeedbackItems().stream().anyMatch(f -> "test/trimmedEmpty".equals(f.getLocation())));
+            assertThat(ex.getValidationResults(), hasSize(4));
+            assertTrue(ex.getValidationResults().stream().allMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
+                    && ValidationResult.Level.ERROR.equals(f.getLevel())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/null".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/missing".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/empty".equals(f.getLocation())));
+            assertTrue(ex.getValidationResults().stream().anyMatch(f -> "test/trimmedEmpty".equals(f.getLocation())));
         }
     }
 
