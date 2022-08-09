@@ -392,7 +392,7 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "upper", "self.smallApple!upper()")
                 .withProperty("String", "upperEmpty", "''!upper()")
                 .withProperty("String", "upperUndefined", "self.undefined!upper()")
-                //capitalize (only supported in postgresql currently)
+                //capitalize
 //                .withProperty("String", "capitalize", "self.bigApple!capitalize()")
 //                .withProperty("String", "capitalizeEmpty", "''!capitalize()")
 //                .withProperty("String", "capitalizeUndefined", "self.undefined!capitalize()")
@@ -497,7 +497,7 @@ public class PrimitiveOperationTest {
         assertEquals("APPLE", result.get("upper"));
         assertEquals("", result.get("upperEmpty"));
         assertNull(result.get("upperUndefined"));
-        //capitalize (only supported in postgresql currently)
+        //capitalize
 //        assertEquals("Apple", result.get("capitalize"));
 //        assertEquals("", result.get("capitalizeEmpty"));
 //        assertNull(result.get("capitalizeUndefined"));
