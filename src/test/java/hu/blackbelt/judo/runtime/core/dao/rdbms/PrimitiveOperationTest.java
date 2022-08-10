@@ -716,7 +716,7 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "ceil5", "(-1.23)!ceil()")
                 .withProperty("Integer", "ceil6", "(-7.83)!ceil()")
                 .withProperty("Integer", "ceilDefined", "self.doubleUndefined!ceil()")
-                //FLOOR!
+                //FLOOR
                 .withProperty("Integer", "floorZero", "0.0!floor()")
                 .withProperty("Integer", "floor1", "1.23!floor()")
                 .withProperty("Integer", "floor2", "7.89!floor()")
