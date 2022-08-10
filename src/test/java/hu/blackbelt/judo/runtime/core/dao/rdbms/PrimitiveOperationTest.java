@@ -385,6 +385,17 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "upperCase", "self.smallApple!upperCase()")
                 .withProperty("String", "upperCaseEmpty", "''!upperCase()")
                 .withProperty("String", "upperCaseUndefined", "self.undefined!upperCase()")
+                //lower, upper
+                .withProperty("String", "lower", "self.bigApple!lower()")
+                .withProperty("String", "lowerEmpty", "''!lower()")
+                .withProperty("String", "lowerUndefined", "self.undefined!lower()")
+                .withProperty("String", "upper", "self.smallApple!upper()")
+                .withProperty("String", "upperEmpty", "''!upper()")
+                .withProperty("String", "upperUndefined", "self.undefined!upper()")
+                //capitalize
+//                .withProperty("String", "capitalize", "self.bigApple!capitalize()")
+//                .withProperty("String", "capitalizeEmpty", "''!capitalize()")
+//                .withProperty("String", "capitalizeUndefined", "self.undefined!capitalize()")
                 //matches
                 .withProperty("Boolean", "matches", "self.name!matches('.*pl.')")
                 .withProperty("Boolean", "matchesFalse", "self.name!matches('.*qwe.*')")
@@ -412,6 +423,18 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "trimEmpty", "''!trim()")
                 .withProperty("String", "trimWhitespace", "'    '!trim()")
                 .withProperty("String", "trimUndefined", "self.undefined!trim()")
+                //ltrim
+                .withProperty("String", "ltrim", "'    apple   '!ltrim()")
+                .withProperty("String", "ltrimWithoutWhitespace", "'apple'!ltrim()")
+                .withProperty("String", "ltrimEmpty", "''!ltrim()")
+                .withProperty("String", "ltrimWhitespace", "'    '!ltrim()")
+                .withProperty("String", "ltrimUndefined", "self.undefined!ltrim()")
+                //rtrim
+                .withProperty("String", "rtrim", "'    apple   '!rtrim()")
+                .withProperty("String", "rtrimWithoutWhitespace", "'apple'!rtrim()")
+                .withProperty("String", "rtrimEmpty", "''!rtrim()")
+                .withProperty("String", "rtrimWhitespace", "'    '!rtrim()")
+                .withProperty("String", "rtrimUndefined", "self.undefined!rtrim()")
         ;
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -467,6 +490,17 @@ public class PrimitiveOperationTest {
         assertEquals("APPLE", result.get("upperCase"));
         assertEquals("", result.get("upperCaseEmpty"));
         assertNull(result.get("upperCaseUndefined"));
+        //lower, upper
+        assertEquals("apple", result.get("lower"));
+        assertEquals("", result.get("lowerEmpty"));
+        assertNull(result.get("lowerUndefined"));
+        assertEquals("APPLE", result.get("upper"));
+        assertEquals("", result.get("upperEmpty"));
+        assertNull(result.get("upperUndefined"));
+        //capitalize
+//        assertEquals("Apple", result.get("capitalize"));
+//        assertEquals("", result.get("capitalizeEmpty"));
+//        assertNull(result.get("capitalizeUndefined"));
         //matches
         assertTrue((Boolean) result.get("matches"));
         assertFalse((Boolean) result.get("matchesFalse"));
@@ -494,6 +528,18 @@ public class PrimitiveOperationTest {
         assertNull(result.get("trimUndefined"));
         assertEquals("", result.get("trimEmpty"));
         assertEquals("", result.get("trimWhitespace"));
+        //ltrim
+        assertEquals("apple   ", result.get("ltrim"));
+        assertEquals("apple", result.get("ltrimWithoutWhitespace"));
+        assertNull(result.get("ltrimUndefined"));
+        assertEquals("", result.get("ltrimEmpty"));
+        assertEquals("", result.get("ltrimWhitespace"));
+        //rtrim
+        assertEquals("    apple", result.get("rtrim"));
+        assertEquals("apple", result.get("rtrimWithoutWhitespace"));
+        assertNull(result.get("rtrimUndefined"));
+        assertEquals("", result.get("rtrimEmpty"));
+        assertEquals("", result.get("rtrimWhitespace"));
     }
 
     @Test
@@ -661,6 +707,28 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "round5", "-1.23!round()")
                 .withProperty("Integer", "round6", "-7.83!round()")
                 .withProperty("Integer", "roundDefined", "self.doubleUndefined!round()")
+                //CEIL
+                .withProperty("Integer", "ceilZero", "0.0!ceil()")
+                .withProperty("Integer", "ceil1", "1.23!ceil()")
+                .withProperty("Integer", "ceil2", "7.89!ceil()")
+                .withProperty("Integer", "ceil3", "2.50!ceil()")
+                .withProperty("Integer", "ceil4", "(-2.5)!ceil()")
+                .withProperty("Integer", "ceil5", "(-1.23)!ceil()")
+                .withProperty("Integer", "ceil6", "(-7.83)!ceil()")
+                .withProperty("Integer", "ceilDefined", "self.doubleUndefined!ceil()")
+                //CEIL
+                .withProperty("Integer", "floorZero", "0.0!floor()")
+                .withProperty("Integer", "floor1", "1.23!floor()")
+                .withProperty("Integer", "floor2", "7.89!floor()")
+                .withProperty("Integer", "floor3", "2.50!floor()")
+                .withProperty("Integer", "floor4", "(-2.5)!floor()")
+                .withProperty("Integer", "floor5", "(-1.23)!floor()")
+                .withProperty("Integer", "floor6", "(-7.83)!floor()")
+                .withProperty("Integer", "floorDefined", "self.doubleUndefined!floor()")
+                //ABS
+                .withProperty("Double", "abs", "2.50!abs()")
+                .withProperty("Double", "abs1", "(-2.5)!abs()")
+                .withProperty("Double", "absDefined", "self.doubleUndefined!abs()")
         ;
 
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
@@ -718,6 +786,28 @@ public class PrimitiveOperationTest {
         assertEquals(-1, result.get("round5"));
         assertEquals(-8, result.get("round6"));
         assertNull(result.get("roundUndefined"));
+
+        assertEquals(0, result.get("ceilZero"));
+        assertEquals(2, result.get("ceil1"));
+        assertEquals(8, result.get("ceil2"));
+        assertEquals(3, result.get("ceil3"));
+        assertEquals(-2, result.get("ceil4"));
+        assertEquals(-1, result.get("ceil5"));
+        assertEquals(-7, result.get("ceil6"));
+        assertNull(result.get("ceilUndefined"));
+
+        assertEquals(0, result.get("floorZero"));
+        assertEquals(1, result.get("floor1"));
+        assertEquals(7, result.get("floor2"));
+        assertEquals(2, result.get("floor3"));
+        assertEquals(-3, result.get("floor4"));
+        assertEquals(-2, result.get("floor5"));
+        assertEquals(-8, result.get("floor6"));
+        assertNull(result.get("floorUndefined"));
+
+        assertEquals(2.5, result.get("abs"));
+        assertEquals(2.5, result.get("abs1"));
+        assertNull(result.get("absUndefined"));
     }
 
     @Test
