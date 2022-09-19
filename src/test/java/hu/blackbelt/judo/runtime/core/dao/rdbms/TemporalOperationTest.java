@@ -2,6 +2,12 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.data.EntityType;
 import hu.blackbelt.judo.meta.psm.derived.DataProperty;
@@ -20,6 +26,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonE
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
+import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
@@ -32,6 +39,8 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
+import static hu.blackbelt.judo.meta.esm.measure.DurationType.SECOND;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.*;
 import static hu.blackbelt.judo.meta.psm.derived.util.builder.DerivedBuilders.newDataExpressionTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.derived.util.builder.DerivedBuilders.newDataPropertyBuilder;
@@ -800,4 +809,32 @@ public class TemporalOperationTest {
 
         // TODO - check daylight saving (JNG-1586)
     }
+
+    @Test
+    public void testTimestampWithDateAndTime(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+
+        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(StructureBuilders.newDataMemberBuilder()
+                                                 .withName("testattr")
+                                                 .withDataType(timestamp)
+                                                 .withMemberType(MemberType.DERIVED)
+                                                 .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)")
+                                                 .build())
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+
+        log.info(" !!!!!!! " + runtimeFixture.getDao().getStaticFeatures(tester).getAs(Integer.class, "testattr"));
+    }
+
 }
