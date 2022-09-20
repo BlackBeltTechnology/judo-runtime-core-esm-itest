@@ -813,7 +813,6 @@ public class TemporalOperationTest {
 
     @Test
     public void testTimestampWithDateAndTime(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
@@ -845,6 +844,34 @@ public class TemporalOperationTest {
 //        assertEquals(OffsetDateTime.of(2022, 9, 19, 0, 0, 0, 0, ZoneOffset.UTC), timestampConstructedWithDate); // TODO: JNG-3681
         OffsetDateTime timestampConstructedWithDateAndTime = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampConstructedWithDateAndTime");
 //        assertEquals(OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC), timestampConstructedWithDateAndTime); // TODO: JNG-3681
+    }
+
+    @Test
+    public void testTimestampAsMilliseconds(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
+
+        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("timestampAsMilliseconds")
+                                        .withDataType(integer)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)!asMilliseconds()")
+                                        .build())
+                .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, integer, testTransferObject).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+
+        Long timestampAsMilliseconds = runtimeFixture.getDao().getStaticFeatures(tester).getAs(Long.class, "timestampAsMilliseconds");
+        assertEquals(OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC).toInstant().toEpochMilli(), timestampAsMilliseconds);
     }
 
 }
