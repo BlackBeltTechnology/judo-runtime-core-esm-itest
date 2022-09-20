@@ -52,7 +52,7 @@
         <judo-meta-psm-version>1.1.0.20220901_121101_7fe3d5e1_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.0.20220629_125107_66590ebc_develop</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20220904_232141_d5747ad7_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0-SNAPSHOT</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>

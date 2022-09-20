@@ -40,6 +40,7 @@ import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
 import static hu.blackbelt.judo.meta.esm.measure.DurationType.SECOND;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders.*;
 import static hu.blackbelt.judo.meta.psm.derived.util.builder.DerivedBuilders.newDataExpressionTypeBuilder;
@@ -819,13 +820,19 @@ public class TemporalOperationTest {
 
         TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
                 .withName("Tester")
-                .withAttributes(StructureBuilders.newDataMemberBuilder()
-                                                 .withName("testattr")
-                                                 .withDataType(timestamp)
-                                                 .withMemberType(MemberType.DERIVED)
-                                                 .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)")
-                                                 .build())
-                        .build();
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("timestampConstructedWithDate")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampConstructedWithDateAndTime")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)")
+                                        .build())
+                .build();
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
 
@@ -834,7 +841,10 @@ public class TemporalOperationTest {
 
         EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
 
-        log.info(" !!!!!!! " + runtimeFixture.getDao().getStaticFeatures(tester).getAs(Integer.class, "testattr"));
+        OffsetDateTime timestampConstructedWithDate = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampConstructedWithDate");
+//        assertEquals(OffsetDateTime.of(2022, 9, 19, 0, 0, 0, 0, ZoneOffset.UTC), timestampConstructedWithDate); // TODO: JNG-3681
+        OffsetDateTime timestampConstructedWithDateAndTime = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampConstructedWithDateAndTime");
+//        assertEquals(OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC), timestampConstructedWithDateAndTime); // TODO: JNG-3681
     }
 
 }
