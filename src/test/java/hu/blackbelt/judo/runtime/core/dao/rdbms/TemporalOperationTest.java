@@ -901,4 +901,39 @@ public class TemporalOperationTest {
 //        assertEquals(now, timestampFromMilliseconds.toInstant()); // TODO: JNG-3681
     }
 
+    @Test
+    public void testDateAndTimeOfTimestamp(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+
+        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("dateOfTimestamp")
+                                        .withDataType(date)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)!date()")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timeOfTimestamp")
+                                        .withDataType(time)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)!time()")
+                                        .build())
+                .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+
+        LocalDate dateOfTimestamp = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDate.class, "dateOfTimestamp");
+        assertEquals(LocalDate.of(2022, 9, 19), dateOfTimestamp);
+        LocalTime timeOfTimestamp = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalTime.class, "timeOfTimestamp");
+        assertEquals(LocalTime.of(11, 11, 11), timeOfTimestamp);
+    }
+
 }
