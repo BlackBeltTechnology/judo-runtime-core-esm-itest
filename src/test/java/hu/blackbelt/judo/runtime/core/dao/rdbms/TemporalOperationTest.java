@@ -5,8 +5,6 @@ import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.data.EntityType;
@@ -26,7 +24,6 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonE
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
