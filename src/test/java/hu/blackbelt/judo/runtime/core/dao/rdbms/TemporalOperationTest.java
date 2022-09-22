@@ -879,7 +879,7 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
 
-        Instant now = OffsetDateTime.now().withNano(0).toInstant(); // millisecond is not exactly supported
+        Instant now = OffsetDateTime.now().toInstant();
         TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
                 .withName("Tester")
                 .withAttributes(newDataMemberBuilder()
@@ -934,6 +934,140 @@ public class TemporalOperationTest {
         assertEquals(LocalDate.of(2022, 9, 19), dateOfTimestamp);
         LocalTime timeOfTimestamp = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalTime.class, "timeOfTimestamp");
         assertEquals(LocalTime.of(11, 11, 11), timeOfTimestamp);
+    }
+
+    @Test
+    public void testTimestampPlus(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+
+        OffsetDateTime dateTime = OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC);
+        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("timestampPlusYears")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusYears(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMonths")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMonths(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusDays")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusDays(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusHours")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusHours(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMinutes")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMinutes(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusSeconds")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusSeconds(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMilliseconds")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMilliseconds(1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusYearsM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusYears(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMonthsM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMonths(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusDaysM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusDays(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusHoursM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusHours(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMinutesM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMinutes(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusSecondsM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusSeconds(-1)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timestampPlusMillisecondsM")
+                                        .withDataType(timestamp)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTime.toInstant().toEpochMilli() + ")!plusMilliseconds(-1)")
+                                        .build()
+                )
+                .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+
+        // TODO: JNG-3681
+        OffsetDateTime timestampPlusYears = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusYears");
+//        assertEquals(dateTime.plusYears(1), timestampPlusYears);
+        OffsetDateTime timestampPlusMonths = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMonths");
+//        assertEquals(dateTime.plusMonths(1), timestampPlusMonths);
+        OffsetDateTime timestampPlusDays = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusDays");
+//        assertEquals(dateTime.plusDays(1), timestampPlusDays);
+        OffsetDateTime timestampPlusHours = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusHours");
+//        assertEquals(dateTime.plusHours(1), timestampPlusHours);
+        OffsetDateTime timestampPlusMinutes = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMinutes");
+//        assertEquals(dateTime.plusMinutes(1), timestampPlusMinutes);
+        OffsetDateTime timestampPlusSeconds = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusSeconds");
+//        assertEquals(dateTime.plusSeconds(1), timestampPlusSeconds);
+        OffsetDateTime timestampPlusMilliseconds = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMilliseconds");
+//        assertEquals(dateTime.toInstant().toEpochMilli() + 1, timestampPlusMilliseconds.toInstant().toEpochMilli());
+        OffsetDateTime timestampPlusYearsM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusYearsM");
+//        assertEquals(dateTime.minusYears(1), timestampPlusYearsM);
+        OffsetDateTime timestampPlusMonthsM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMonthsM");
+//        assertEquals(dateTime.minusMonths(1), timestampPlusMonthsM);
+        OffsetDateTime timestampPlusDaysM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusDaysM");
+//        assertEquals(dateTime.minusDays(1), timestampPlusDaysM);
+        OffsetDateTime timestampPlusHoursM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusHoursM");
+//        assertEquals(dateTime.minusHours(1), timestampPlusHoursM);
+        OffsetDateTime timestampPlusMinutesM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMinutesM");
+//        assertEquals(dateTime.minusMinutes(1), timestampPlusMinutesM);
+        OffsetDateTime timestampPlusSecondsM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusSecondsM");
+//        assertEquals(dateTime.minusSeconds(1), timestampPlusSecondsM);
+        OffsetDateTime timestampPlusMillisecondsM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMillisecondsM");
+//        assertEquals(dateTime.toInstant().toEpochMilli() - 1, timestampPlusMillisecondsM.toInstant().toEpochMilli());
     }
 
 }
