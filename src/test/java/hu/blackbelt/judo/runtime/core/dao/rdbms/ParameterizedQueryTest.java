@@ -387,7 +387,6 @@ public class ParameterizedQueryTest {
                                       .build())
                 .build();
 
-        runtimeFixture.setValidateModels(true); // TODO: remove
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
@@ -660,7 +659,6 @@ public class ParameterizedQueryTest {
                 )
                 .build();
 
-        runtimeFixture.setValidateModels(true); // TODO: remove
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
         runtimeFixture.getDataTypeManager().registerCustomType((EDataType) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Gps").orElseThrow(),
@@ -757,7 +755,6 @@ public class ParameterizedQueryTest {
                 .withElements(stringType, queryInput, tester)
                 .build();
 
-        runtimeFixture.setValidateModels(true); // TODO: remove
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 

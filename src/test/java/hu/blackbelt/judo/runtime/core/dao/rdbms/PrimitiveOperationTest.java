@@ -706,6 +706,8 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "round4", "-2.5!round()")
                 .withProperty("Integer", "round5", "-1.23!round()")
                 .withProperty("Integer", "round6", "-7.83!round()")
+                .withProperty("Integer", "round7", "5!round()")
+                .withProperty("Integer", "round8", "(-5)!round()")
                 .withProperty("Integer", "roundDefined", "self.doubleUndefined!round()")
                 //CEIL
                 .withProperty("Integer", "ceilZero", "0.0!ceil()")
@@ -785,6 +787,8 @@ public class PrimitiveOperationTest {
         assertEquals(-3, result.get("round4"));
         assertEquals(-1, result.get("round5"));
         assertEquals(-8, result.get("round6"));
+        assertEquals(5, result.get("round7"));
+        assertEquals(-5, result.get("round8"));
         assertNull(result.get("roundUndefined"));
 
         assertEquals(0, result.get("ceilZero"));
