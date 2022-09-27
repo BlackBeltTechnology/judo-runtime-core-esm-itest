@@ -64,7 +64,6 @@ public class DecimalTargetedIntegerDivisionTest {
                               "     : 0")
                 .withRelation("Tester", "targets", cardinality(0, -1));
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(builder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao initialized");
 
@@ -126,7 +125,6 @@ public class DecimalTargetedIntegerDivisionTest {
                           "return new demo::entities::Tester(td = td, ntd = ntd)")
                 .withOutput("Tester", cardinality(1, 1));
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(builder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao initialized");
 
@@ -166,7 +164,6 @@ public class DecimalTargetedIntegerDivisionTest {
                 .withBody("return new demo::entities::Tester(a = 1, b = 9)")
                 .withOutput("Tester", cardinality(1, 1));
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(builder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao initialized");
 
