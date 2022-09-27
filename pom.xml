@@ -48,7 +48,7 @@
 
         <!-- Model versions -->
         <judo-runtime-core-version>1.0.3.20220930_121822_751e6407_develop</judo-runtime-core-version>
-        <judo-meta-esm-version>1.1.0.20220831_205922_ce084765_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.0</judo-meta-esm-version>
         <judo-meta-psm-version>1.2.1</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.0</judo-meta-openapi-version>
 
