@@ -832,6 +832,7 @@ public class TemporalOperationTest {
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -862,6 +863,7 @@ public class TemporalOperationTest {
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, integer, testTransferObject).build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -889,6 +891,7 @@ public class TemporalOperationTest {
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, integer, testTransferObject).build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -916,21 +919,31 @@ public class TemporalOperationTest {
                                         .withName("timeOfTimestamp")
                                         .withDataType(time)
                                         .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)!time()")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("timeOfTimestamp2")
+                                        .withDataType(time)
+                                        .withMemberType(MemberType.DERIVED)
                                         .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)!time()")
                                         .build())
                 .build();
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
         EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
 
-        LocalDate dateOfTimestamp = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDate.class, "dateOfTimestamp");
+        Payload payload = runtimeFixture.getDao().getStaticFeatures(tester);
+        LocalDate dateOfTimestamp = payload.getAs(LocalDate.class, "dateOfTimestamp");
         assertEquals(LocalDate.of(2022, 9, 19), dateOfTimestamp);
-        LocalTime timeOfTimestamp = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalTime.class, "timeOfTimestamp");
-        assertEquals(LocalTime.of(11, 11, 11), timeOfTimestamp);
+        LocalTime timeOfTimestamp = payload.getAs(LocalTime.class, "timeOfTimestamp");
+        assertEquals(LocalTime.of(0, 0, 0), timeOfTimestamp);
+        LocalTime timeOfTimestamp2 = payload.getAs(LocalTime.class, "timeOfTimestamp2");
+        assertEquals(LocalTime.of(11, 11, 11), timeOfTimestamp2);
     }
 
     @Test
@@ -1031,6 +1044,7 @@ public class TemporalOperationTest {
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
