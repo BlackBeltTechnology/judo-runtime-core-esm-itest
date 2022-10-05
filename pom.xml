@@ -47,7 +47,7 @@
         <judo-tatami-core-version>1.1.1.20221002_212035_77939a62_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.1.0.20220505_184754_783f6b83_develop</judo-runtime-core-version>
+        <judo-runtime-core-version>1.0.3.20221005_140854_d97f243b_develop</judo-runtime-core-version>
         <judo-meta-esm-version>1.1.1.20220923_090329_3372d82b_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.2.2.20220921_224946_fcbce10a_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.1.20220923_085439_c8c75d86_develop</judo-meta-openapi-version>
