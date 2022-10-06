@@ -698,6 +698,14 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "opposite", "self.ten + -self.ten")
                 .withProperty("Integer", "oppositeOfZero", "0 + -0")
                 .withProperty("Integer", "oppositeOfUndefined", "-self.undefined")
+                .withProperty("Integer", "oneModOne", "1 mod 1")
+                .withProperty("Double", "oneModOnePointNine", "1 mod 1.9")
+                .withProperty("Double", "onePointNineModOnePointNine", "1.9 mod 1.9")
+                .withProperty("Double", "onePointNineModOne", "1.9 mod 1")
+                .withProperty("Integer", "oneDivOne", "1 div 1")
+                .withProperty("Double", "oneDivOnePointNine", "1 div 1.9")
+                .withProperty("Double", "onePointNineDivOnePointNine", "1.9 div 1.9")
+                .withProperty("Double", "onePointNineDivOne", "1.9 div 1")
                 //ROUND
                 .withProperty("Integer", "roundZero", "0.0!round()")
                 .withProperty("Integer", "round1", "1.23!round()")
@@ -779,6 +787,16 @@ public class PrimitiveOperationTest {
         assertEquals(0, result.get("opposite"));
         assertEquals(0, result.get("oppositeOfZero"));
         assertNull(result.get("oppositeOfUndefined"));
+
+        assertEquals(0, result.get("oneModOne"));
+        assertEquals(1.0, result.get("oneModOnePointNine"));
+        assertEquals(0.0, result.get("onePointNineModOnePointNine"));
+        assertEquals(0.9, result.get("onePointNineModOne"));
+        assertEquals(1, result.get("oneDivOne"));
+        assertTrue(0.526 <= (double) result.get("oneDivOnePointNine"));
+        assertTrue((double) result.get("oneDivOnePointNine") < 0.527);
+        assertEquals(1.0, result.get("onePointNineDivOnePointNine"));
+        assertEquals(1.9, result.get("onePointNineDivOne"));
 
         assertEquals(0, result.get("roundZero"));
         assertEquals(1, result.get("round1"));
