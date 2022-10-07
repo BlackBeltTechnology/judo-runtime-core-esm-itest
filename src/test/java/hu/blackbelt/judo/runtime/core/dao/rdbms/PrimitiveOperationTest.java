@@ -435,7 +435,27 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "rtrimEmpty", "''!rtrim()")
                 .withProperty("String", "rtrimWhitespace", "'    '!rtrim()")
                 .withProperty("String", "rtrimUndefined", "self.undefined!rtrim()")
+                //lpad
+                .withProperty("String", "lpad", "'apple'!lpad(10)")
+                .withProperty("String", "lpad1", "'apple'!lpad(10, '*')")
+                .withProperty("String", "lpad2", "'apple'!lpad(2)")
+                .withProperty("String", "lpad3", "'apple'!lpad(2, '*')")
+                .withProperty("String", "lpad4", "''!lpad(5)")
+                .withProperty("String", "lpad5", "''!lpad(5, '*')")
+                .withProperty("String", "lpad6", "self.undefined!lpad(5)")
+                .withProperty("String", "lpad7", "self.undefined!lpad(5, '*')")
+                //rpad
+                .withProperty("String", "rpad", "'apple'!rpad(10)")
+                .withProperty("String", "rpad1", "'apple'!rpad(10, '*')")
+                .withProperty("String", "rpad2", "'apple'!rpad(2)")
+                .withProperty("String", "rpad3", "'apple'!rpad(2, '*')")
+                .withProperty("String", "rpad4", "''!rpad(5)")
+                .withProperty("String", "rpad5", "''!rpad(5, '*')")
+                .withProperty("String", "rpad6", "self.undefined!rpad(5)")
+                .withProperty("String", "rpad7", "self.undefined!rpad(5, '*')")
         ;
+
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
@@ -540,6 +560,24 @@ public class PrimitiveOperationTest {
         assertNull(result.get("rtrimUndefined"));
         assertEquals("", result.get("rtrimEmpty"));
         assertEquals("", result.get("rtrimWhitespace"));
+        //lpad
+        assertEquals("     apple", result.get("lpad"));
+        assertEquals("*****apple", result.get("lpad1"));
+        assertEquals("le", result.get("lpad2"));
+        assertEquals("le", result.get("lpad3"));
+        assertEquals("     ", result.get("lpad4"));
+        assertEquals("*****", result.get("lpad5"));
+        assertNull(result.get("lpad6"));
+        assertNull(result.get("lpad7"));
+        //rpad
+        assertEquals("apple     ", result.get("rpad"));
+        assertEquals("apple*****", result.get("rpad1"));
+        assertEquals("ap", result.get("rpad2"));
+        assertEquals("ap", result.get("rpad3"));
+        assertEquals("     ", result.get("rpad4"));
+        assertEquals("*****", result.get("rpad5"));
+        assertNull(result.get("rpad6"));
+        assertNull(result.get("rpad7"));
     }
 
     @Test
@@ -716,7 +754,18 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "round6", "-7.83!round()")
                 .withProperty("Integer", "round7", "5!round()")
                 .withProperty("Integer", "round8", "(-5)!round()")
-                .withProperty("Integer", "roundDefined", "self.doubleUndefined!round()")
+                .withProperty("Integer", "roundUndefined", "self.doubleUndefined!round()")
+                //ROUND with scale
+                .withProperty("Double", "roundZeroScaled", "0.0!round(1)")
+                .withProperty("Double", "round1Scaled", "1.23!round(1)")
+                .withProperty("Double", "round2Scaled", "7.89!round(1)")
+                .withProperty("Double", "round3Scaled", "2.50!round(1)")
+                .withProperty("Double", "round4Scaled", "-2.5!round(1)")
+                .withProperty("Double", "round5Scaled", "-1.23!round(1)")
+                .withProperty("Double", "round6Scaled", "-7.83!round(1)")
+                .withProperty("Double", "round7Scaled", "5!round(1)")
+                .withProperty("Double", "round8Scaled", "(-5)!round(1)")
+                .withProperty("Double", "roundUndefinedScaled", "self.doubleUndefined!round(1)")
                 //CEIL
                 .withProperty("Integer", "ceilZero", "0.0!ceil()")
                 .withProperty("Integer", "ceil1", "1.23!ceil()")
@@ -741,6 +790,7 @@ public class PrimitiveOperationTest {
                 .withProperty("Double", "absDefined", "self.doubleUndefined!abs()")
         ;
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
@@ -808,6 +858,17 @@ public class PrimitiveOperationTest {
         assertEquals(5, result.get("round7"));
         assertEquals(-5, result.get("round8"));
         assertNull(result.get("roundUndefined"));
+
+        assertEquals(0.0, result.get("roundZeroScaled"));
+        assertEquals(1.2, result.get("round1Scaled"));
+        assertEquals(7.9, result.get("round2Scaled"));
+        assertEquals(2.5, result.get("round3Scaled"));
+        assertEquals(-2.5, result.get("round4Scaled"));
+        assertEquals(-1.2, result.get("round5Scaled"));
+        assertEquals(-7.8, result.get("round6Scaled"));
+        assertEquals(5.0, result.get("round7Scaled"));
+        assertEquals(-5.0, result.get("round8Scaled"));
+        assertNull(result.get("roundUndefinedScaled"));
 
         assertEquals(0, result.get("ceilZero"));
         assertEquals(2, result.get("ceil1"));
