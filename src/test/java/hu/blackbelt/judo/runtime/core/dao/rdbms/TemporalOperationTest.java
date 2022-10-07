@@ -1,10 +1,13 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import com.google.common.collect.ImmutableMap;
+import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
 import hu.blackbelt.judo.meta.psm.data.EntityType;
@@ -35,6 +38,7 @@ import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
+import static hu.blackbelt.judo.dao.api.Payload.empty;
 import static hu.blackbelt.judo.dao.api.Payload.map;
 import static hu.blackbelt.judo.meta.esm.measure.DurationType.SECOND;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
@@ -46,8 +50,7 @@ import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.*;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.service.util.builder.ServiceBuilders.*;
 import static hu.blackbelt.judo.meta.psm.type.util.builder.TypeBuilders.*;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -1074,6 +1077,174 @@ public class TemporalOperationTest {
 //        assertEquals(dateTime.minusSeconds(1), timestampPlusSecondsM);
         OffsetDateTime timestampPlusMillisecondsM = runtimeFixture.getDao().getStaticFeatures(tester).getAs(OffsetDateTime.class, "timestampPlusMillisecondsM");
 //        assertEquals(dateTime.toInstant().toEpochMilli() - 1, timestampPlusMillisecondsM.toInstant().toEpochMilli());
+    }
+
+    @Test
+    public void testTimeConversion(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
+
+        OffsetDateTime dateTime = OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC);
+        hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
+                .withName("Tester")
+                .withAttributes(
+                        DataMemberBuilder.create()
+                                         .withName("undefinedNumber")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.STORED)
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("undefinedTime")
+                                         .withDataType(time)
+                                         .withMemberType(MemberType.STORED)
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("undefinedAsSeconds")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("self.undefinedTime!asSeconds()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("undefinedFromSeconds")
+                                         .withDataType(time)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("M::Time!fromSeconds(self.undefinedNumber)")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("timeAsSeconds")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`11:11:11`!asSeconds()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("timeFromSeconds")
+                                         .withDataType(time)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("M::Time!fromSeconds(40271)")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("timeFromSeconds1")
+                                         .withDataType(time)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("M::Time!fromSeconds(`11:11:11`!asSeconds())")
+                                         .build()
+                )
+                .build();
+        testEntity.setMappedEntity(testEntity);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(time, integer, testEntity).build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        Payload payload = runtimeFixture.getDao().create(tester, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals(40271L, payload.get("timeAsSeconds"));
+        assertEquals(LocalTime.of(11, 11, 11), payload.get("timeFromSeconds"));
+        assertEquals(LocalTime.of(11, 11, 11), payload.get("timeFromSeconds1"));
+        assertNull(payload.get("undefinedAsSeconds"));
+        assertNull(payload.get("undefinedFromSeconds"));
+    }
+
+    @Test
+    public void testDayExtractionOfDate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
+
+        OffsetDateTime dateTime = OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC);
+        hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
+                .withName("Tester")
+                .withAttributes(
+                        DataMemberBuilder.create()
+                                         .withName("undefined")
+                                         .withDataType(date)
+                                         .withMemberType(MemberType.STORED)
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("undefinedDayOfWeek")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("self.undefined!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("undefinedDayOfYear")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("self.undefined!dayOfYear()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfYear")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-07`!dayOfYear()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekMonday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-03`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekTuesday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-04`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekWednesday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-05`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekThursday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-06`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekFriday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-07`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekSaturday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-08`!dayOfWeek()")
+                                         .build(),
+                        DataMemberBuilder.create()
+                                         .withName("dayOfWeekSunday")
+                                         .withDataType(integer)
+                                         .withMemberType(MemberType.DERIVED)
+                                         .withGetterExpression("`2022-10-09`!dayOfWeek()")
+                                         .build()
+                )
+                .build();
+        testEntity.setMappedEntity(testEntity);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(date, integer, testEntity).build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        Payload payload = runtimeFixture.getDao().create(tester, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals(280L, payload.get("dayOfYear"));
+//        assertEquals(1L, payload.get("dayOfWeekMonday"));
+//        assertEquals(2L, payload.get("dayOfWeekTuesday"));
+//        assertEquals(3L, payload.get("dayOfWeekWednesday"));
+//        assertEquals(4L, payload.get("dayOfWeekThursday"));
+//        assertEquals(5L, payload.get("dayOfWeekFriday"));
+//        assertEquals(6L, payload.get("dayOfWeekSaturday"));
+//        assertEquals(7L, payload.get("dayOfWeekSunday"));
     }
 
 }
