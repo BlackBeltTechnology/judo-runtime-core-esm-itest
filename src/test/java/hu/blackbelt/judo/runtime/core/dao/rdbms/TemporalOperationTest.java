@@ -1238,13 +1238,13 @@ public class TemporalOperationTest {
         Payload payload = runtimeFixture.getDao().create(tester, empty(), DAO.QueryCustomizer.<UUID>builder().build());
 
         assertEquals(280L, payload.get("dayOfYear"));
-//        assertEquals(1L, payload.get("dayOfWeekMonday"));
-//        assertEquals(2L, payload.get("dayOfWeekTuesday"));
-//        assertEquals(3L, payload.get("dayOfWeekWednesday"));
-//        assertEquals(4L, payload.get("dayOfWeekThursday"));
-//        assertEquals(5L, payload.get("dayOfWeekFriday"));
-//        assertEquals(6L, payload.get("dayOfWeekSaturday"));
-//        assertEquals(7L, payload.get("dayOfWeekSunday"));
+        assertEquals(1L, payload.get("dayOfWeekMonday"));
+        assertEquals(2L, payload.get("dayOfWeekTuesday"));
+        assertEquals(3L, payload.get("dayOfWeekWednesday"));
+        assertEquals(4L, payload.get("dayOfWeekThursday"));
+        assertEquals(5L, payload.get("dayOfWeekFriday"));
+        assertEquals(6L, payload.get("dayOfWeekSaturday"));
+        assertEquals(7L, payload.get("dayOfWeekSunday"));
     }
 
 }
