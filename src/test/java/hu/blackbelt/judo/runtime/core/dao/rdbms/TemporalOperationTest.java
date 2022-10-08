@@ -1084,7 +1084,6 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
 
-        OffsetDateTime dateTime = OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC);
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
                 .withName("Tester")
                 .withAttributes(
@@ -1154,7 +1153,6 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
 
-        OffsetDateTime dateTime = OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC);
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
                 .withName("Tester")
                 .withAttributes(
