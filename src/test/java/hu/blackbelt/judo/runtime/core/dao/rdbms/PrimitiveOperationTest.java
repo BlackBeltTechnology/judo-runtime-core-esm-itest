@@ -366,6 +366,10 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "length", "self.name!length()")
                 .withProperty("Integer", "lengthEmpty", "''!length()")
                 .withProperty("Integer", "lengthUndefined", "self.undefined!length()")
+                .withProperty("Boolean", "lengthTrue", "self.name!length()!isDefined()")
+                .withProperty("Boolean", "lengthFalse", "self.name!length()!isUndefined()")
+                .withProperty("Boolean", "lengthUndefinedFalse", "self.undefined!length()!isDefined()")
+                .withProperty("Boolean", "lengthUndefinedTrue", "self.undefined!length()!isUndefined()")
                 //first, last
                 .withProperty("String", "first2", "self.name!first(2)")
                 .withProperty("String", "first2Empty", "'  apple'!first(2)")
@@ -491,6 +495,10 @@ public class PrimitiveOperationTest {
         assertEquals(5, result.get("length"));
         assertEquals(0, result.get("lengthEmpty"));
         assertNull(result.get("lengthUndefined"));
+        assertTrue((Boolean) result.get("lengthTrue"));
+        assertFalse((Boolean) result.get("lengthFalse"));
+        assertFalse((Boolean) result.get("lengthUndefinedFalse"));
+        assertTrue((Boolean) result.get("lengthUndefinedTrue"));
         //first, last
         assertEquals("ap", result.get("first2"));
         assertEquals("  ", result.get("first2Empty"));
@@ -703,7 +711,11 @@ public class PrimitiveOperationTest {
                 //homogeneous relations
                 .withProperty("Boolean", "lesserThan", "self.one < self.ten")
                 .withProperty("Boolean", "lesserThanUndefined", "self.one < self.undefined")
+                .withProperty("Boolean", "lesserThanUndefinedFalse", "(self.one < self.undefined)!isDefined()")
+                .withProperty("Boolean", "lesserThanUndefinedTrue", "(self.one < self.undefined)!isUndefined()")
                 .withProperty("Boolean", "greaterThanFalse", "0 > self.one")
+                .withProperty("Boolean", "greaterThanFalseTrue", "(0 > self.one)!isDefined()")
+                .withProperty("Boolean", "greaterThanFalseFalse", "(0 > self.one)!isUndefined()")
                 .withProperty("Boolean", "greaterThanUndefined", "0 > self.undefined")
                 .withProperty("Boolean", "numericEquals", "1.0 == self.one")
                 .withProperty("Boolean", "numericEqualsUndefined", "self.one == self.undefined")
@@ -719,7 +731,11 @@ public class PrimitiveOperationTest {
                 //arithmetic
                 .withProperty("Integer", "addition", "self.one + 2")
                 .withProperty("Integer", "additionUndefined", "self.one + self.undefined")
+                .withProperty("Boolean", "additionUndefinedFalse", "(self.one + self.undefined)!isDefined()")
+                .withProperty("Boolean", "additionUndefinedTrue", "(self.one + self.undefined)!isUndefined()")
                 .withProperty("Integer", "subtraction", "2 - 3")
+                .withProperty("Boolean", "subtractionTrue", "(2 - 3)!isDefined()")
+                .withProperty("Boolean", "subtractionFalse", "(2 - 3)!isUndefined()")
                 .withProperty("Integer", "subtractionUndefined", "self.undefined - 3")
                 .withProperty("Double", "multiplication", "2 * 2 * 3.14")
                 .withProperty("Double", "multiplicationUndefined", "self.undefined * 2 * 3.14")
@@ -753,8 +769,12 @@ public class PrimitiveOperationTest {
                 .withProperty("Integer", "round5", "-1.23!round()")
                 .withProperty("Integer", "round6", "-7.83!round()")
                 .withProperty("Integer", "round7", "5!round()")
+                .withProperty("Boolean", "round7True", "(5!round())!isDefined()")
+                .withProperty("Boolean", "round7False", "(5!round())!isUndefined()")
                 .withProperty("Integer", "round8", "(-5)!round()")
                 .withProperty("Integer", "roundUndefined", "self.doubleUndefined!round()")
+                .withProperty("Boolean", "roundUndefinedFalse", "(self.doubleUndefined!round())!isDefined()")
+                .withProperty("Boolean", "roundUndefinedTrue", "(self.doubleUndefined!round())!isUndefined()")
                 //ROUND with scale
                 .withProperty("Double", "roundZeroScaled", "0.0!round(1)")
                 .withProperty("Double", "round1Scaled", "1.23!round(1)")
@@ -804,7 +824,11 @@ public class PrimitiveOperationTest {
 
         assertTrue((Boolean) result.get("lesserThan"));
         assertNull(result.get("lesserThanUndefined"));
+        assertFalse((Boolean) result.get("lesserThanUndefinedFalse"));
+        assertTrue((Boolean) result.get("lesserThanUndefinedTrue"));
         assertFalse((Boolean) result.get("greaterThanFalse"));
+        assertTrue((Boolean) result.get("greaterThanFalseTrue"));
+        assertFalse((Boolean) result.get("greaterThanFalseFalse"));
         assertNull(result.get("greaterThanUndefined"));
         assertTrue((Boolean) result.get("numericEquals"));
         assertNull(result.get("numericEqualsUndefined"));
@@ -820,7 +844,11 @@ public class PrimitiveOperationTest {
 
         assertEquals(3, result.get("addition"));
         assertNull(result.get("additionUndefined"));
+        assertTrue((Boolean) result.get("additionUndefinedTrue"));
+        assertFalse((Boolean) result.get("additionUndefinedFalse"));
         assertEquals(-1, result.get("subtraction"));
+        assertTrue((Boolean) result.get("subtractionTrue"));
+        assertFalse((Boolean) result.get("subtractionFalse"));
         assertNull(result.get("subtractionUndefined"));
         assertEquals(12.56, result.get("multiplication"));
         assertNull(result.get("multiplicationUndefined"));
@@ -856,8 +884,12 @@ public class PrimitiveOperationTest {
         assertEquals(-1, result.get("round5"));
         assertEquals(-8, result.get("round6"));
         assertEquals(5, result.get("round7"));
+        assertTrue((Boolean) result.get("round7True"));
+        assertFalse((Boolean) result.get("round7False"));
         assertEquals(-5, result.get("round8"));
         assertNull(result.get("roundUndefined"));
+        assertTrue((Boolean) result.get("roundUndefinedTrue"));
+        assertFalse((Boolean) result.get("roundUndefinedFalse"));
 
         assertEquals(0.0, result.get("roundZeroScaled"));
         assertEquals(1.2, result.get("round1Scaled"));
