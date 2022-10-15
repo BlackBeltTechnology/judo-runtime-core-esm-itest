@@ -41,6 +41,7 @@ import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newParameterBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.*;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
@@ -787,19 +788,7 @@ public class ParameterizedQueryTest {
                 .withName("Q")
                 .withAttributes(qAttr)
                 .build();
-
-        //useEntityType(q).withMapping(newMappingBuilder().withTarget(q).build()).build();
-
-        final TransferObjectType qTO = newTransferObjectTypeBuilder()
-                .withName("QT")
-                .withMapping(newMappingBuilder().withTarget(q).build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("test")
-                        .withMemberType(MemberType.MAPPED)
-                        .withBinding(qAttr)
-                        .withDataType(stringType)
-                        .build())
-                .build();
+        useEntityType(q).withMapping(newMappingBuilder().withTarget(q).build()).build();
 
         final OneWayRelationMember query = newOneWayRelationMemberBuilder()
                 .withName("q")
@@ -807,57 +796,71 @@ public class ParameterizedQueryTest {
                 .withLower(0).withUpper(-1)
                 .withTarget(q)
                 .withMemberType(MemberType.DERIVED)
-                .withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(ASSOCIATION)
                 .withGetterExpression(MODEL_NAME + "::Q!filter(p | p.test == input.attr)")
                 .withInput(queryInput)
                 .build();
 
-        TransferObjectType tester = newTransferObjectTypeBuilder()
-                .withName("Tester")
+        TransferObjectType ref = newTransferObjectTypeBuilder()
+                .withName("Ref")
                 .withRelations(query)
                 .withQueries(query)
-//                .withOperations(newOperationBuilder()
-//                        .withName("testOp")
-//                        .withBinding("")
-//                        .withStateful(true)
-//                        .withOperationType(STATIC)
-//                        .withCustomImplementation(false)
-//                        .withOutput(newParameterBuilder()
-//                                .withName("output")
-//                                .withTarget(qTO)
-//                                .withLower(0).withUpper(-1)
-//                                .build())
-//                        .withBody(
-//                                "var "  + MODEL_NAME + "::Q[] values = Tester.q(new QueryInput(attr = 'str'))\n" +
-//                                        "return values")
-//                        .build())
+                .build();
+
+        TransferObjectType tester = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withOperations(newOperationBuilder()
+                        .withName("testOp")
+                        .withBinding("")
+                        .withStateful(true)
+                        .withOperationType(STATIC)
+                        .withCustomImplementation(false)
+                        .withOutput(newParameterBuilder()
+                                .withName("output")
+                                .withTarget(q)
+                                .withLower(0).withUpper(-1)
+                                .build())
+                        .withBody(
+                                "var Q[] values = Ref.q(new M::QueryInput(attr = 'str'))\n" +
+                                        "return values")
+                        .build())
                 .build();
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(stringType, queryInput, q, qTO, tester)
+                .withElements(stringType, queryInput, q, ref, tester)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
+        final EClass qType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Q").orElseThrow();
         final EClass qTOType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Q").orElseThrow();
 
         final Payload data = runtimeFixture.getDao().create(qTOType, Payload.map(
                 "test", "str"
         ), null);
 
+        final EClass refType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Ref").orElseThrow();
+        final EReference refQReference = refType.getEAllReferences().stream().filter(r -> "q".equals(r.getName())).findAny().orElseThrow();
 
-        // Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
-        // assertEquals("str", result.getAs(String.class, "attr"));
-
-        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tester").orElseThrow();
-        final EReference testerQReference = testerType.getEAllReferences().stream().filter(r -> "q".equals(r.getName())).findAny().orElseThrow();
-        final List<Payload> over18 = runtimeFixture.getDao().searchReferencedInstancesOf(testerQReference, qTOType, DAO.QueryCustomizer.<UUID>builder()
+        final List<Payload> listMatch = runtimeFixture.getDao().searchReferencedInstancesOf(refQReference, qTOType, DAO.QueryCustomizer.<UUID>builder()
                 .parameters(ImmutableMap.of(
                         "attr", "str"
                 )).build());
+        assertEquals(1, listMatch.size());
+        assertEquals("str", listMatch.get(0).getAs(String.class, "test"));
 
+        final List<Payload> listUnMatch = runtimeFixture.getDao().searchReferencedInstancesOf(refQReference, qTOType, DAO.QueryCustomizer.<UUID>builder()
+                .parameters(ImmutableMap.of(
+                        "attr", "str2"
+                )).build());
+
+        assertEquals(0, listUnMatch.size());
+
+        List<Payload> testOpRes = new ArrayList<>(runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsCollectionPayload("output"));
+        assertEquals(1, testOpRes.size());
+        assertEquals("str", testOpRes.get(0).getAs(String.class, "test"));
     }
 
 }
