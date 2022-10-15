@@ -708,7 +708,7 @@ public class ParameterizedQueryTest {
     }
 
     @Test
-    public void testStaticQuery(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testStaticQueryForDataType(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
         TransferObjectType queryInput = newTransferObjectTypeBuilder()
@@ -760,6 +760,104 @@ public class ParameterizedQueryTest {
 
         Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
         assertEquals("str", result.getAs(String.class, "attr"));
+    }
+
+    @Test
+    public void testStaticQueryForTransferObject(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        TransferObjectType queryInput = newTransferObjectTypeBuilder()
+                .withName("QueryInput")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("attr")
+                        .withRequired(true)
+                        .withDataType(stringType)
+                        .withMemberType(TRANSIENT)
+                        .build())
+                .build();
+
+
+        DataMember qAttr = newDataMemberBuilder()
+                .withName("test")
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        final EntityType q = newEntityTypeBuilder()
+                .withName("Q")
+                .withAttributes(qAttr)
+                .build();
+
+        //useEntityType(q).withMapping(newMappingBuilder().withTarget(q).build()).build();
+
+        final TransferObjectType qTO = newTransferObjectTypeBuilder()
+                .withName("QT")
+                .withMapping(newMappingBuilder().withTarget(q).build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("test")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(qAttr)
+                        .withDataType(stringType)
+                        .build())
+                .build();
+
+        final OneWayRelationMember query = newOneWayRelationMemberBuilder()
+                .withName("q")
+                .withIsQuery(true)
+                .withLower(0).withUpper(-1)
+                .withTarget(q)
+                .withMemberType(MemberType.DERIVED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withGetterExpression(MODEL_NAME + "::Q!filter(p | p.test == input.attr)")
+                .withInput(queryInput)
+                .build();
+
+        TransferObjectType tester = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withRelations(query)
+                .withQueries(query)
+//                .withOperations(newOperationBuilder()
+//                        .withName("testOp")
+//                        .withBinding("")
+//                        .withStateful(true)
+//                        .withOperationType(STATIC)
+//                        .withCustomImplementation(false)
+//                        .withOutput(newParameterBuilder()
+//                                .withName("output")
+//                                .withTarget(qTO)
+//                                .withLower(0).withUpper(-1)
+//                                .build())
+//                        .withBody(
+//                                "var "  + MODEL_NAME + "::Q[] values = Tester.q(new QueryInput(attr = 'str'))\n" +
+//                                        "return values")
+//                        .build())
+                .build();
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, queryInput, q, qTO, tester)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        final EClass qTOType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Q").orElseThrow();
+
+        final Payload data = runtimeFixture.getDao().create(qTOType, Payload.map(
+                "test", "str"
+        ), null);
+
+
+        // Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
+        // assertEquals("str", result.getAs(String.class, "attr"));
+
+        final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tester").orElseThrow();
+        final EReference testerQReference = testerType.getEAllReferences().stream().filter(r -> "q".equals(r.getName())).findAny().orElseThrow();
+        final List<Payload> over18 = runtimeFixture.getDao().searchReferencedInstancesOf(testerQReference, qTOType, DAO.QueryCustomizer.<UUID>builder()
+                .parameters(ImmutableMap.of(
+                        "attr", "str"
+                )).build());
+
     }
 
 }
