@@ -730,10 +730,16 @@ public class ParameterizedQueryTest {
                 .withDataType(stringType)
                 .withGetterExpression("input.attr")
                 .build();
-        TransferObjectType tester = newTransferObjectTypeBuilder()
-                .withName("Tester")
+
+        TransferObjectType ref = newTransferObjectTypeBuilder()
+                .withName("Ref")
                 .withAttributes(query)
                 .withQueries(query)
+                .build();
+
+
+        TransferObjectType tester = newTransferObjectTypeBuilder()
+                .withName("Tester")
                 .withOperations(newOperationBuilder()
                                         .withName("testOp")
                                         .withBinding("")
@@ -745,7 +751,7 @@ public class ParameterizedQueryTest {
                                                             .withTarget(queryInput)
                                                             .withLower(1).withUpper(1)
                                                             .build())
-                                        .withBody("var String s = Tester.q(new QueryInput(attr = 'str'))\n" +
+                                        .withBody("var String s = Ref.q(new QueryInput(attr = 'str'))\n" +
                                                   "var QueryInput qi = new QueryInput(attr = s)\n" +
                                                   "return qi")
                                         .build())
@@ -753,11 +759,17 @@ public class ParameterizedQueryTest {
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(stringType, queryInput, tester)
+                .withElements(stringType, queryInput, ref, tester)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
+
+        final EClass refType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Ref").orElseThrow();
+        final EAttribute attrQType = refType.getEAllAttributes().stream().filter(r -> "q".equals(r.getName())).findAny().orElseThrow();
+
+        final Payload match = runtimeFixture.getDao().getParameterizedStaticData(attrQType, Collections.singletonMap("attr", "str"));
+        assertEquals("str", match.getAs(String.class, "q"));
 
         Payload result = runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()).getAsPayload("output");
         assertEquals("str", result.getAs(String.class, "attr"));
