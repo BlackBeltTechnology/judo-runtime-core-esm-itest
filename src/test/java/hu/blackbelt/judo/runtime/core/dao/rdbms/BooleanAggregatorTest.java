@@ -45,7 +45,7 @@ public class BooleanAggregatorTest {
 
         |------------------------------------------------------|
         | A | B | C || anyTrue | allTrue | anyFalse | allFalse |
-        | - | - | - ||    F    |    F    |    F     |    F     | *actually: F T F T
+        | - | - | - ||    F    |    T    |    F     |    T     |
         | U | - | - ||    F    |    F    |    F     |    F     |
         | T | - | - ||    T    |    T    |    F     |    F     |
         | F | - | - ||    F    |    F    |    T     |    T     |
@@ -116,64 +116,64 @@ public class BooleanAggregatorTest {
         boolerEClass = fixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Booler").orElseThrow();
         testerEClass = fixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
 
-        // | - | - | - ||    F    |    F    |    F     |    F     | *actually: F T F T
-        assertBoolers(false, true, false, true); // TODO: this is questionable
+        // | - | - | - ||    F    |    T    |    F     |    T     |
+        assertBoolers(false, true, false, true);
 
         // | U | - | - ||    F    |    F    |    F     |    F     |
-        UUID A = createBooler(null);
+        UUID a = createBooler(null);
         assertBoolers(false, false, false, false);
 
         // | T | - | - ||    T    |    T    |    F     |    F     |
-        A = updateBooler(A, true);
+        a = updateBooler(a, true);
         assertBoolers(true, true, false, false);
 
         // | F | - | - ||    F    |    F    |    T     |    T     |
-        A = updateBooler(A, false);
+        a = updateBooler(a, false);
         assertBoolers(false, false, true, true);
 
         // | T | T | T ||    T    |    T    |    F     |    F     |
-        A = updateBooler(A, true);
-        UUID B = createBooler(true);
-        UUID C = createBooler(true);
+        a = updateBooler(a, true);
+        UUID b = createBooler(true);
+        UUID c = createBooler(true);
         assertBoolers(true, true, false, false);
 
         // | T | T | F ||    T    |    F    |    T     |    F     |
-        C = updateBooler(C, false);
+        c = updateBooler(c, false);
         assertBoolers(true, false, true, false);
 
         // | T | T | U ||    T    |    F    |    F     |    F     |
-        C = updateBooler(C, null);
+        c = updateBooler(c, null);
         assertBoolers(true, false, false, false);
 
         // | T | F | F ||    T    |    F    |    T     |    F     |
-        B = updateBooler(B, false);
-        C = updateBooler(C, false);
+        b = updateBooler(b, false);
+        c = updateBooler(c, false);
         assertBoolers(true, false, true, false);
 
         // | T | F | U ||    T    |    F    |    T     |    F     |
-        C = updateBooler(C, null);
+        c = updateBooler(c, null);
         assertBoolers(true, false, true, false);
 
         // | T | U | U ||    T    |    F    |    F     |    F     |
-        B = updateBooler(B, null);
+        b = updateBooler(b, null);
         assertBoolers(true, false, false, false);
 
         // | F | F | F ||    F    |    F    |    T     |    T     |
-        A = updateBooler(A, false);
-        B = updateBooler(B, false);
-        C = updateBooler(C, false);
+        a = updateBooler(a, false);
+        b = updateBooler(b, false);
+        c = updateBooler(c, false);
         assertBoolers(false, false, true, true);
 
         // | F | F | U ||    F    |    F    |    T     |    F     |
-        C = updateBooler(C, null);
+        c = updateBooler(c, null);
         assertBoolers(false, false, true, false);
 
         // | F | U | U ||    F    |    F    |    T     |    F     |
-        B = updateBooler(B, null);
+        b = updateBooler(b, null);
         assertBoolers(false, false, true, false);
 
         // | U | U | U ||    F    |    F    |    F     |    F     |
-        A = updateBooler(A, null);
+        a = updateBooler(a, null);
         assertBoolers(false, false, false, false);
     }
 
