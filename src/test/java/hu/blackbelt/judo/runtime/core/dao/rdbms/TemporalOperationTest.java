@@ -1270,7 +1270,6 @@ public class TemporalOperationTest {
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timeType, dateType, testEntity).build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
