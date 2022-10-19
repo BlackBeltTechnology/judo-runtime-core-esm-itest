@@ -1243,4 +1243,44 @@ public class TemporalOperationTest {
         assertEquals(7L, payload.get("dayOfWeekSunday"));
     }
 
+    @Test
+    public void testDateAndTimeConstruction(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimeType timeType = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType dateType = DateTypeBuilder.create().withName("Date").build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType testEntity =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         DataMemberBuilder.create()
+                                                          .withName("time")
+                                                          .withDataType(timeType)
+                                                          .withMemberType(MemberType.DERIVED)
+                                                          .withGetterExpression("`11:11:11`")
+                                                          .build(),
+                                         DataMemberBuilder.create()
+                                                          .withName("date")
+                                                          .withDataType(dateType)
+                                                          .withMemberType(MemberType.DERIVED)
+                                                          .withGetterExpression("`2022-10-10`")
+                                                          .build()
+                                 )
+                                 .build();
+        testEntity.setMappedEntity(testEntity);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timeType, dateType, testEntity).build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        Payload payload = runtimeFixture.getDao().create(testerEClass, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals(LocalTime.of(11, 11, 11), payload.getAs(LocalTime.class, "time"));
+        assertEquals(LocalDate.of(2022, 10, 10), payload.getAs(LocalDate.class, "date"));
+
+    }
+
 }
