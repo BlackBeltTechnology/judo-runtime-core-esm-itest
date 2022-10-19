@@ -109,7 +109,6 @@ public class BooleanAggregatorTest {
                 .build();
 
         fixture = runtimeFixture;
-        fixture.setValidateModels(true);
         fixture.init(model, datasourceFixture);
         assertTrue(fixture.isInitialized());
 
