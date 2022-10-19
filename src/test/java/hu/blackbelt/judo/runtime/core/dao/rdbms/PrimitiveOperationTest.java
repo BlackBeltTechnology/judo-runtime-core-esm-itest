@@ -459,7 +459,6 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "rpad7", "self.undefined!rpad(5, '*')")
         ;
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
@@ -810,7 +809,6 @@ public class PrimitiveOperationTest {
                 .withProperty("Double", "absDefined", "self.doubleUndefined!abs()")
         ;
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
