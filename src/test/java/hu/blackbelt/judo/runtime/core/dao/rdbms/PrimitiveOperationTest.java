@@ -339,6 +339,7 @@ public class PrimitiveOperationTest {
         modelBuilder.addEntity(ENTITY_NAME)
                 .withAttribute("String", "name")
                 .withAttribute("String", "undefined")
+                .withAttribute("Boolean", "boolUndefined")
                 .withAttribute("Integer", "intUndefined")
                 .withAttribute("String", "smallApple")
                 .withAttribute("String", "bigApple")
@@ -407,13 +408,23 @@ public class PrimitiveOperationTest {
                 .withProperty("Boolean", "matchesOnUndefined", "self.undefined!matches('.*qwe.*')")
                 //like
                 .withProperty("Boolean", "like", "self.name!like('%pl_')")
-                .withProperty("Boolean", "likeFalse", "self.name!matches('%qwe%')")
+                .withProperty("Boolean", "likeFalse", "self.name!like('%qwe%')")
                 .withProperty("Boolean", "likeWithUndefined", "self.name!like(self.undefined)")
-                .withProperty("Boolean", "likeOnUndefined", "self.undefined!matches('%qwe%')")
-//                .withProperty("Boolean", "ilike", "self.name!ilike('%pL_')")
-//                .withProperty("Boolean", "ilikeFalse", "self.name!ilike('%qWE%')")
-//                .withProperty("Boolean", "ilikeWithUndefined", "self.name!ilike(self.undefined)")
-//                .withProperty("Boolean", "ilikeOnUndefined", "self.undefined!ilike('%qWE%')")
+                .withProperty("Boolean", "likeOnUndefined", "self.undefined!like('%qwe%')")
+                .withProperty("Boolean", "like1", "self.name!like('%pl_', true)")
+                .withProperty("Boolean", "likeFalse1", "self.name!like('%qwe%', true)")
+                .withProperty("Boolean", "likeWithUndefined1", "self.name!like(self.undefined, true)")
+                .withProperty("Boolean", "likeOnUndefined1", "self.undefined!like('%qwe%', true)")
+                .withProperty("Boolean", "like1WithUndefinedExact", "self.name!like('%pl_', self.boolUndefined)")
+                .withProperty("Boolean", "ilike", "self.name!ilike('%pL_')")
+                .withProperty("Boolean", "ilikeFalse", "self.name!ilike('%qWE%')")
+                .withProperty("Boolean", "ilikeWithUndefined", "self.name!ilike(self.undefined)")
+                .withProperty("Boolean", "ilikeOnUndefined", "self.undefined!ilike('%qWE%')")
+                .withProperty("Boolean", "ilike1", "self.name!like('%pL_', false)")
+                .withProperty("Boolean", "ilikeFalse1", "self.name!ilike('%qWE%', false)")
+                .withProperty("Boolean", "ilikeWithUndefined1", "self.name!ilike(self.undefined, false)")
+                .withProperty("Boolean", "ilikeOnUndefined1", "self.undefined!ilike('%qWE%', false)")
+                .withProperty("Boolean", "ilike1WithUndefinedExact", "self.name!like('%pL_', self.boolUndefined)")
                 //replace
                 .withProperty("String", "replace", "self.name!replace('le', 'endix')")
                 .withProperty("String", "replaceSubstringNotPresent", "self.name!replace('qwe', 'endix')")
@@ -538,10 +549,20 @@ public class PrimitiveOperationTest {
         assertFalse((Boolean) result.get("likeFalse"));
         assertNull(result.get("likeWithUndefined"));
         assertNull(result.get("likeOnUndefined"));
-//        assertTrue((Boolean) result.get("ilike"));
-//        assertFalse((Boolean) result.get("ilikeFalse"));
-//        assertNull(result.get("ilikeWithUndefined"));
-//        assertNull(result.get("ilikeOnUndefined"));
+        assertTrue((Boolean) result.get("like1"));
+        assertFalse((Boolean) result.get("likeFalse1"));
+        assertNull(result.get("likeWithUndefined1"));
+        assertNull(result.get("likeOnUndefined1"));
+        assertTrue((Boolean) result.get("like1WithUndefinedExact"));
+        assertTrue((Boolean) result.get("ilike"));
+        assertFalse((Boolean) result.get("ilikeFalse"));
+        assertNull(result.get("ilikeWithUndefined"));
+        assertNull(result.get("ilikeOnUndefined"));
+        assertTrue((Boolean) result.get("ilike1"));
+        assertFalse((Boolean) result.get("ilikeFalse1"));
+        assertNull(result.get("ilikeWithUndefined1"));
+        assertNull(result.get("ilikeOnUndefined1"));
+        assertFalse((Boolean) result.get("ilike1WithUndefinedExact"));
         //replace
         assertEquals("appendix", result.get("replace"));
         assertEquals("apple", result.get("replaceSubstringNotPresent"));
