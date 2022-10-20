@@ -411,11 +411,6 @@ public class PrimitiveOperationTest {
                 .withProperty("Boolean", "likeFalse", "self.name!like('%qwe%')")
                 .withProperty("Boolean", "likeWithUndefined", "self.name!like(self.undefined)")
                 .withProperty("Boolean", "likeOnUndefined", "self.undefined!like('%qwe%')")
-                .withProperty("Boolean", "like1", "self.name!like('%pl_', true)")
-                .withProperty("Boolean", "likeFalse1", "self.name!like('%qwe%', true)")
-                .withProperty("Boolean", "likeWithUndefined1", "self.name!like(self.undefined, true)")
-                .withProperty("Boolean", "likeOnUndefined1", "self.undefined!like('%qwe%', true)")
-                .withProperty("Boolean", "like1WithUndefinedExact", "self.name!like('%pl_', self.boolUndefined)")
                 .withProperty("Boolean", "ilike", "self.name!ilike('%pL_')")
                 .withProperty("Boolean", "ilikeFalse", "self.name!ilike('%qWE%')")
                 .withProperty("Boolean", "ilikeWithUndefined", "self.name!ilike(self.undefined)")
@@ -544,11 +539,6 @@ public class PrimitiveOperationTest {
         assertFalse((Boolean) result.get("likeFalse"));
         assertNull(result.get("likeWithUndefined"));
         assertNull(result.get("likeOnUndefined"));
-        assertTrue((Boolean) result.get("like1"));
-        assertFalse((Boolean) result.get("likeFalse1"));
-        assertNull(result.get("likeWithUndefined1"));
-        assertNull(result.get("likeOnUndefined1"));
-        assertTrue((Boolean) result.get("like1WithUndefinedExact"));
         assertTrue((Boolean) result.get("ilike"));
         assertFalse((Boolean) result.get("ilikeFalse"));
         assertNull(result.get("ilikeWithUndefined"));
