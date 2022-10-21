@@ -339,7 +339,6 @@ public class PrimitiveOperationTest {
         modelBuilder.addEntity(ENTITY_NAME)
                 .withAttribute("String", "name")
                 .withAttribute("String", "undefined")
-                .withAttribute("Boolean", "boolUndefined")
                 .withAttribute("Integer", "intUndefined")
                 .withAttribute("String", "smallApple")
                 .withAttribute("String", "bigApple")
