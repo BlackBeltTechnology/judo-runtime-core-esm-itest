@@ -2464,9 +2464,7 @@ public class ScriptTest {
                 .withAttribute("Boolean", "noMatch");
         modelBuilder.addUnboundOperation("initializer").withBody(
                 "var demo::entities::E e = new demo::entities::E('abc123')\n" +
-                        "var demo::entities::E p = new demo::entities::E('aB%1_3')\n" +
-                        "var demo::entities::E p2 = new demo::entities::E('ab_c123')\n" +
-                        "return new demo::services::Result(match = e.text!ilike(p.text), match2 = e.text!like(p.text), noMatch = e.text!like(p2.text))"
+                        "return new demo::services::Result(match = e.text!ilike('aB%1_3'), match2 = e.text!like('aB%1_3'), noMatch = e.text!like('ab_c123'))"
         ).withOutput("Result", cardinality(1, 1));
         Model model = modelBuilder.build();
         fixture.init(model, datasourceFixture);
