@@ -588,6 +588,29 @@ public class PrimitiveOperationTest {
     }
 
     @Test
+    void testStringLikeOperations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
+        modelBuilder.addEntity(ENTITY_NAME)
+                .withAttribute("String", "name")
+                //like
+                .withProperty("Boolean", "like", "demo::entities::Entity!any().name!like('%pl_')")
+        ;
+
+        runtimeFixture.init(modelBuilder.build(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+        Payload result = runtimeFixture.getDao().create(
+                runtimeFixture.getAsmClass(FQNAME),
+                Payload.map(
+                        "name", "apple"
+                ),
+                null
+        );
+
+        //like
+        assertTrue((Boolean) result.get("like"));
+    }
+
+    @Test
     void testAsString(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
