@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.TransactionStatus;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -103,7 +104,7 @@ public class CreateThroughDerivedRelationTest {
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
 
         final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
@@ -114,28 +115,28 @@ public class CreateThroughDerivedRelationTest {
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.map("number", 25), null));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
         checkEReferenceContentOf(runtimeFixture, entityBaseEClass, entityBaseID, ImmutableSet.of());
         assertEquals(runtimeFixture.getDao().getAllOf(entityAEClass).size(), 0);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         final UUID entityAID = runtimeFixture.getDao()
                 .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.map("number", 100), DAO.QueryCustomizer.<UUID>builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
         checkEReferenceContentOf(runtimeFixture, entityBaseEClass, entityBaseID, ImmutableSet.of(entityAID));
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalStateException.class, () -> runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
         checkEReferenceContentOf(runtimeFixture, entityBaseEClass, entityBaseID, ImmutableSet.of(entityAID));
         assertEquals(runtimeFixture.getDao().getAllOf(entityAEClass).size(), 1);
