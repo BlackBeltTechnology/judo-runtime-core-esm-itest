@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.TransactionStatus;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -134,7 +135,7 @@ public class CardinalityTest {
     }
 
     private void testCardinalityViolationsSingle(JudoRuntimeFixture runtimeFixture) {
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
         final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
         final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
         final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
@@ -157,29 +158,29 @@ public class CardinalityTest {
         log.debug("{} created with id: {}", ownerEClass.getName(), ownerID);
 
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao()
                 .createNavigationInstanceAt(ownerID, testEReference, Payload.map(ATTRIBUTE_NAME, "B"),
                         DAO.QueryCustomizer.<UUID>builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
         if (testEReference.getLowerBound() == 1) {
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().setReference(testEReference, ownerID, ImmutableSet.of()));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
 
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().unsetReference(testEReference, ownerID));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
         }
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
     }
 
     @Test
@@ -187,7 +188,7 @@ public class CardinalityTest {
         runtimeFixture.init(getEsmModelWithCardinality(1, -1), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
         final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
         final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
         final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
@@ -210,19 +211,19 @@ public class CardinalityTest {
         log.debug("{}created with id: {}", ownerEClass.getName(), ownerID);
 
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().removeReferences(testEReference, ownerID, ImmutableSet.of(targetAID)));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().setReference(testEReference, ownerID, ImmutableSet.of()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
     }
 
     @Test
@@ -242,7 +243,7 @@ public class CardinalityTest {
     }
 
     private void testCardinalityViolationsFiniteCollection(JudoRuntimeFixture runtimeFixture) {
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
 
         final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
         final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
@@ -280,44 +281,44 @@ public class CardinalityTest {
         log.debug("{} created with id: {}", ownerEClass.getName(), ownerID);
 
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID, targetBID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().createNavigationInstanceAt(ownerID, testEReference, Payload.map(ATTRIBUTE_NAME, "D"),
                 DAO.QueryCustomizer.<UUID>builder()
                         .mask(Collections.emptyMap())
                         .build()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().setReference(testEReference, ownerID, ImmutableSet.of(targetAID, targetBID, targetCID)));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().addReferences(testEReference, ownerID, ImmutableSet.of(targetCID)));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
         if (testEReference.getLowerBound() == testEReference.getUpperBound()) {
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().setReference(testEReference, ownerID, ImmutableSet.of(targetAID)));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
 
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().setReference(testEReference, ownerID, ImmutableSet.of()));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
 
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().removeReferences(testEReference, ownerID, ImmutableSet.of(targetAID)));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
 
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().removeReferences(testEReference, ownerID, ImmutableSet.of(targetAID, targetBID)));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
         }
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID, targetBID));
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
     }
 
 }
