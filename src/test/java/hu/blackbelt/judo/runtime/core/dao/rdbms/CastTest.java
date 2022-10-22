@@ -25,6 +25,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.TransactionStatus;
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -348,7 +349,7 @@ public class CastTest {
 
     @Test
     public void testCasting() {
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
         final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
         final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
         final EClass pinkLadyAppleType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".PinkLadyApple").orElseThrow();
@@ -456,9 +457,9 @@ public class CastTest {
         log.debug("Updated Pink Lady apple: {}", updatedPinkLadyApple);
         assertThat(updatedPinkLadyApple.getAs(String.class, "color"), equalTo("pink"));
 
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().update(pinkLadyAppleType, map(
                 runtimeFixture.getIdProvider().getName(), newPinkLadyAppleId,
                 "name", "Apple",
@@ -466,7 +467,7 @@ public class CastTest {
                 "color", "pink"
                 ), null
         ));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
 
         final Optional<Payload> unchangedPinkLadyApple = runtimeFixture.getDao().getByIdentifier(pinkLadyAppleType, newPinkLadyAppleId);
