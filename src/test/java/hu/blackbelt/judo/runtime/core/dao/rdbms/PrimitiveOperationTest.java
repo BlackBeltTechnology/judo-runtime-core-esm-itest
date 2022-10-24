@@ -592,8 +592,7 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "decimalAsString", "3.1415!asString()")
                 .withProperty("String", "stringAsString", "'apple'!asString()")
                 .withProperty("String", "dateAsString", "`2021-02-26`!asString()")
-                .withProperty("String", "timeAsString", "demo::types::Time!of(23, 15, 59)!asString()")
-                //.withProperty("String", "timeAsString", "`23:15:59`!asString()") // TODO: JNG-3987
+                .withProperty("String", "timeAsString", "`23:15:59`!asString()")
                 .withProperty("String", "timestampAsString", "`2019-01-02T03:04:05.678+06:00`!asString()")
                 .withProperty("String", "booleanAsString", "true!asString()")
                 .withProperty("String", "enumAsString", "demo::types::Countries#RO!asString()")
