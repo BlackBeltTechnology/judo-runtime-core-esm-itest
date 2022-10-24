@@ -592,6 +592,7 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "decimalAsString", "3.1415!asString()")
                 .withProperty("String", "stringAsString", "'apple'!asString()")
                 .withProperty("String", "dateAsString", "`2021-02-26`!asString()")
+                .withProperty("String", "timeAsString", "`23:15:59`!asString()")
                 .withProperty("String", "timestampAsString", "`2019-01-02T03:04:05.678+06:00`!asString()")
                 .withProperty("String", "booleanAsString", "true!asString()")
                 .withProperty("String", "enumAsString", "demo::types::Countries#RO!asString()")
@@ -622,6 +623,7 @@ public class PrimitiveOperationTest {
         assertEquals("3.1415", result.get("decimalAsString"));
         assertEquals("apple", result.get("stringAsString"));
         assertEquals("2021-02-26", result.get("dateAsString"));
+        assertEquals("23:15:59", result.get("timeAsString"));
 //        assertEquals(OffsetDateTime.of(2019, 1, 2, 3, 4, 5, 678000000, ZoneOffset.ofHours(6)).atZoneSameInstant(ZoneOffset.UTC),
 //                OffsetDateTime.parse((String) result.get("timestampAsString")).atZoneSameInstant(ZoneOffset.UTC)); // TODO - not supported by hsqldb
         assertEquals("true", result.getAs(String.class, "booleanAsString").toLowerCase());
