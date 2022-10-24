@@ -407,13 +407,11 @@ public class PrimitiveOperationTest {
                 .withProperty("Boolean", "matchesOnUndefined", "self.undefined!matches('.*qwe.*')")
                 //like
                 .withProperty("Boolean", "like", "self.name!like('%pl_')")
-                .withProperty("Boolean", "likeFalse", "self.name!matches('%qwe%')")
-                .withProperty("Boolean", "likeWithUndefined", "self.name!like(self.undefined)")
-                .withProperty("Boolean", "likeOnUndefined", "self.undefined!matches('%qwe%')")
-//                .withProperty("Boolean", "ilike", "self.name!ilike('%pL_')")
-//                .withProperty("Boolean", "ilikeFalse", "self.name!ilike('%qWE%')")
-//                .withProperty("Boolean", "ilikeWithUndefined", "self.name!ilike(self.undefined)")
-//                .withProperty("Boolean", "ilikeOnUndefined", "self.undefined!ilike('%qWE%')")
+                .withProperty("Boolean", "likeFalse", "self.name!like('%qwe%')")
+                .withProperty("Boolean", "likeOnUndefined", "self.undefined!like('%qwe%')")
+                .withProperty("Boolean", "ilike", "self.name!ilike('%pL_')")
+                .withProperty("Boolean", "ilikeFalse", "self.name!ilike('%qWE%')")
+                .withProperty("Boolean", "ilikeOnUndefined", "self.undefined!ilike('%qWE%')")
                 //replace
                 .withProperty("String", "replace", "self.name!replace('le', 'endix')")
                 .withProperty("String", "replaceSubstringNotPresent", "self.name!replace('qwe', 'endix')")
@@ -459,7 +457,6 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "rpad7", "self.undefined!rpad(5, '*')")
         ;
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
@@ -537,12 +534,10 @@ public class PrimitiveOperationTest {
         //like
         assertTrue((Boolean) result.get("like"));
         assertFalse((Boolean) result.get("likeFalse"));
-        assertNull(result.get("likeWithUndefined"));
         assertNull(result.get("likeOnUndefined"));
-//        assertTrue((Boolean) result.get("ilike"));
-//        assertFalse((Boolean) result.get("ilikeFalse"));
-//        assertNull(result.get("ilikeWithUndefined"));
-//        assertNull(result.get("ilikeOnUndefined"));
+        assertTrue((Boolean) result.get("ilike"));
+        assertFalse((Boolean) result.get("ilikeFalse"));
+        assertNull(result.get("ilikeOnUndefined"));
         //replace
         assertEquals("appendix", result.get("replace"));
         assertEquals("apple", result.get("replaceSubstringNotPresent"));
@@ -813,7 +808,6 @@ public class PrimitiveOperationTest {
                 .withProperty("Double", "absDefined", "self.doubleUndefined!abs()")
         ;
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(
