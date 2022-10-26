@@ -1,6 +1,14 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.EnumerationType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
@@ -8,6 +16,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -984,4 +993,54 @@ public class PrimitiveOperationTest {
 
         assertNull(updateEntity.getAs(String.class, "description"));
     }
+
+    @Test
+    public void testEnumAsString(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EnumerationType enumerationType =
+                EnumerationTypeBuilder.create()
+                                      .withName("TestEnum")
+                                      .withMembers(EnumerationMemberBuilder.create()
+                                                                           .withName("Atomic")
+                                                                           .withOrdinal(0)
+                                                                           .build(),
+                                                   EnumerationMemberBuilder.create()
+                                                                           .withName("Bombastic")
+                                                                           .withOrdinal(1)
+                                                                           .build())
+                                      .build();
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+
+        TransferObjectType tester =
+                TransferObjectTypeBuilder.create()
+                                         .withName("Tester")
+                                         .withAttributes(DataMemberBuilder.create()
+                                                                          .withName("enumAsString")
+                                                                          .withDataType(stringType)
+                                                                          .withMemberType(MemberType.DERIVED)
+                                                                          .withGetterExpression("M::TestEnum#Atomic!asString()")
+                                                                          .build(),
+                                                         DataMemberBuilder.create()
+                                                                          .withName("enumAsString1")
+                                                                          .withDataType(stringType)
+                                                                          .withMemberType(MemberType.DERIVED)
+                                                                          .withGetterExpression("M::TestEnum#Bombastic!asString()")
+                                                                          .build())
+                                         .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create()
+                                                                   .withName("M")
+                                                                   .withElements(tester, stringType, enumerationType)
+                                                                   .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        String enumAsString = runtimeFixture.getDao().getStaticFeatures(testerEClass).getAs(String.class, "enumAsString");
+        assertEquals("Atomic", enumAsString);
+        String enumAsString1 = runtimeFixture.getDao().getStaticFeatures(testerEClass).getAs(String.class, "enumAsString1");
+        assertEquals("Bombastic", enumAsString1);
+
+    }
+
 }
