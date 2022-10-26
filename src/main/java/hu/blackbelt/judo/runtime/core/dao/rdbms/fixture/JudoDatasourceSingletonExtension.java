@@ -1,6 +1,9 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
 
 import org.junit.jupiter.api.extension.*;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import javax.transaction.Status;
 
@@ -35,8 +38,10 @@ public class JudoDatasourceSingletonExtension implements BeforeAllCallback, Afte
 
     @Override
     public void afterEach(ExtensionContext extensionContext) throws Exception {
-        if (rdbmsDatasourceFixture.getTransactionManager().getStatus() == Status.STATUS_ACTIVE) {
-            rdbmsDatasourceFixture.getTransactionManager().commit();
+        try {
+            TransactionStatus transactionStatus = rdbmsDatasourceFixture.getTransactionManager().getTransaction(new DefaultTransactionDefinition(TransactionDefinition.PROPAGATION_MANDATORY));
+            rdbmsDatasourceFixture.getTransactionManager().commit(transactionStatus);
+        } catch (Exception e) {
         }
     }
 
