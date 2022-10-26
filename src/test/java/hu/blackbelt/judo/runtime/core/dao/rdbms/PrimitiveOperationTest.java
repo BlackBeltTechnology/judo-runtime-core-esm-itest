@@ -1,6 +1,14 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.EnumerationType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
@@ -8,6 +16,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -592,6 +601,7 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "decimalAsString", "3.1415!asString()")
                 .withProperty("String", "stringAsString", "'apple'!asString()")
                 .withProperty("String", "dateAsString", "`2021-02-26`!asString()")
+                .withProperty("String", "timeAsString", "`23:15:59`!asString()")
                 .withProperty("String", "timestampAsString", "`2019-01-02T03:04:05.678+06:00`!asString()")
                 .withProperty("String", "booleanAsString", "true!asString()")
                 .withProperty("String", "enumAsString", "demo::types::Countries#RO!asString()")
@@ -622,6 +632,7 @@ public class PrimitiveOperationTest {
         assertEquals("3.1415", result.get("decimalAsString"));
         assertEquals("apple", result.get("stringAsString"));
         assertEquals("2021-02-26", result.get("dateAsString"));
+        assertEquals("23:15:59", result.get("timeAsString"));
 //        assertEquals(OffsetDateTime.of(2019, 1, 2, 3, 4, 5, 678000000, ZoneOffset.ofHours(6)).atZoneSameInstant(ZoneOffset.UTC),
 //                OffsetDateTime.parse((String) result.get("timestampAsString")).atZoneSameInstant(ZoneOffset.UTC)); // TODO - not supported by hsqldb
         assertEquals("true", result.getAs(String.class, "booleanAsString").toLowerCase());
@@ -982,4 +993,54 @@ public class PrimitiveOperationTest {
 
         assertNull(updateEntity.getAs(String.class, "description"));
     }
+
+    @Test
+    public void testEnumAsString(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EnumerationType enumerationType =
+                EnumerationTypeBuilder.create()
+                                      .withName("TestEnum")
+                                      .withMembers(EnumerationMemberBuilder.create()
+                                                                           .withName("Atomic")
+                                                                           .withOrdinal(0)
+                                                                           .build(),
+                                                   EnumerationMemberBuilder.create()
+                                                                           .withName("Bombastic")
+                                                                           .withOrdinal(1)
+                                                                           .build())
+                                      .build();
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+
+        TransferObjectType tester =
+                TransferObjectTypeBuilder.create()
+                                         .withName("Tester")
+                                         .withAttributes(DataMemberBuilder.create()
+                                                                          .withName("enumAsString")
+                                                                          .withDataType(stringType)
+                                                                          .withMemberType(MemberType.DERIVED)
+                                                                          .withGetterExpression("M::TestEnum#Atomic!asString()")
+                                                                          .build(),
+                                                         DataMemberBuilder.create()
+                                                                          .withName("enumAsString1")
+                                                                          .withDataType(stringType)
+                                                                          .withMemberType(MemberType.DERIVED)
+                                                                          .withGetterExpression("M::TestEnum#Bombastic!asString()")
+                                                                          .build())
+                                         .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create()
+                                                                   .withName("M")
+                                                                   .withElements(tester, stringType, enumerationType)
+                                                                   .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        String enumAsString = runtimeFixture.getDao().getStaticFeatures(testerEClass).getAs(String.class, "enumAsString");
+        assertEquals("Atomic", enumAsString);
+        String enumAsString1 = runtimeFixture.getDao().getStaticFeatures(testerEClass).getAs(String.class, "enumAsString1");
+        assertEquals("Bombastic", enumAsString1);
+
+    }
+
 }
