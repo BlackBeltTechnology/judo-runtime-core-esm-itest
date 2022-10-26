@@ -5,8 +5,14 @@ import com.atomikos.icatch.jta.UserTransactionManager;
 import com.atomikos.jdbc.AtomikosNonXADataSourceBean;
 import lombok.Getter;
 import lombok.SneakyThrows;
+import org.hsqldb.jdbc.JDBCDataSource;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.function.Executable;
+import org.postgresql.ds.PGSimpleDataSource;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 
@@ -45,7 +51,7 @@ public class JudoDatasourceFixture {
 
 
     @Getter
-    TransactionManager transactionManager;
+    PlatformTransactionManager transactionManager;
 
     @SuppressWarnings("rawtypes")
 	public JdbcDatabaseContainer sqlContainer;
@@ -87,50 +93,37 @@ public class JudoDatasourceFixture {
 
     @SneakyThrows
     public void prepareDatasources() {
-        transactionManager = new UserTransactionManager();
-
-        System.setProperty("com.atomikos.icatch.registered", "true");
-        UUID uuid = UUID.randomUUID();
-        System.setProperty("com.atomikos.icatch.output_dir", "target/test-classes/tm/data/logs/" + uuid  + "/ ");
-        System.setProperty("com.atomikos.icatch.log_base_dir", "target/test-classes/tm/data/logs/"  + uuid + "/");
-
-        AtomikosNonXADataSourceBean ds = new AtomikosNonXADataSourceBean();
-        ds.setPoolSize(10);
-        ds.setLocalTransactionMode(true);
-        ds.setUniqueResourceName("db");
-
         if (dialect.equals(DIALECT_HSQLDB)) {
-            ds.setUniqueResourceName("hsqldb");
-            ds.setDriverClassName("org.hsqldb.jdbcDriver");
+            final JDBCDataSource ds = new JDBCDataSource();
             ds.setUrl("jdbc:hsqldb:mem:memdb");
             ds.setUser("sa");
             ds.setPassword("saPassword");
+            dataSource = ds;
         } else if (dialect.equals(DIALECT_POSTGRESQL)) {
             sqlContainer.start();
-            ds.setDriverClassName(sqlContainer.getDriverClassName());
-            ds.setUrl(sqlContainer.getJdbcUrl());
+            final PGSimpleDataSource ds = new PGSimpleDataSource();
+            ds.setURL(sqlContainer.getJdbcUrl());
             ds.setUser(sqlContainer.getUsername());
             ds.setPassword(sqlContainer.getPassword());
+            dataSource = ds;
         } else {
             throw new IllegalStateException("Unsupported dialect: " + dialect);
         }
-        dataSource = ds;
-
-
+        transactionManager = new DataSourceTransactionManager(dataSource);
     }
 
     public <T extends Throwable> T assertThrowsInTransaction(final Class<T> expectedType, final Executable executable) {
             return Assertions.assertThrows(expectedType, () -> {
-                getTransactionManager().begin();
+                TransactionStatus transactionStatus = getTransactionManager().getTransaction(new DefaultTransactionDefinition());
                 try {
                     executable.execute();
                 } catch (Exception e) {
-                    if (getTransactionManager().getStatus() == Status.STATUS_ACTIVE) {
-                        getTransactionManager().rollback();
+                    if (!transactionStatus.isCompleted()) {
+                        getTransactionManager().rollback(transactionStatus);
                     }
                 } finally {
-                    if (getTransactionManager().getStatus() == Status.STATUS_ACTIVE) {
-                        getTransactionManager().commit();
+                    if (!transactionStatus.isCompleted()) {
+                        getTransactionManager().commit(transactionStatus);
                     }
                 }
             });
@@ -138,16 +131,16 @@ public class JudoDatasourceFixture {
 
     @SneakyThrows
     public <R> R runInTransaction(Supplier<R> executable) {
-        getTransactionManager().begin();
+        TransactionStatus transactionStatus = getTransactionManager().getTransaction(new DefaultTransactionDefinition());
         try {
             return executable.get();
         } catch (Exception e) {
-            if (getTransactionManager().getStatus() == Status.STATUS_ACTIVE) {
-                getTransactionManager().rollback();
+            if (!transactionStatus.isCompleted()) {
+                getTransactionManager().rollback(transactionStatus);
             }
         } finally {
-            if (getTransactionManager().getStatus() == Status.STATUS_ACTIVE) {
-                getTransactionManager().commit();
+            if (!transactionStatus.isCompleted()) {
+                getTransactionManager().commit(transactionStatus);
             }
         }
         return null;
