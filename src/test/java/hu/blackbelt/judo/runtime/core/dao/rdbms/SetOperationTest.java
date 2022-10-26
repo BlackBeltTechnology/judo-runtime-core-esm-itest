@@ -24,6 +24,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.TransactionStatus;
 
 import java.util.Collection;
 import java.util.Collections;
@@ -221,7 +222,7 @@ public class SetOperationTest {
     }
 
     private void testEntityToEntityTwoWayAssociationSingleToCollection(JudoRuntimeFixture runtimeFixture, boolean allowRemove) {
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
         final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).orElseThrow();
         final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).orElseThrow();
         final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
@@ -289,27 +290,27 @@ public class SetOperationTest {
             checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(user3ID), groupEReference);
         }
 
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
         if (!allowRemove) {
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().setReference(userEReference, groupAID, ImmutableSet.of(user1ID)));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
 
-            runtimeFixture.beginTransaction();
+            transactionStatus = runtimeFixture.beginTransaction();
             assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().removeReferences(userEReference, groupAID, ImmutableSet.of(user2ID)));
-            runtimeFixture.rollbackTransaction();
+            runtimeFixture.rollbackTransaction(transactionStatus);
         }
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().setReference(userEReference, groupAID, ImmutableSet.of(user1ID, user2ID, user3ID)));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().addReferences(userEReference, groupAID, ImmutableSet.of(user3ID)));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         checkEReferenceContentOf(runtimeFixture, groupAID, userEReference, ImmutableSet.of(user1ID, user2ID), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(user3ID), groupEReference);
 
@@ -317,7 +318,7 @@ public class SetOperationTest {
 
         checkEReferenceContentOf(runtimeFixture, groupAID, userEReference, ImmutableSet.of(user1ID, user2ID, user3ID), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(), groupEReference);
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
     }
 
     @Test
@@ -327,7 +328,7 @@ public class SetOperationTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        runtimeFixture.beginTransaction();
+        TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
 
         final EClass userEClass = runtimeFixture.getAsmUtils().getClassByFQName(USER_FQ_NAME).orElseThrow();
         final EClass groupEClass = runtimeFixture.getAsmUtils().getClassByFQName(GROUP_FQ_NAME).orElseThrow();
@@ -379,9 +380,9 @@ public class SetOperationTest {
         checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(userBID), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupCID, userEReference, ImmutableSet.of(userBID), groupEReference);
 
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao()
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
@@ -390,9 +391,9 @@ public class SetOperationTest {
                                                                                              Payload.map(runtimeFixture.getIdProvider().getName(), groupCID))), DAO.QueryCustomizer.<UUID>builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao()
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
@@ -400,9 +401,9 @@ public class SetOperationTest {
                                                         GROUP_RELATION_NAME, null), DAO.QueryCustomizer.<UUID>builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao()
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
@@ -410,13 +411,13 @@ public class SetOperationTest {
                                                         GROUP_RELATION_NAME, ImmutableSet.of()), DAO.QueryCustomizer.<UUID>builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
-        runtimeFixture.rollbackTransaction();
+        runtimeFixture.rollbackTransaction(transactionStatus);
 
-        runtimeFixture.beginTransaction();
+        transactionStatus = runtimeFixture.beginTransaction();
         checkEReferenceContentOf(runtimeFixture, groupAID, userEReference, ImmutableSet.of(userAID, userBID), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(userBID), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupCID, userEReference, ImmutableSet.of(userBID), groupEReference);
-        runtimeFixture.commitTransaction();
+        runtimeFixture.commitTransaction(transactionStatus);
     }
 
 }
