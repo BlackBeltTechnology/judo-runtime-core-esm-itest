@@ -91,6 +91,18 @@ public class SwitchTest {
                         .withGetterExpression("self.rBoolean ? 'X' : 'Y'")
                         .build())
                 .withAttributes(newDataMemberBuilder()
+                        .withName("constantString1")
+                        .withDataType(stringType)
+                        .withMemberType(MemberType.DERIVED)
+                        .withGetterExpression("self.rBoolean ? 'X ' : 'Y'")
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("constantString2")
+                        .withDataType(stringType)
+                        .withMemberType(MemberType.DERIVED)
+                        .withGetterExpression("self.rBoolean ? 'X' : 'Y '")
+                        .build())
+                .withAttributes(newDataMemberBuilder()
                         .withName("rInteger")
                         .withDataType(integerType)
                         .withRequired(true)
@@ -237,6 +249,8 @@ public class SwitchTest {
         log.debug("Tester #2: {}", tester2);
 
         assertThat(tester2.getAs(String.class, "constantString"), equalTo("Y"));
+        assertThat(tester2.getAs(String.class, "constantString1"), equalTo("Y"));
+        assertThat(tester2.getAs(String.class, "constantString2"), equalTo("Y "));
         assertThat(tester2.getAs(String.class, "string"), nullValue());
         assertThat(tester2.getAs(Integer.class, "integer"), nullValue());
         assertThat(tester2.getAs(Double.class, "double"), nullValue());
