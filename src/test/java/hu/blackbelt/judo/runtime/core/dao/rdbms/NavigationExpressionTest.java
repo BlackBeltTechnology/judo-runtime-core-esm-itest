@@ -6,12 +6,13 @@ import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.structure.TwoWayRelationMember;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.util.builder.NumericTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
@@ -28,12 +29,15 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 import static com.google.common.collect.ImmutableSet.of;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.*;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
@@ -929,6 +933,81 @@ public class NavigationExpressionTest {
 
         final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute("M.DerivedAttributeCollector#testAttribute").orElseThrow();
         assertThat(runtimeFixture.getDao().getStaticData(testEAttribute).getAs(Integer.class, "testAttribute"), equalTo(10));
+    }
+
+    @Test
+    public void testContainsFunction(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+        BooleanType booleanType = BooleanTypeBuilder.create().withName("Boolean").build();
+
+        EntityType b = newEntityTypeBuilder()
+                .withName("B")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withDataType(stringType)
+                                        .withMemberType(STORED)
+                                        .withRequired(true)
+                                        .build())
+                .build();
+        b.setMappedEntity(b);
+
+        EntityType a = newEntityTypeBuilder()
+                .withName("A")
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("bs")
+                                       .withTarget(b)
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(-1)
+                                       .withRelationKind(COMPOSITION)
+                                       .build(),
+                               newOneWayRelationMemberBuilder()
+                                       .withName("b")
+                                       .withTarget(b)
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(1)
+                                       .withRelationKind(COMPOSITION)
+                                       .build())
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("containsTest")
+                                        .withMemberType(DERIVED)
+                                        .withDataType(booleanType)
+                                        .withGetterExpression("self.bs!contains(M::B!any())")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("containsTest1")
+                                        .withMemberType(DERIVED)
+                                        .withDataType(booleanType)
+                                        .withGetterExpression("self.bs!contains(self.b)")
+                                        .build())
+                .build();
+        a.setMappedEntity(a);
+
+        Model model = newModelBuilder()
+                .withName("M")
+                .withElements(stringType, booleanType, a, b)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.B").orElseThrow();
+
+        Payload payload = runtimeFixture.getDao().create(aEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        assertFalse(payload.getAs(Boolean.class, "containsTest"));
+        assertFalse(payload.getAs(Boolean.class, "containsTest1"));
+
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        UUID bId = runtimeFixture.getDao().create(bEClass, Payload.map("name", "test"), DAO.QueryCustomizer.<UUID>builder().build())
+                                 .getAs(idType, idName);
+
+        Payload payload1 = runtimeFixture.getDao().create(aEClass, Payload.map("b", Payload.map(idName, bId),
+                                                                               "bs", List.of(Payload.map(idName, bId))),
+                                                          DAO.QueryCustomizer.<UUID>builder().build());
+        assertTrue(payload1.getAs(Boolean.class, "containsTest"));
+        assertTrue(payload1.getAs(Boolean.class, "containsTest1"));
     }
 
 }
