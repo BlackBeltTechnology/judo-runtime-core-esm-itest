@@ -1,31 +1,29 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
+import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.meta.esm.type.*;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.Arrays;
+import java.lang.Class;
+import java.time.LocalDate;
+import java.util.*;
 
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -312,5 +310,106 @@ public class DefaultsTest {
         assertThat(testerDefaults.getAs(Long.class, "constantDefault"), equalTo(1L));
         assertThat(testerDefaults.getAs(Long.class, "additionDefault"), equalTo(3L));
         assertThat(testerDefaults.getAsPayload("selectedBall"), equalTo(ball1));
+    }
+
+    @Test
+    public void testDefaultRequiredValue(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+        DateType dateType = newDateTypeBuilder().withName("Date").build();
+
+        EntityType referenceEntity = newEntityTypeBuilder()
+                .withName("ReferenceEntity")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("intAtt")
+                                        .withDataType(integerType)
+                                        .withDefaultExpression("3")
+                                        .withMemberType(MemberType.STORED)
+                                        .build())
+                .build();
+        referenceEntity.setMappedEntity(referenceEntity);
+
+        EntityType defaultRequiredEntity = newEntityTypeBuilder()
+                .withName("DefaultRequiredEntity")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("createDate")
+                                        .withRequired(true)
+                                        .withIdentifier(true)
+                                        .withDataType(dateType)
+                                        .withMemberType(MemberType.STORED)
+                                        .withDefaultExpression("Date!of(2022, 11, 4)")
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("sumEntitiesIntegerValue")
+                                        .withRequired(true)
+                                        .withDataType(integerType)
+                                        .withMemberType(MemberType.STORED)
+                                        .withDefaultExpression("ReferenceEntity!sum(e | e.intAtt)")
+                                        .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("referenceEntity")
+                                       .withLower(1).withUpper(1)
+                                       .withTarget(referenceEntity)
+                                       .withMemberType(MemberType.STORED)
+                                       .withRelationKind(RelationKind.ASSOCIATION)
+                                       .withDefaultExpression("ReferenceEntity!filter(e | e.intAtt == 3)!any()")
+                                       .build())
+                .build();
+        defaultRequiredEntity.setMappedEntity(defaultRequiredEntity);
+
+        Model model = newModelBuilder()
+                .withName("DefaultRequiredValue")
+                .withElements(integerType, dateType, referenceEntity, defaultRequiredEntity)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass referenceEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName("DefaultRequiredValue._default_transferobjecttypes.ReferenceEntity").orElseThrow();
+        EClass defaultRequiredEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName("DefaultRequiredValue._default_transferobjecttypes.DefaultRequiredEntity").orElseThrow();
+        EReference referenceEntityEReference = defaultRequiredEntityEClass.getEAllReferences().stream().filter(r -> r.getName().equals("referenceEntity")).findAny().orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        dao.create(referenceEntityEClass, Payload.map("intAtt", 1), DAO.QueryCustomizer.<UUID>builder().build());
+
+        // #1
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertTrue(exception.getMessage().contains("Default reference value is undefined on required reference"));
+
+        // #2
+        UUID refId1 = dao.create(referenceEntityEClass, Payload.map("intAtt", 2), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID refId2 = dao.create(referenceEntityEClass, Payload.map("intAtt", 3), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload defaultRequiredEntityResult = dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(LocalDate.of(2022, 11, 4), defaultRequiredEntityResult.getAs(LocalDate.class, "createDate"));
+        assertEquals(6, defaultRequiredEntityResult.getAs(Integer.class, "sumEntitiesIntegerValue"));
+
+        List<Payload> referenceEntityRelationResult = dao.getNavigationResultAt(defaultRequiredEntityResult.getAs(idType, idName), referenceEntityEReference);
+        assertEquals(1, referenceEntityRelationResult.size());
+        assertEquals(refId2, referenceEntityRelationResult.get(0).getAs(idType, idName));
+
+        // #3
+        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () ->
+                dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertTrue(exception1.getMessage().contains("Identifier uniqueness violation"));
+        IllegalStateException exception2 = assertThrows(IllegalStateException.class, () ->
+                dao.create(defaultRequiredEntityEClass, Payload.map("createDate", LocalDate.of(2022, 11, 4)), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertTrue(exception2.getMessage().contains("Identifier uniqueness violation"));
+
+        // #4
+        Payload defaultRequiredEntityResult1 = dao.create(defaultRequiredEntityEClass, Payload.map(
+                "createDate", LocalDate.of(2022, 11, 5),
+                "sumEntitiesIntegerValue", 5,
+                "referenceEntity", Payload.map(idName, refId1)
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(LocalDate.of(2022, 11, 5), defaultRequiredEntityResult1.getAs(LocalDate.class, "createDate"));
+        assertEquals(5, defaultRequiredEntityResult1.getAs(Integer.class, "sumEntitiesIntegerValue"));
+
+        List<Payload> referenceEntityRelationResult1 = dao.getNavigationResultAt(defaultRequiredEntityResult1.getAs(idType, idName), referenceEntityEReference);
+        assertEquals(1, referenceEntityRelationResult1.size());
+        assertEquals(refId1, referenceEntityRelationResult1.get(0).getAs(idType, idName));
     }
 }
