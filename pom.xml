@@ -52,7 +52,7 @@
         <judo-meta-psm-version>1.2.3.20221027_014736_cf2e7459_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.1.20221104_194655_1ab37bd2_feature_JNG_4213_AddOffsetSupport</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20221106_002353_536c682d_feature_JNG_4234_AddCountSupport</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20221106_021104_468d75c9_feature_JNG_4234_AddCountSupport</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
