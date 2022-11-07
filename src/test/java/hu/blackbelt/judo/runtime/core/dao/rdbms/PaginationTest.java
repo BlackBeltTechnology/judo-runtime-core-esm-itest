@@ -218,6 +218,21 @@ public class PaginationTest {
                 .map(Map.Entry::getValue).collect(Collectors.toList());
         assertThat(lists5To8Ids, equalTo(expectedLists5To8Ids));
 
+        final List<Payload> lists5To8WithOffset = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
+                .seek(DAO.Seek.builder()
+                        .limit(4)
+                        .offset(4)
+                        .build())
+                .build());
+        log.debug("Lists 5 to 8: {}", lists5To8WithOffset.stream().map(l -> l.getAs(String.class, "name")).collect(Collectors.toList()));
+        final List<UUID> lists5To8IdsWithOffset = lists5To8WithOffset.stream().map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList());
+        final List<UUID> expectedLists5To8IdsWithOffset = orderedListIds.entrySet().stream()
+                .skip(4)
+                .limit(4)
+                .map(Map.Entry::getValue).collect(Collectors.toList());
+        assertThat(lists5To8IdsWithOffset, equalTo(expectedLists5To8IdsWithOffset));
+
+
         final List<Payload> lists2Of4 = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.name == 'ListA' or this.name == 'ListB'")
                 .seek(DAO.Seek.builder()
@@ -262,6 +277,22 @@ public class PaginationTest {
                 orderedListIds.get('H')
         );
         assertThat(orderedLists5To8Ids, equalTo(expectedOrderedLists5To8Ids));
+
+        final List<Payload> orderedLists5To8WithOffset = runtimeFixture.getDao().searchReferencedInstancesOf(apListsReference, apListsReference.getEReferenceType(), DAO.QueryCustomizer.<UUID>builder()
+                .seek(DAO.Seek.builder()
+                        .limit(4)
+                        .offset(4)
+                        .build())
+                .build());
+        log.debug("Lists 5 to 8: {}", orderedLists5To8WithOffset.stream().map(l -> l.getAs(String.class, "name")).collect(Collectors.toList()));
+        final List<UUID> orderedLists5To8IdsWithOffset = orderedLists5To8WithOffset.stream().map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList());
+        final List<UUID> expectedOrderedLists5To8IdsWithOffset = ImmutableList.of(
+                orderedListIds.get('E'),
+                orderedListIds.get('F'),
+                orderedListIds.get('G'),
+                orderedListIds.get('H')
+        );
+        assertThat(orderedLists5To8IdsWithOffset, equalTo(expectedOrderedLists5To8IdsWithOffset));
 
         final List<Payload> orderedLists2Of4 = runtimeFixture.getDao().searchReferencedInstancesOf(apListsReference, apListsReference.getEReferenceType(), DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.name == 'ListA' or this.name == 'ListB'")
@@ -316,6 +347,26 @@ public class PaginationTest {
         );
         assertThat(abcLists5To8Ids, equalTo(expectedAbcLists5To8Ids));
 
+        final List<Payload> abcLists5To8WithOffset = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
+                .orderBy(DAO.OrderBy.builder()
+                        .attribute(nameOfListAttribute)
+                        .descending(false)
+                        .build())
+                .seek(DAO.Seek.builder()
+                        .limit(4)
+                        .offset(4)
+                        .build())
+                .build());
+        log.debug("Lists 5 to 8 (ABC): {}", abcLists5To8WithOffset.stream().map(l -> l.getAs(String.class, "name")).collect(Collectors.toList()));
+        final List<UUID> abcLists5To8IdsWithOffset = abcLists5To8WithOffset.stream().map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList());
+        final List<UUID> expectedAbcLists5To8IdsWithOffset = ImmutableList.of(
+                orderedListIds.get('E'),
+                orderedListIds.get('F'),
+                orderedListIds.get('G'),
+                orderedListIds.get('H')
+        );
+        assertThat(abcLists5To8IdsWithOffset, equalTo(expectedAbcLists5To8IdsWithOffset));
+
         final List<Payload> abcLists1To4Reverse = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
                 .orderBy(DAO.OrderBy.builder()
                         .attribute(nameOfListAttribute)
@@ -368,6 +419,26 @@ public class PaginationTest {
                 orderedListIds.get('S')
         );
         assertThat(zyxLists5To8Ids, equalTo(expectedZyxLists5To8Ids));
+
+        final List<Payload> zyxLists5To8WithOffset = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
+                .orderBy(DAO.OrderBy.builder()
+                        .attribute(nameOfListAttribute)
+                        .descending(true)
+                        .build())
+                .seek(DAO.Seek.builder()
+                        .limit(4)
+                        .offset(4)
+                        .build())
+                .build());
+        log.debug("Lists 5 to 8 (ZYX): {}", zyxLists5To8WithOffset.stream().map(l -> l.getAs(String.class, "name")).collect(Collectors.toList()));
+        final List<UUID> zyxLists5To8IdsWithOffset = zyxLists5To8WithOffset.stream().map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList());
+        final List<UUID> expectedZyxLists5To8IdsWithOffset = ImmutableList.of(
+                orderedListIds.get('V'),
+                orderedListIds.get('U'),
+                orderedListIds.get('T'),
+                orderedListIds.get('S')
+        );
+        assertThat(zyxLists5To8IdsWithOffset, equalTo(expectedZyxLists5To8IdsWithOffset));
 
         final List<Payload> zyxLists1To4Reverse = runtimeFixture.getDao().search(listType, DAO.QueryCustomizer.<UUID>builder()
                 .orderBy(DAO.OrderBy.builder()
@@ -422,6 +493,26 @@ public class PaginationTest {
         log.debug("List items 11 to 20: {}", itemsList11To20FqNames);
         final List<String> expectedItemsList11To20FqNames = Arrays.asList("ListA.22", "ListB.22", "ListC.22", "ListD.22", "ListE.22", "ListA.21", "ListB.21", "ListC.21", "ListD.21", "ListE.21");
         assertThat(itemsList11To20FqNames, equalTo(expectedItemsList11To20FqNames));
+
+        final List<Payload> itemsList11To20WithOffset = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
+                .orderByList(Arrays.asList(
+                        DAO.OrderBy.builder()
+                                .attribute(numberOfListItemAttribute)
+                                .descending(true)
+                                .build(),
+                        DAO.OrderBy.builder()
+                                .attribute(listNameOfListItemAttribute)
+                                .descending(false)
+                                .build()))
+                .seek(DAO.Seek.builder()
+                        .limit(10)
+                        .offset(10)
+                        .build())
+                .build());
+        final List<String> itemsList11To20FqNamesWithOffset = itemsList11To20WithOffset.stream().map(l -> l.getAs(String.class, "listName") + "." + l.getAs(Integer.class, "number")).collect(Collectors.toList());
+        log.debug("List items 11 to 20: {}", itemsList11To20FqNamesWithOffset);
+        final List<String> expectedItemsList11To20FqNamesWithOffset = Arrays.asList("ListA.22", "ListB.22", "ListC.22", "ListD.22", "ListE.22", "ListA.21", "ListB.21", "ListC.21", "ListD.21", "ListE.21");
+        assertThat(itemsList11To20FqNamesWithOffset, equalTo(expectedItemsList11To20FqNamesWithOffset));
 
         final List<Payload> itemsList1To10Reverse = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
                 .orderByList(Arrays.asList(
@@ -490,6 +581,30 @@ public class PaginationTest {
         final List<String> expectedItemsByTopic11To20FqNames = Arrays.asList("ListD.2#TopicE", "ListD.3#TopicF", "ListA.26#null", "ListA.25#null", "ListB.25#null", "ListA.24#null", "ListB.24#null", "ListC.24#null", "ListA.23#null", "ListB.23#null");
         assertThat(itemsByTopic11To20FqNames, equalTo(expectedItemsByTopic11To20FqNames));
 
+        final List<Payload> itemsByTopic11To20WithOffset = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
+                .orderByList(Arrays.asList(
+                        DAO.OrderBy.builder()
+                                .attribute(topicOfListItemAttribute)
+                                .descending(false)
+                                .build(),
+                        DAO.OrderBy.builder()
+                                .attribute(numberOfListItemAttribute)
+                                .descending(true)
+                                .build(),
+                        DAO.OrderBy.builder()
+                                .attribute(listNameOfListItemAttribute)
+                                .descending(false)
+                                .build()))
+                .seek(DAO.Seek.builder()
+                        .limit(10)
+                        .offset(10)
+                        .build())
+                .build());
+        final List<String> itemsByTopic11To20FqNamesWithOffset = itemsByTopic11To20WithOffset.stream().map(l -> l.getAs(String.class, "listName") + "." + l.getAs(Integer.class, "number") + "#" + l.getAs(String.class, "topic")).collect(Collectors.toList());
+        log.debug("List items by topic 11 to 20: {}", itemsByTopic11To20FqNamesWithOffset);
+        final List<String> expectedItemsByTopic11To20FqNamesWithOffset = Arrays.asList("ListD.2#TopicE", "ListD.3#TopicF", "ListA.26#null", "ListA.25#null", "ListB.25#null", "ListA.24#null", "ListB.24#null", "ListC.24#null", "ListA.23#null", "ListB.23#null");
+        assertThat(itemsByTopic11To20FqNamesWithOffset, equalTo(expectedItemsByTopic11To20FqNamesWithOffset));
+
         final List<Payload> itemsByTopic21To30 = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
                 .orderByList(Arrays.asList(
                         DAO.OrderBy.builder()
@@ -513,6 +628,30 @@ public class PaginationTest {
         log.debug("List items by topic 21 to 30: {}", itemsByTopic21To30FqNames);
         final List<String> expectedItemsByTopic21To30FqNames = Arrays.asList("ListC.23#null", "ListD.23#null", "ListA.22#null", "ListB.22#null", "ListC.22#null", "ListD.22#null", "ListE.22#null", "ListA.21#null", "ListB.21#null", "ListC.21#null");
         assertThat(itemsByTopic21To30FqNames, equalTo(expectedItemsByTopic21To30FqNames));
+
+        final List<Payload> itemsByTopic21To30WithOffset = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
+                .orderByList(Arrays.asList(
+                        DAO.OrderBy.builder()
+                                .attribute(topicOfListItemAttribute)
+                                .descending(false)
+                                .build(),
+                        DAO.OrderBy.builder()
+                                .attribute(numberOfListItemAttribute)
+                                .descending(true)
+                                .build(),
+                        DAO.OrderBy.builder()
+                                .attribute(listNameOfListItemAttribute)
+                                .descending(false)
+                                .build()))
+                .seek(DAO.Seek.builder()
+                        .limit(10)
+                        .offset(20)
+                        .build())
+                .build());
+        final List<String> itemsByTopic21To30FqNamesWithOffset = itemsByTopic21To30WithOffset.stream().map(l -> l.getAs(String.class, "listName") + "." + l.getAs(Integer.class, "number") + "#" + l.getAs(String.class, "topic")).collect(Collectors.toList());
+        log.debug("List items by topic 21 to 30: {}", itemsByTopic21To30FqNamesWithOffset);
+        final List<String> expectedItemsByTopic21To30FqNamesWithOffset = Arrays.asList("ListC.23#null", "ListD.23#null", "ListA.22#null", "ListB.22#null", "ListC.22#null", "ListD.22#null", "ListE.22#null", "ListA.21#null", "ListB.21#null", "ListC.21#null");
+        assertThat(itemsByTopic21To30FqNamesWithOffset, equalTo(expectedItemsByTopic21To30FqNamesWithOffset));
 
         final List<Payload> itemsByTopic11To20Reverse = runtimeFixture.getDao().search(listItemType, DAO.QueryCustomizer.<UUID>builder()
                 .orderByList(Arrays.asList(
