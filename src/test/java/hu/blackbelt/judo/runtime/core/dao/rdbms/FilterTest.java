@@ -269,6 +269,12 @@ public class FilterTest {
         assertThat(peopleByEmail, hasSize(1));
         assertThat(peopleByEmail.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p2Id));
 
+        final long peopleByEmailCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.email == 'teszt.elek@example.com'")
+                .build());
+        log.debug("People by email count: {}", peopleByEmailCount);
+        assertThat(peopleByEmailCount, equalTo(1L));
+
         final List<Payload> peopleByName = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.fullName == 'Jakab Gipsz'")
                 .build());
@@ -282,6 +288,12 @@ public class FilterTest {
         log.debug("Children by name: {}", noChildrenByName);
         assertThat(noChildrenByName, hasSize(0));
 
+        final long noChildrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.fullName == 'Teszt, Elek'")
+                .build());
+        log.debug("Children by name count: {}", noChildrenByNameCount);
+        assertThat(noChildrenByNameCount, equalTo(0L));
+
         final List<Payload> childrenByName = runtimeFixture.getDao().searchNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.fullName == 'Elek Teszt'")
                 .build());
@@ -289,12 +301,24 @@ public class FilterTest {
         assertThat(childrenByName, hasSize(1));
         assertThat(childrenByName.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p2Id));
 
+        final long childrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.fullName == 'Elek Teszt'")
+                .build());
+        log.debug("Children by name count: {}", childrenByNameCount);
+        assertThat(childrenByNameCount, equalTo(1L));
+
         final List<Payload> peopleByBirthDate = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.birthDate >= `2001-02-01` and this.birthDate < `2001-03-01`")
                 .build());
         log.debug("People by birth date: {}", peopleByBirthDate);
         assertThat(peopleByBirthDate, hasSize(1));
         assertThat(peopleByBirthDate.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p1Id));
+
+        final long peopleByBirthDateCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.birthDate >= `2001-02-01` and this.birthDate < `2001-03-01`")
+                .build());
+        log.debug("People by birth date count: {}", peopleByBirthDateCount);
+        assertThat(peopleByBirthDateCount, equalTo(1L));
 
         final List<Payload> peopleOver18a = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.ageAt2020 >= 18.0")
@@ -321,11 +345,25 @@ public class FilterTest {
         log.debug("Example people: {}", examplePeople);
         assertThat(examplePeople, hasSize(3));
 
+
+        final long examplePeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.email!matches('.*@example.com')")
+                .build());
+        log.debug("Example people count: {}", examplePeopleCount);
+        assertThat(examplePeopleCount, equalTo(3L));
+
         final List<Payload> kPeople = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
                 .filter("this.fullName!matches('.*k.*')")
                 .build());
         log.debug("People with name containing k: {}", kPeople);
         assertThat(kPeople, hasSize(2));
+
+        final long kPeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.fullName!matches('.*k.*')")
+                .build());
+        log.debug("People with name containing k count: {}", kPeopleCount);
+        assertThat(kPeopleCount, equalTo(2L));
+
     }
 
     @Test
