@@ -98,7 +98,6 @@ public class PrimitiveTypeValidationTest {
                 .withElements(integerType, floatType, stringType,stringTypeWithRegex, precisionValidatorEntity, precisionValidatorEntityWithDefault)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -180,20 +179,12 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("code", equalTo("PATTERN_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("stringRegAtt")))
         ));
-        //not working yet
-        /*
-        ValidationException thrown8 = assertThrows(
-                ValidationException.class,
-                () -> payloadValidator.validatePayload(precisionValidatorEntityWithDefaultEClass, Payload.empty(), validationContext, true));
 
-        assertThat(thrown8.getValidationResults(), containsInAnyOrder(allOf(
-                hasProperty("code", equalTo("PRECISION_VALIDATION_FAILED")),
-                hasProperty("location", equalTo("intAtt")))
-        ));
-        */
+        //TODO JNG-4258
+
         ValidationException thrown9 = assertThrows(
                 ValidationException.class,
-                () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("stringAtt", "Longerthenten"), validationContext, true));
+                () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("stringAtt", "Longerthanten"), validationContext, true));
 
         assertThat(thrown9.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("MAX_LENGTH_VALIDATION_FAILED")),
