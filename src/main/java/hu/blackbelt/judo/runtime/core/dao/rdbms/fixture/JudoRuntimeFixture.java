@@ -131,6 +131,10 @@ public class JudoRuntimeFixture {
 
     @Inject
     @Getter
+    PayloadValidator payloadValidator;
+
+    @Inject
+    @Getter
     MetricsCollector metricsCollector;
 
     @SuppressWarnings("rawtypes")
