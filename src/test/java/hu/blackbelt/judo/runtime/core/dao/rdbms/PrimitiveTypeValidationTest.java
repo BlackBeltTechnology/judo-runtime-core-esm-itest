@@ -48,34 +48,14 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
-    public void testDefaultValues(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testValidationOfIntegerValues(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(5).withScale(0).build();
-
-        NumericType floatType = newNumericTypeBuilder().withName("Float").withPrecision(5).withScale(2).build();
-
-        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(10).build();
-        StringType stringTypeWithRegex = newStringTypeBuilder().withName("StringRegex").withRegExp("\\w+").withMaxLength(128).build();
 
         EntityType precisionValidatorEntity = newEntityTypeBuilder()
                 .withName("PrecisionValidatorEntity")
                 .withAttributes(newDataMemberBuilder()
                         .withName("intAtt")
                         .withDataType(integerType)
-                        .withMemberType(MemberType.STORED)
-                        .build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("floatAtt")
-                        .withDataType(floatType)
-                        .withMemberType(MemberType.STORED)
-                        .build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("stringAtt")
-                        .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
-                        .build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("stringRegAtt")
-                        .withDataType(stringTypeWithRegex)
                         .withMemberType(MemberType.STORED)
                         .build())
                 .build();
@@ -95,7 +75,7 @@ public class PrimitiveTypeValidationTest {
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(integerType, floatType, stringType,stringTypeWithRegex, precisionValidatorEntity, precisionValidatorEntityWithDefault)
+                .withElements(integerType, precisionValidatorEntity, precisionValidatorEntityWithDefault)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
@@ -142,51 +122,126 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("location", equalTo("intAtt")))
         ));
 
-        //FLOAT TEST
+        //TODO JNG-4258
+    }
 
-        ValidationException thrown4 = assertThrows(
+    @Test
+    public void testValidationOfFloatValues(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+
+        NumericType floatType = newNumericTypeBuilder().withName("Float").withPrecision(5).withScale(2).build();
+
+        EntityType precisionValidatorEntity = newEntityTypeBuilder()
+                .withName("PrecisionValidatorEntity")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("floatAtt")
+                        .withDataType(floatType)
+                        .withMemberType(MemberType.STORED)
+                        .build())
+                .build();
+        precisionValidatorEntity.setMappedEntity(precisionValidatorEntity);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(floatType, precisionValidatorEntity)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
+        validationContext.put("location", "");
+        validationContext.put("validateForCreateOrUpdate", true);
+
+        ValidationException thrown1 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("floatAtt", 11111.1), validationContext, true));
 
-        assertThat(thrown4.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown1.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("PRECISION_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("floatAtt")))
         ));
 
-        ValidationException thrown5 = assertThrows(
+        ValidationException thrown2 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("floatAtt", 1.111), validationContext, true));
 
-        assertThat(thrown5.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown2.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("SCALE_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("floatAtt")))
         ));
 
-        ValidationException thrown6 = assertThrows(
+        ValidationException thrown3 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("floatAtt", 1111.11), validationContext, true));
 
-        assertThat(thrown6.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown3.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("PRECISION_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("floatAtt")))
         ));
 
-        ValidationException thrown7 = assertThrows(
+    }
+
+    @Test
+    public void testValidationOfStringValues(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(10).build();
+        StringType stringTypeWithRegex = newStringTypeBuilder().withName("StringRegex").withRegExp("\\w+").withMaxLength(128).build();
+
+        EntityType precisionValidatorEntity = newEntityTypeBuilder()
+                .withName("PrecisionValidatorEntity")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("stringAtt")
+                        .withDataType(stringType)
+                        .withMemberType(MemberType.STORED)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("stringRegAtt")
+                        .withDataType(stringTypeWithRegex)
+                        .withMemberType(MemberType.STORED)
+                        .build())
+                .build();
+        precisionValidatorEntity.setMappedEntity(precisionValidatorEntity);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, stringTypeWithRegex, precisionValidatorEntity)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
+        validationContext.put("location", "");
+        validationContext.put("validateForCreateOrUpdate", true);
+
+        ValidationException thrown1 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("stringRegAtt", "Word one"), validationContext, true));
 
-        assertThat(thrown7.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown1.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("PATTERN_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("stringRegAtt")))
         ));
 
-        //TODO JNG-4258
-
-        ValidationException thrown9 = assertThrows(
+        ValidationException thrown2 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("stringAtt", "Longerthanten"), validationContext, true));
 
-        assertThat(thrown9.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown2.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("MAX_LENGTH_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("stringAtt")))
         ));
