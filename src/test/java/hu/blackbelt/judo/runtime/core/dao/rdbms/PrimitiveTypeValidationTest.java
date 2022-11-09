@@ -180,6 +180,7 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("code", equalTo("PATTERN_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("stringRegAtt")))
         ));
+        //not working yet
         /*
         ValidationException thrown8 = assertThrows(
                 ValidationException.class,
@@ -190,11 +191,11 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("location", equalTo("intAtt")))
         ));
         */
-        ValidationException thrown10 = assertThrows(
+        ValidationException thrown9 = assertThrows(
                 ValidationException.class,
                 () -> payloadValidator.validatePayload(precisionValidatorEntityEClass, Payload.map("stringAtt", "Longerthenten"), validationContext, true));
 
-        assertThat(thrown10.getValidationResults(), containsInAnyOrder(allOf(
+        assertThat(thrown9.getValidationResults(), containsInAnyOrder(allOf(
                 hasProperty("code", equalTo("MAX_LENGTH_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("stringAtt")))
         ));
