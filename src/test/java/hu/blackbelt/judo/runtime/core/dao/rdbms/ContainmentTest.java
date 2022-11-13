@@ -2,6 +2,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.PayloadValidator;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
@@ -36,7 +37,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.core.IsNull.nullValue;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -59,6 +60,7 @@ public class ContainmentTest {
         Model model = NamespaceBuilders.newModelBuilder().withName(getModelName()).build();
         EntityType container1 = createEntity("Container1");
         EntityType container2 = createEntity("Container2");
+        EntityType container3 = createEntity("Container3");
         EntityType containment = createEntity("Containment");
         EntityTypeBuilder.use(containment).
                 withRelations(
@@ -105,6 +107,8 @@ public class ContainmentTest {
         addContainment(container2, containment, 0, 1);
         addContainment(container2, containment, 0, -1);
 
+        addContainment(container3,containment,1,1);
+
         EntityType i1 = createEntity("I1");
         addContainment(c1, i1, 0, 1);
         addContainment(d1_is_c1, i1, 0, -1);
@@ -138,7 +142,7 @@ public class ContainmentTest {
 
 
         model.getElements().addAll(Arrays.asList(
-                stringType, container1, container2, containment, related, c1, c2, d1_is_c1, d2_is_c1_c2, i1
+                stringType, container1, container2,container3, containment, related, c1, c2, d1_is_c1, d2_is_c1_c2, i1
         ));
 
         return model;
@@ -196,8 +200,8 @@ public class ContainmentTest {
         Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
         // BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
-        EClass container1Type = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Container1").orElseThrow();
-        EClass containmentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Containment").orElseThrow();
+        EClass container1Type = getClass.apply("Container1");
+        EClass containmentType = getClass.apply("Containment");
         EClass c1Type = getClass.apply("C1");
         EClass d1Type = getClass.apply("D1");
         EClass d2Type = getClass.apply("D2");
@@ -217,7 +221,7 @@ public class ContainmentTest {
         runtimeFixture.getDao().setReference(containment1sOf1Reference, container1Id, Arrays.asList(containment1Id, containment5Id, d1Id, d2Id));
         runtimeFixture.getDao().delete(d1Type, d1Id);
         List<Payload> allContainers = runtimeFixture.getDao().getAllOf(container1Type);
-        log.debug("Containers: {}", allContainers);
+        log.warn("Containers: {}", allContainers.size());
         log.debug("Child containments: {}", runtimeFixture.getDao().getAllOf(c1Type));
     }
 
@@ -363,5 +367,40 @@ public class ContainmentTest {
         assertThat(containment8Loaded.orElseThrow().getAs(String.class, "container2Name"), equalTo("Container2"));
     }
 
+
+    @Test
+    public void testContainmentInComposition(JudoRuntimeFixture runtimeFixture) {
+        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
+
+        EClass container1Type = getClass.apply("Container1");
+        EClass container3Type = getClass.apply("Container3");
+        EClass containmentType = getClass.apply("Containment");
+        EReference containment1Of1Reference = getReference.apply(container1Type, "ContainmentContainment1");
+        EReference containment1sOf1Reference = getReference.apply(container1Type, "ContainmentMultiContainment1");
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        //create composition
+        UUID container1ID = create(runtimeFixture,container1Type,"container1");
+
+        UUID containment1Id = createNavigation(runtimeFixture, container1ID, containment1Of1Reference, "C1");
+
+        assertEquals(1,dao.getAllReferencedInstancesOf(containment1Of1Reference,containmentType).size());
+
+        dao.delete(containmentType,containment1Id);
+
+        assertEquals(0,dao.getAllReferencedInstancesOf(containment1Of1Reference,containmentType).size());
+
+        //create required relation exception
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> create(runtimeFixture,container3Type,"container3"));
+        assertTrue(exception.getMessage().contains("There is missing mandatory attribute/reference"));
+
+        //create required
+        //containment1Id = create(runtimeFixture,containmentType,"containment1");
+        //UUID requiredContainer3ID = create(runtimeFixture,container3Type,"container3");
+    }
 
 }
