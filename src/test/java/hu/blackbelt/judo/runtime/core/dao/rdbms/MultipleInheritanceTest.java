@@ -1,7 +1,6 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.DAO;
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
@@ -107,6 +106,10 @@ public class MultipleInheritanceTest {
         assertTrue(runtimeFixture.isInitialized());
 
         DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
         EClass eEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".E").orElseThrow();
 
         /*
