@@ -122,7 +122,7 @@ public class MultipleInheritanceTest {
                     WHERE j_ss17j19.ID IS NOT NULL AND j_ss17t08.ID IN (?)
                 ) AS aggr_ss17 ON (t05.ID = aggr_ss17.j19_ID)
 
-            FIXME: j_ss17j18_a01 table is missing
+            FIXME: JNG-4266 - j_ss17j18_a01 table is missing
         */
 
         Payload result = dao.create(eEClass, Payload.map(
