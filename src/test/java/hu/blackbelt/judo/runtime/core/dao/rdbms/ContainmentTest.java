@@ -17,6 +17,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
+import org.hamcrest.Matcher;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -32,8 +33,9 @@ import static hu.blackbelt.judo.dao.api.Payload.map;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static java.util.stream.Collectors.toList;
-import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.contains;
 import static org.hamcrest.Matchers.is;
 import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
@@ -196,14 +198,12 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentCreatedBeforeContainer(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        // BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
-        EClass container1Type = getClass.apply("Container1");
-        EClass containmentType = getClass.apply("Containment");
-        EClass c1Type = getClass.apply("C1");
-        EClass d1Type = getClass.apply("D1");
-        EClass d2Type = getClass.apply("D2");
+        EClass container1Type = getClass("Container1");
+        EClass containmentType = getClass("Containment");
+        EClass c1Type = getClass("C1");
+        EClass d1Type = getClass("D1");
+        EClass d2Type = getClass("D2");
         EReference containment1Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().orElseThrow();
         final EReference containment1sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().orElseThrow();
         UUID container1Id = create(runtimeFixture, container1Type, "Container1");
@@ -214,7 +214,7 @@ public class ContainmentTest {
 
         UUID containment2Id = create(runtimeFixture, containmentType, "C1");
         @SuppressWarnings("unused")
-        UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass.apply("Containment"), containment2Id).orElseThrow());
+        UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass("Containment"), containment2Id).orElseThrow());
 
         runtimeFixture.getDao().setReference(containment1Of1Reference, container1Id, Collections.singleton(containment1Id));
         runtimeFixture.getDao().setReference(containment1sOf1Reference, container1Id, Arrays.asList(containment1Id, containment5Id, d1Id, d2Id));
@@ -226,39 +226,38 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentInRelation(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
-        UUID c1Id = create(runtimeFixture, getClass.apply("C1"), "C1", "ContainmentName", "ContainmentName");
-        UUID d1Id = create(runtimeFixture, getClass.apply("D1"), "C1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID d1Id2 = create(runtimeFixture, getClass.apply("D1"), "D12", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID d1Id3 = create(runtimeFixture, getClass.apply("D1"), "D13", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID relatedId = create(runtimeFixture, getClass.apply("Related"), "Related", "relation", runtimeFixture.getDao().getByIdentifier(getClass.apply("D1"), d1Id).orElseThrow());
-        EReference relationRef = getReference.apply(getClass.apply("Related"), "relation");
+
+        UUID c1Id = create(runtimeFixture, getClass("C1"), "C1", "ContainmentName", "ContainmentName");
+        UUID d1Id = create(runtimeFixture, getClass("D1"), "C1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
+        UUID d1Id2 = create(runtimeFixture, getClass("D1"), "D12", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
+        UUID d1Id3 = create(runtimeFixture, getClass("D1"), "D13", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
+        UUID relatedId = create(runtimeFixture, getClass("Related"), "Related", "relation", runtimeFixture.getDao().getByIdentifier(getClass("D1"), d1Id).orElseThrow());
+        EReference relationRef = getReference(getClass("Related"), "relation");
         runtimeFixture.getDao().setReference(relationRef, relatedId, Collections.singleton(d1Id));
-        EReference relationD1Ref = getReference.apply(getClass.apply("Related"), "relationD1");
+        EReference relationD1Ref = getReference(getClass("Related"), "relationD1");
         runtimeFixture.getDao().setReference(relationD1Ref, relatedId, Collections.singleton(d1Id));
-        EReference multiRelationRef = getReference.apply(getClass.apply("Related"), "multiRelation");
+        EReference multiRelationRef = getReference(getClass("Related"), "multiRelation");
         runtimeFixture.getDao().setReference(multiRelationRef, relatedId, Arrays.asList(d1Id2, d1Id3));
-        UUID container1Id = create(runtimeFixture, getClass.apply("Container1"), "Container1");
-        EReference containmentReference = getReference.apply(getClass.apply("Container1"), "ContainmentContainment1");
-        EReference multiContainmentReference = getReference.apply(getClass.apply("Container1"), "ContainmentMultiContainment1");
+        UUID container1Id = create(runtimeFixture, getClass("Container1"), "Container1");
+        EReference containmentReference = getReference(getClass("Container1"), "ContainmentContainment1");
+        EReference multiContainmentReference = getReference(getClass("Container1"), "ContainmentMultiContainment1");
         runtimeFixture.getDao().setReference(containmentReference, container1Id, Collections.singleton(d1Id));
         runtimeFixture.getDao().setReference(multiContainmentReference, container1Id, Arrays.asList(d1Id2, d1Id3));
 
-        UUID i1Id = create(runtimeFixture, getClass.apply("I1"), "I1");
-        UUID i12Id = create(runtimeFixture, getClass.apply("I1"), "I12");
-        UUID i13Id = create(runtimeFixture, getClass.apply("I1"), "I13");
+        UUID i1Id = create(runtimeFixture, getClass("I1"), "I1");
+        UUID i12Id = create(runtimeFixture, getClass("I1"), "I12");
+        UUID i13Id = create(runtimeFixture, getClass("I1"), "I13");
 
-        runtimeFixture.getDao().update(getClass.apply("D1"), Payload.map(
+        runtimeFixture.getDao().update(getClass("D1"), Payload.map(
                 runtimeFixture.getIdProvider().getName(), d1Id,
                 "D1Name", "D1Name-Updated"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        runtimeFixture.getDao().setReference(getReference.apply(getClass.apply("C1"), "I1Containment1"), c1Id, Arrays.asList(i1Id));
-        runtimeFixture.getDao().setReference(getReference.apply(getClass.apply("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
-        runtimeFixture.getDao().setReference(getReference.apply(getClass.apply("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
+        runtimeFixture.getDao().setReference(getReference(getClass("C1"), "I1Containment1"), c1Id, Arrays.asList(i1Id));
+        runtimeFixture.getDao().setReference(getReference(getClass("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
+        runtimeFixture.getDao().setReference(getReference(getClass("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
 
         Payload d1Result = runtimeFixture.getDao().getNavigationResultAt(relatedId, relationD1Ref).get(0);
         log.debug("Containments as relation: {} ", runtimeFixture.getDao().getNavigationResultAt(relatedId, relationRef));
@@ -293,14 +292,12 @@ public class ContainmentTest {
 
     @Test
     public void testContainment(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
-        EClass container1Type = getClass.apply("Container1");
-        EClass container2Type = getClass.apply("Container2");
-        EClass containmentType = getClass.apply("Containment");
-        EReference containment1Of1Reference = getReference.apply(container1Type, "ContainmentContainment1");
-        EReference containment1sOf1Reference = getReference.apply(container1Type, "ContainmentMultiContainment1");
+        EClass container1Type = getClass("Container1");
+        EClass container2Type = getClass("Container2");
+        EClass containmentType = getClass("Containment");
+        EReference containment1Of1Reference = getReference(container1Type, "ContainmentContainment1");
+        EReference containment1sOf1Reference = getReference(container1Type, "ContainmentMultiContainment1");
         EReference containment2Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment2".equals(r.getName())).findAny().orElseThrow();
         EReference containment2sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment2".equals(r.getName())).findAny().orElseThrow();
         EReference containment1Of2Reference = container2Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().orElseThrow();
@@ -369,12 +366,10 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentInCompositionWhenSingle(JudoRuntimeFixture runtimeFixture) {
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
 
-        EClass container1Type = getClass.apply("Container1");
-        EClass containmentType = getClass.apply("Containment");
-        EReference containment1Of1Reference = getReference.apply(container1Type, "ContainmentContainment1");
+        EClass container1Type = getClass("Container1");
+        EClass containmentType = getClass("Containment");
+        EReference containment1Of1Reference = getReference(container1Type, "ContainmentContainment1");
 
         DAO<UUID> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
@@ -387,9 +382,10 @@ public class ContainmentTest {
         List<Payload> allReferencedInstancesOf = dao.getAllReferencedInstancesOf(containment1Of1Reference, containmentType);
 
         assertEquals(1, allReferencedInstancesOf.size());
-        assertEquals(containment1Id,allReferencedInstancesOf.get(0).getAs(idType,idName));
-        //The Compostion is in the container
-        assertEquals(containment1Id, dao.getNavigationResultAt(container1ID,containment1Of1Reference).get(0).getAs(idType,idName));
+        assertEquals(containment1Id, allReferencedInstancesOf.get(0).getAs(idType, idName));
+        //The Composition is in the container
+        assertTrue(dao.getNavigationResultAt(container1ID, containment1Of1Reference).stream()
+                .map(c -> c.getAs(idType, idName)).collect(toList()).contains(containment1Id));
 
         //update name
         runtimeFixture.getDao().update(containmentType, Payload.map(
@@ -399,122 +395,177 @@ public class ContainmentTest {
                 .mask(Collections.emptyMap())
                 .build());
 
-        assertEquals("C2 update", dao.getByIdentifier(containmentType,containment1Id).orElseThrow().getAs(String.class,"ContainmentName"));
-        assertEquals("C2 update", dao.getNavigationResultAt(container1ID,containment1Of1Reference).get(0).getAs(String.class,"ContainmentName"));
+        assertEquals("C2 update",
+                dao.getByIdentifier(containmentType, containment1Id)
+                .orElseThrow().getAs(String.class, "ContainmentName")
+        );
+        assertEquals("C2 update",
+                dao.getNavigationResultAt(container1ID, containment1Of1Reference).get(0)
+                .getAs(String.class, "ContainmentName")
+        );
 
-        assertFalse(dao.getByIdentifier(containmentType,containment1Id).isEmpty());
+        assertFalse(dao.getByIdentifier(containmentType, containment1Id).isEmpty());
 
-        //unset work and delete c2 from container1
-        dao.unsetReference(containment1Of1Reference,container1ID);
+        //unset work and delete c2 from container1 //TODO Should not enabled this, unset mean we delete just te relation (its okey that is delete the containment because  is composition ) (TBD)
+        dao.unsetReference(containment1Of1Reference, container1ID);
 
         assertEquals(0, dao.getAllReferencedInstancesOf(containment1Of1Reference, containmentType).size());
         assertEquals(0, dao.getNavigationResultAt(container1ID, containment1Of1Reference).size());
-        assertTrue(dao.getByIdentifier(containmentType,containment1Id).isEmpty());
-
+        assertTrue(dao.getByIdentifier(containmentType, containment1Id).isEmpty());
 
         UUID containmentC3 = create(runtimeFixture, containmentType, "containmentC3");
-        //set is not throw an error //TODO JNG
-        dao.setReference(containment1Of1Reference,container1ID, Collections.singleton(containmentC3));
-        assertEquals("containmentC3", dao.getNavigationResultAt(container1ID,containment1Of1Reference).get(0).getAs(String.class,"ContainmentName"));
+        //set is not throw an error //TODO JNG (We can set a reference? Its okay if the previous is deleted) But its not okay because we can just in create add a Composition
+        dao.setReference(containment1Of1Reference, container1ID, Collections.singleton(containmentC3));
+        assertEquals("containmentC3",
+                dao.getNavigationResultAt(container1ID, containment1Of1Reference).get(0)
+                .getAs(String.class, "ContainmentName")
+        );
 
-        //create new Composition throw error
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> dao.createNavigationInstanceAt(container1ID,containment1Of1Reference,dao.getByIdentifier(containmentType,create(runtimeFixture, containmentType, "containmentC4")).orElseThrow(), DAO.QueryCustomizer.<UUID>builder().build()));
+        //create new Composition throw error //TODO It is should be work? Set the new one and delete the previous
+        IllegalArgumentException exception = assertThrows(
+                IllegalArgumentException.class,
+                () -> dao.createNavigationInstanceAt(
+                        container1ID, containment1Of1Reference,
+                        dao.getByIdentifier(
+                                containmentType,
+                                create(runtimeFixture, containmentType, "containmentC4")
+                        ).orElseThrow(),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
         assertTrue(exception.getMessage().contains("Containment already set"));
-        assertEquals("containmentC3", dao.getNavigationResultAt(container1ID,containment1Of1Reference).get(0).getAs(String.class,"ContainmentName"));
-
-        //assertEquals("containmentC4", dao.getNavigationResultAt(container1ID,containment1Of1Reference).get(0).getAs(String.class,"ContainmentName"));
-        //check c3 is delete
-        //assertEquals(0,dao.getNavigationResultAt(containmentC3,containment1Of1Reference).size());
+        assertEquals("containmentC3",
+                dao.getNavigationResultAt(container1ID, containment1Of1Reference).get(0)
+                .getAs(String.class, "ContainmentName")
+        );
 
         //delete Single Composition
-        dao.delete(containmentType,containmentC3);
+        dao.delete(containmentType, containmentC3);
         assertEquals(0, dao.getAllReferencedInstancesOf(containment1Of1Reference, containmentType).size());
     }
 
     @Test
     public void testContainmentInCompositionWhenIsRequired(JudoRuntimeFixture runtimeFixture) {
 
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
-
-        EClass container1Type = getClass.apply("Container1");
-        EClass container3Type = getClass.apply("Container3");
-        EClass containmentType = getClass.apply("Containment");
-        EReference containment3Of1Reference = getReference.apply(container3Type, "ContainmentContainment1");
+        EClass container1Type = getClass("Container1");
+        EClass container3Type = getClass("Container3");
+        EClass containmentType = getClass("Containment");
+        EReference containment3Of1Reference = getReference(container3Type, "ContainmentContainment1");
 
         DAO<UUID> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         //create required relation exception
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> create(runtimeFixture, container3Type, "container3"));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> create(runtimeFixture, container3Type, "container3"));
         assertTrue(exception.getMessage().contains("There is missing mandatory attribute/reference"));
 
         //create required
         Payload requiredContainer3Loaded = dao.create(
                 container3Type,
                 Payload.map(
-                        "Container3Name", "Container3Name",
+                        "Container3Name",
+                        "Container3Name",
                         //not good , should be  throw error
-                        "ContainmentContainment1",  dao.create(containmentType,Payload.map("ContainmentName", "containmentC5"), DAO.QueryCustomizer.<UUID>builder().build() )
+                        "ContainmentContainment1",
+                        dao.create(containmentType,
+                                Payload.map("ContainmentName", "containmentC5"),
+                                DAO.QueryCustomizer.<UUID>builder().build()
+                        )
                 ),
                 DAO.QueryCustomizer.<UUID>builder().build()
         );
-        UUID requiredContainer3ID = requiredContainer3Loaded.getAs(idType,idName);
 
-        UUID containmentC5ID=dao.getAllOf(containmentType).stream().filter(c -> "containmentC5".equals(c.getAs(String.class, "ContainmentName"))).collect(toList()).get(0).getAs(idType,idName);
-        assertEquals(requiredContainer3Loaded.getAs(Payload.class, "ContainmentContainment1"),dao.getByIdentifier(containmentType,containmentC5ID).orElseThrow());
+        UUID requiredContainer3ID = requiredContainer3Loaded.getAs(idType, idName);
 
-        //create new Composition throw error
+        UUID containmentC5ID = dao.getAllOf(containmentType).stream()
+                .filter(c -> "containmentC5".equals(c.getAs(String.class, "ContainmentName")))
+                .collect(toList()).get(0).getAs(idType, idName);
+
+        assertEquals(
+                requiredContainer3Loaded.getAs(Payload.class, "ContainmentContainment1"),
+                dao.getByIdentifier(containmentType, containmentC5ID).orElseThrow()
+        );
+
+        //create new Composition throw error //TODO I think is should work
         exception = assertThrows(IllegalArgumentException.class,
-                () -> dao.createNavigationInstanceAt(requiredContainer3ID,containment3Of1Reference,dao.getByIdentifier(containmentType,create(runtimeFixture, containmentType, "containmentC4")).orElseThrow(), DAO.QueryCustomizer.<UUID>builder().build()));
+                () -> dao.createNavigationInstanceAt(requiredContainer3ID, containment3Of1Reference,
+                        dao.getByIdentifier(
+                                containmentType,
+                                create(runtimeFixture, containmentType, "containmentC4")
+                        ).orElseThrow(),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
         assertTrue(exception.getMessage().contains("Containment already set"));
-        assertEquals("containmentC5", dao.getNavigationResultAt(requiredContainer3ID,containment3Of1Reference).get(0).getAs(String.class,"ContainmentName"));
+        assertEquals("containmentC5",
+                dao.getNavigationResultAt(
+                        requiredContainer3ID,
+                        containment3Of1Reference
+                ).get(0).getAs(String.class, "ContainmentName")
+        );
 
         //update name
-        runtimeFixture.getDao().update(containmentType, Payload.map(
-                runtimeFixture.getIdProvider().getName(), containmentC5ID,
-                "ContainmentName", "C5 update"
-        ), DAO.QueryCustomizer.<UUID>builder()
-                .mask(Collections.emptyMap())
-                .build());
+        runtimeFixture.getDao().update(
+                containmentType,
+                Payload.map(
+                        runtimeFixture.getIdProvider().getName(), containmentC5ID,
+                        "ContainmentName", "C5 update"
+                ),
+                DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build()
+        );
 
-        assertEquals("C5 update", dao.getByIdentifier(containmentType,containmentC5ID).orElseThrow().getAs(String.class,"ContainmentName"));
-        assertEquals("C5 update", dao.getNavigationResultAt(requiredContainer3ID,containment3Of1Reference).get(0).getAs(String.class,"ContainmentName"));
-
+        assertEquals("C5 update",
+                dao.getByIdentifier(
+                        containmentType,
+                        containmentC5ID
+                ).orElseThrow().getAs(String.class, "ContainmentName")
+        );
+        assertEquals(
+                "C5 update",
+                dao.getNavigationResultAt(
+                        requiredContainer3ID,
+                        containment3Of1Reference
+                ).get(0).getAs(String.class, "ContainmentName")
+        );
 
         //set
         UUID containmentC6ID = create(runtimeFixture, containmentType, "C6");
-        //set is not throw an error //TODO JNG
-        dao.setReference(containment3Of1Reference,requiredContainer3ID, Collections.singleton(containmentC6ID));
-        assertEquals("C6", dao.getNavigationResultAt(requiredContainer3ID,containment3Of1Reference).get(0).getAs(String.class,"ContainmentName"));
-        assertTrue(dao.getByIdentifier(containmentType,containmentC5ID).isEmpty());
+        //set is not throw an error //TODO JNG Set an existent element in the Composition
+        dao.setReference(containment3Of1Reference, requiredContainer3ID, Collections.singleton(containmentC6ID));
+        assertEquals("C6",
+                dao.getNavigationResultAt(
+                        requiredContainer3ID,
+                        containment3Of1Reference
+                ).get(0).getAs(String.class, "ContainmentName"));
+        assertTrue(dao.getByIdentifier(containmentType, containmentC5ID).isEmpty());
 
         //unset
         exception = assertThrows(IllegalArgumentException.class,
-                () -> dao.unsetReference(containment3Of1Reference,requiredContainer3ID));
+                () -> dao.unsetReference(containment3Of1Reference, requiredContainer3ID));
+
         assertTrue(exception.getMessage().contains("This operation can be called on single optional reference only"));
-        assertEquals("C6", dao.getNavigationResultAt(requiredContainer3ID,containment3Of1Reference).get(0).getAs(String.class,"ContainmentName"));
+        assertEquals("C6",
+                dao.getNavigationResultAt(
+                        requiredContainer3ID,
+                        containment3Of1Reference
+                ).get(0).getAs(String.class, "ContainmentName")
+        );
 
         //delete required relation
-        dao.delete(containmentType,containmentC6ID); //not throw error because this is a required element and we delete this //TODO
+        dao.delete(containmentType, containmentC6ID);
+        //not throw error because this is a required element and we delete this //TODO JNG ticket add is needing? Dont throw error when we delete a required element
         assertEquals(0, dao.getAllReferencedInstancesOf(containment3Of1Reference, containmentType).size());
-
-        //assertEquals(requiredContainer3Loaded.getAs(Payload.class, "ContainmentContainment1"),containment1Load.orElseThrow());
-
     }
 
 
     @Test
     public void testContainmentInCompositionWhenIsCollection(JudoRuntimeFixture runtimeFixture) {
 
-        Function<String, EClass> getClass = className -> runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
-        BiFunction<EClass, String, EReference> getReference = (type, referenceName) -> type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
-
-        EClass container1Type = getClass.apply("Container1");
-        EClass containmentType = getClass.apply("Containment");
-        EReference containment1sOf1Reference = getReference.apply(container1Type, "ContainmentMultiContainment1");
+        EClass container1Type = getClass("Container1");
+        EClass containmentType = getClass("Containment");
+        EReference containment1sOf1Reference = getReference(container1Type,"ContainmentMultiContainment1");
 
         DAO<UUID> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
@@ -528,42 +579,72 @@ public class ContainmentTest {
         List<Payload> containments = runtimeFixture.getDao().getAllOf(containmentType);
         Payload container1Payload = dao.create(
                 container1Type,
-                Payload.map("Container1Name","Container1Name",
+                Payload.map("Container1Name", "Container1Name",
                         "ContainmentMultiContainment1", containments),
                 DAO.QueryCustomizer.<UUID>builder().build()
         );
-        UUID container1ID = container1Payload.getAs(idType,idName);
+        UUID container1ID = container1Payload.getAs(idType, idName);
 
         assertEquals(3, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
 
-        UUID contaiment4ID = create(runtimeFixture, containmentType, "contaimentList4");
-
-        dao.addReferences(containment1sOf1Reference,container1ID,Collections.singleton(contaiment4ID));
-
+        //TODO not should add an existent element
+        UUID contaiment4ID = create(runtimeFixture, containmentType, "containmentList4");
+        dao.addReferences(containment1sOf1Reference, container1ID, Collections.singleton(contaiment4ID));
         assertEquals(4, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
 
         //update name
         runtimeFixture.getDao().update(containmentType, Payload.map(
                 runtimeFixture.getIdProvider().getName(), contaiment4ID,
-                "ContainmentName", "contaimentList4 updated"
+                "ContainmentName", "containmentList4 updated"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
-        assertEquals("contaimentList4 updated", dao.getByIdentifier(containmentType,contaiment4ID).orElseThrow().getAs(String.class,"ContainmentName"));
-        assertEquals(1, dao.getNavigationResultAt(container1ID,containment1sOf1Reference).stream().filter(c -> "contaimentList4 updated".equals(c.getAs(String.class, "ContainmentName"))).collect(toList()).size());
+        assertEquals("containmentList4 updated",
+                dao.getByIdentifier(containmentType, contaiment4ID)
+                .orElseThrow().getAs(String.class, "ContainmentName")
+        );
+        assertEquals(1,
+                dao.getNavigationResultAt(container1ID, containment1sOf1Reference).stream()
+                .filter(c -> "containmentList4 updated".equals(c.getAs(String.class, "ContainmentName")))
+                .collect(toList()).size()
+        );
 
         //delete C4
-        dao.delete(containmentType,contaiment4ID);
-        assertEquals(0, dao.getNavigationResultAt(container1ID,containment1sOf1Reference).stream().filter(c -> "contaimentList4 updated".equals(c.getAs(String.class, "ContainmentName"))).collect(toList()).size());
+        dao.delete(containmentType, contaiment4ID);
+        assertEquals(0,
+                dao.getNavigationResultAt(container1ID, containment1sOf1Reference).stream()
+                .filter(c -> "containmentList4 updated".equals(c.getAs(String.class, "ContainmentName")))
+                .collect(toList()).size()
+        );
         assertEquals(3, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
 
+        //add a new list
+        UUID newList1ID = create(runtimeFixture, containmentType, "containmentLists1");
+        UUID newList2ID = create(runtimeFixture, containmentType, "containmentLists2");
+        UUID newList3ID = create(runtimeFixture, containmentType, "containmentLists3");
 
+        //TODO should not work because this containment's already exist
+        dao.setReference(containment1sOf1Reference, container1ID, List.of(newList1ID, newList2ID, newList3ID));
 
-        //dao.delete(container1Type,container1Payload.getAs(idType, idName));
-        //assertEquals(0, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
-        //from db missing ids
+        //the previous list is removed
+        List<UUID> containmentTypes = dao.getAllOf(containmentType).stream()
+                .map(c -> c.getAs(idType, idName)).collect(toList());
+        assertEquals(3, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
+        assertEquals(3, containmentTypes.size());
+        assertThat(containmentTypes, hasItems(newList1ID, newList2ID, newList3ID));
 
+        //delete container and this delete the composition elements to
+        dao.delete(container1Type, container1ID);
+        assertEquals(0, dao.getAllReferencedInstancesOf(containment1sOf1Reference, containmentType).size());
 
+    }
+
+    EClass getClass(String className){
+        return runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+    }
+
+    EReference getReference(EClass type,String referenceName){
+        return type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
     }
 }
