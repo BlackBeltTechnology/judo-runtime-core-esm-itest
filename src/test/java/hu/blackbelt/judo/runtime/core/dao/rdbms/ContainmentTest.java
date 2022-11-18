@@ -64,51 +64,51 @@ public class ContainmentTest {
 
         EntityType containmentTarget = createEntityWithNameAttribute("ContainmentTarget", stringType, "containmentTargetName")
                 .withAttributes(newDataMemberBuilder()
-                                        .withName("containerOptionalName")
+                                        .withName("container1Name")
                                         .withMemberType(DERIVED)
                                         .withDataType(stringType)
-                                        .withGetterExpression("self.containerOptional.containerOptionalName")
+                                        .withGetterExpression("self.container1.container1Name")
                                         .build())
                 .withAttributes(newDataMemberBuilder()
-                                        .withName("containerMultiName")
+                                        .withName("container3Name")
                                         .withMemberType(DERIVED)
                                         .withDataType(stringType)
-                                        .withGetterExpression("self.containerMulti.containerMultiName")
+                                        .withGetterExpression("self.container3.container3Name")
                                         .build())
                 .build();
 
-        EntityType containerOptional = createEntityWithNameAttribute("ContainerOptional", stringType, "containerOptionalName")
+        EntityType container1 = createEntityWithNameAttribute("Container1", stringType, "container1Name")
                 .withRelations(getContainmentTo(containmentTarget, "containmentOptional", 0, 1),
-                               getContainmentTo(containmentTarget, "containmentMulti", 0, -1), // TODO: move
+                               getContainmentTo(containmentTarget, "containmentMulti", 0, -1),
                                getContainmentTo(containmentTarget, "containmentOptional1", 0, 1),
-                               getContainmentTo(containmentTarget, "containmentMulti1", 0, -1)) // TODO: move
+                               getContainmentTo(containmentTarget, "containmentMulti1", 0, -1))
                 .build();
 
-        EntityType containerRequired = createEntityWithNameAttribute("ContainerRequired", stringType, "containerRequiredName")
+        EntityType container2 = createEntityWithNameAttribute("Container2", stringType, "container2Name")
                 .withRelations(getContainmentTo(containmentTarget, "containmentRequired", 1, 1))
                 .build();
 
-        EntityType containerMulti = createEntityWithNameAttribute("ContainerMulti", stringType, "containerMultiName")
-                .withRelations(getContainmentTo(containmentTarget, "containmentOptional", 0, 1), // TODO: move
+        EntityType container3 = createEntityWithNameAttribute("Container3", stringType, "container3Name")
+                .withRelations(getContainmentTo(containmentTarget, "containmentOptional", 0, 1),
                                getContainmentTo(containmentTarget, "containmentMulti", 0, -1))
                 .build();
 
         containmentTarget.getRelations().addAll(List.of(
                 newOneWayRelationMemberBuilder()
-                        .withName("containerOptional")
+                        .withName("container1")
                         .withMemberType(DERIVED)
                         .withLower(1).withUpper(1)
-                        .withTarget(containerOptional)
+                        .withTarget(container1)
                         .withRelationKind(ASSOCIATION)
-                        .withGetterExpression("self!container(" + getModelName() + "::ContainerOptional)")
+                        .withGetterExpression("self!container(" + getModelName() + "::Container1)")
                         .build(),
                 newOneWayRelationMemberBuilder()
-                        .withName("containerMulti")
+                        .withName("container3")
                         .withMemberType(DERIVED)
                         .withLower(1).withUpper(1)
-                        .withTarget(containerMulti)
+                        .withTarget(container3)
                         .withRelationKind(ASSOCIATION)
-                        .withGetterExpression("self!container(" + getModelName() + "::ContainerMulti)")
+                        .withGetterExpression("self!container(" + getModelName() + "::Container3)")
                         .build()
         ));
 
@@ -149,7 +149,7 @@ public class ContainmentTest {
                 .build();
 
         return newModelBuilder()
-                .withElements(stringType, containerOptional, containerMulti, containerRequired, containmentTarget, related, c1, c2, d1isC1, d2IsC1C2, i1)
+                .withElements(stringType, container1, container3, container2, containmentTarget, related, c1, c2, d1isC1, d2IsC1C2, i1)
                 .withName(getModelName())
                 .build();
     }
@@ -188,16 +188,16 @@ public class ContainmentTest {
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
-        EClass containerOptionalType = getClass("ContainerOptional");
+        EClass container1Type = getClass("Container1");
         EClass containmentTargetType = getClass("ContainmentTarget");
         EClass c1Type = getClass("C1");
         EClass d1Type = getClass("D1");
         EClass d2Type = getClass("D2");
 
-        EReference containmentOptionalEReference = getReference(containerOptionalType, "containmentOptional");
-        EReference containmentMultiEReference = getReference(containerOptionalType, "containmentMulti");
+        EReference containmentOptionalEReference = getReference(container1Type, "containmentOptional");
+        EReference containmentMultiEReference = getReference(container1Type, "containmentMulti");
 
-        UUID containerOptionalId = dao.create(containerOptionalType, map("containerOptionalName", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
         UUID containmentTargetId = dao.create(containmentTargetType, map("containmentTargetName", "CT"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID d1Id = dao.create(d1Type, map(
@@ -216,16 +216,16 @@ public class ContainmentTest {
         UUID containmentTarget1Id = dao.create(containmentTargetType, map("containmentTargetName", "CT1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
         UUID containmentTarget2Id = dao.create(containmentTargetType, map("containmentTargetName", "CT2"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containerOptionalId1 = dao.create(containerOptionalType, map(
-                "containerOptionalName", "CO",
+        UUID container1Id1 = dao.create(container1Type, map(
+                "container1Name", "CO",
                 "containmentOptional", dao.getByIdentifier(containmentTargetType, containmentTarget2Id).orElseThrow()
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        dao.setReference(containmentOptionalEReference, containerOptionalId, Collections.singleton(containmentTargetId));
-        dao.setReference(containmentMultiEReference, containerOptionalId, Arrays.asList(containmentTargetId, containmentTarget1Id, d1Id, d2Id));
+        dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(containmentTargetId));
+        dao.setReference(containmentMultiEReference, container1Id, Arrays.asList(containmentTargetId, containmentTarget1Id, d1Id, d2Id));
         dao.delete(d1Type, d1Id);
 
-        List<Payload> allContainers = dao.getAllOf(containerOptionalType);
+        List<Payload> allContainers = dao.getAllOf(container1Type);
         log.debug("Containers: {}", allContainers);
         log.debug("Child containments: {}", dao.getAllOf(c1Type));
     }
@@ -235,14 +235,14 @@ public class ContainmentTest {
         EClass c1Type = getClass("C1");
         EClass d1Type = getClass("D1");
         EClass relatedType = getClass("Related");
-        EClass containerOptionalType = getClass("ContainerOptional");
+        EClass container1Type = getClass("Container1");
         EClass i1Type = getClass("I1");
 
         EReference relationRef = getReference(relatedType, "relation");
         EReference relationD1Ref = getReference(relatedType, "relationD1");
         EReference multiRelationRef = getReference(relatedType, "multiRelation");
-        EReference containmentOptionalEReference = getReference(containerOptionalType, "containmentOptional");
-        EReference containmentMultiEReference = getReference(containerOptionalType, "containmentMulti");
+        EReference containmentOptionalEReference = getReference(container1Type, "containmentOptional");
+        EReference containmentMultiEReference = getReference(container1Type, "containmentMulti");
 
         DAO<UUID> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
@@ -280,9 +280,9 @@ public class ContainmentTest {
         dao.setReference(relationD1Ref, relatedId, Collections.singleton(d1Id));
         dao.setReference(multiRelationRef, relatedId, Arrays.asList(d1Id1, d1Id2));
 
-        UUID containerOptionalId = dao.create(containerOptionalType, map("containerOptionalName", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
-        dao.setReference(containmentOptionalEReference, containerOptionalId, Collections.singleton(d1Id));
-        dao.setReference(containmentMultiEReference, containerOptionalId, Arrays.asList(d1Id1, d1Id2));
+        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(d1Id));
+        dao.setReference(containmentMultiEReference, container1Id, Arrays.asList(d1Id1, d1Id2));
 
         UUID i1Id = dao.create(i1Type, map("i1Name", "I1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
         UUID i1Id1 = dao.create(i1Type, map("i1Name", "I11"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
@@ -305,59 +305,59 @@ public class ContainmentTest {
 
     @Test
     public void testContainment(JudoRuntimeFixture runtimeFixture) {
-        EClass containerOptionalType = getClass("ContainerOptional");
-        EClass containerMultiType = getClass("ContainerMulti");
+        EClass container1Type = getClass("Container1");
+        EClass container3Type = getClass("Container3");
         EClass containmentTargetType = getClass("ContainmentTarget");
-        EReference containmentOptionalOfContainerOptional = getReference(containerOptionalType, "containmentOptional");
-        EReference containmentMultiOfContainerOptional = getReference(containerOptionalType, "containmentMulti");
-        EReference containmentOptional1OfContainerOptional = getReference(containerOptionalType, "containmentOptional1");
-        EReference containmentMulti1OfContainerOptional = getReference(containerOptionalType, "containmentMulti1");
-        EReference containmentOptionalOfContainerMulti = getReference(containerMultiType, "containmentOptional");
-        EReference containmentMultiOfContainerMulti = getReference(containerMultiType, "containmentMulti");
+        EReference containmentOptionalOfContainer1 = getReference(container1Type, "containmentOptional");
+        EReference containmentMultiOfContainer1 = getReference(container1Type, "containmentMulti");
+        EReference containmentOptional1OfContainer1 = getReference(container1Type, "containmentOptional1");
+        EReference containmentMulti1OfContainer1 = getReference(container1Type, "containmentMulti1");
+        EReference containmentOptionalOfContainer3 = getReference(container3Type, "containmentOptional");
+        EReference containmentMultiOfContainer3 = getReference(container3Type, "containmentMulti");
 
         DAO<UUID> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
-        UUID container1Id = dao.create(containerOptionalType, map(
-                "containerOptionalName", "CRO",
+        UUID container1Id = dao.create(container1Type, map(
+                "container1Name", "CRO",
                 REFERENCE_ID, "CRO"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID container2Id = dao.create(containerMultiType, map("containerMultiName", "CRM"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID container2Id = dao.create(container3Type, map("container3Name", "CRM"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment1Id = dao.createNavigationInstanceAt(container1Id, containmentOptionalOfContainerOptional, map(
+        UUID containment1Id = dao.createNavigationInstanceAt(container1Id, containmentOptionalOfContainer1, map(
                 "containmentTargetName", "C1",
                 REFERENCE_ID, "C1"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment5Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainerOptional, map(
+        UUID containment5Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
                 "containmentTargetName", "C5",
                 REFERENCE_ID, "C5"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment6Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainerOptional, map(
+        UUID containment6Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
                 "containmentTargetName", "C6",
                 REFERENCE_ID, "C6"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment2Id = dao.createNavigationInstanceAt(container1Id, containmentOptional1OfContainerOptional, map(
+        UUID containment2Id = dao.createNavigationInstanceAt(container1Id, containmentOptional1OfContainer1, map(
                 "containmentTargetName", "C2",
                 REFERENCE_ID, "C2"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment7Id = dao.createNavigationInstanceAt(container1Id, containmentMulti1OfContainerOptional, map(
+        UUID containment7Id = dao.createNavigationInstanceAt(container1Id, containmentMulti1OfContainer1, map(
                 "containmentTargetName", "C7",
                 REFERENCE_ID, "C7"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment3Id = dao.createNavigationInstanceAt(container2Id, containmentOptionalOfContainerMulti, map(
+        UUID containment3Id = dao.createNavigationInstanceAt(container2Id, containmentOptionalOfContainer3, map(
                 "containmentTargetName", "C3",
                 REFERENCE_ID, "C3"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        UUID containment8Id = dao.createNavigationInstanceAt(container2Id, containmentMultiOfContainerMulti, map(
+        UUID containment8Id = dao.createNavigationInstanceAt(container2Id, containmentMultiOfContainer3, map(
                 "containmentTargetName", "C8",
                 REFERENCE_ID, "C8"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
@@ -380,36 +380,36 @@ public class ContainmentTest {
         final Optional<Payload> containment8Loaded = containments.stream().filter(c -> containment8Id.equals(c.getAs(UUID.class, runtimeFixture.getIdProvider().getName()))).findAny();
 
         assertThat(containment1Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C1"));
-        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), equalTo("CRO"));
-        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("CRO"));
+        assertThat(containment1Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment2Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C2"));
-        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), equalTo("CRO"));
-        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("CRO"));
+        assertThat(containment2Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment3Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C3"));
-        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), nullValue());
-        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "containerMultiName"), equalTo("CRM"));
+        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment3Loaded.orElseThrow().getAs(String.class, "container3Name"), equalTo("CRM"));
 
         assertThat(containment4Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C4"));
-        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), nullValue());
-        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment4Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment5Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C5"));
-        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), equalTo("CRO"));
-        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("CRO"));
+        assertThat(containment5Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment6Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C6"));
-        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), equalTo("CRO"));
-        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("CRO"));
+        assertThat(containment6Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment7Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C7"));
-        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), equalTo("CRO"));
-        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "containerMultiName"), nullValue());
+        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "container1Name"), equalTo("CRO"));
+        assertThat(containment7Loaded.orElseThrow().getAs(String.class, "container3Name"), nullValue());
 
         assertThat(containment8Loaded.orElseThrow().getAs(String.class, "containmentTargetName"), equalTo("C8"));
-        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "containerOptionalName"), nullValue());
-        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "containerMultiName"), equalTo("CRM"));
+        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "container1Name"), nullValue());
+        assertThat(containment8Loaded.orElseThrow().getAs(String.class, "container3Name"), equalTo("CRM"));
     }
 
     @Test
