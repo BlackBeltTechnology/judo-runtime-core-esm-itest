@@ -1,42 +1,33 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.DAO;
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
-import org.hamcrest.Matcher;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import javax.validation.constraints.NotNull;
 import java.util.*;
-import java.util.function.BiFunction;
-import java.util.function.Function;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static java.util.stream.Collectors.toList;
 import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.contains;
-import static org.hamcrest.Matchers.is;
 import static org.hamcrest.core.IsNull.nullValue;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -50,139 +41,7 @@ public class ContainmentTest {
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
     public static final String REFERENCE_ID = "__referenceId";
 
-    final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
-
-    protected String getModelName() {
-        return MODEL_NAME;
-    }
-
-    protected Model getEsmModel() {
-
-        Model model = NamespaceBuilders.newModelBuilder().withName(getModelName()).build();
-        EntityType container1 = createEntity("Container1");
-        EntityType container2 = createEntity("Container2");
-        EntityType container3 = createEntity("Container3");
-        EntityType containment = createEntity("Containment");
-        EntityTypeBuilder.use(containment).
-                withRelations(
-                        newOneWayRelationMemberBuilder()
-                                .withName("container1")
-                                .withRelationKind(RelationKind.ASSOCIATION)
-                                .withTarget(container1)
-                                .withLower(1).withUpper(1)
-                                .withMemberType(MemberType.DERIVED)
-                                .withGetterExpression("self!container(" + getModelName() + "::Container1)")
-                                .build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("container1Name")
-                        .withDataType(stringType)
-                        .withRequired(false)
-                        .withMemberType(MemberType.DERIVED)
-                        .withGetterExpression("self.container1.Container1Name")
-                        .build())
-                .withRelations(newOneWayRelationMemberBuilder()
-                        .withName("container2")
-                        .withRelationKind(RelationKind.ASSOCIATION)
-                        .withTarget(container2)
-                        .withLower(1).withUpper(1)
-                        .withMemberType(MemberType.DERIVED)
-                        .withGetterExpression("self!container(" + getModelName() + "::Container2)")
-                        .build())
-                .withAttributes(newDataMemberBuilder()
-                        .withName("container2Name")
-                        .withDataType(stringType)
-                        .withRequired(false)
-                        .withMemberType(MemberType.DERIVED)
-                        .withGetterExpression("self.container2.Container2Name")
-                        .build())
-                .build();
-
-        EntityType c1 = createEntity("C1", containment);
-        EntityType c2 = createEntity("C2", containment);
-        EntityType d1_is_c1 = createEntity("D1", c1);
-        EntityType d2_is_c1_c2 = createEntity("D2", c1, c2);
-        addContainment(container1, containment, 0, 1);
-        addContainment(container1, containment, 0, -1);
-        addContainment(container1, containment, 0, 1);
-        addContainment(container1, containment, 0, -1);
-        addContainment(container2, containment, 0, 1);
-        addContainment(container2, containment, 0, -1);
-
-        addContainment(container3, containment, 1, 1);
-
-        EntityType i1 = createEntity("I1");
-        addContainment(c1, i1, 0, 1);
-        addContainment(d1_is_c1, i1, 0, -1);
-
-        EntityType related = createEntity("Related");
-        EntityTypeBuilder.use(related)
-                .withRelations(
-                        newOneWayRelationMemberBuilder()
-                                .withName("relation")
-                                .withRelationKind(RelationKind.ASSOCIATION)
-                                .withTarget(containment)
-                                .withLower(1).withUpper(1)
-                                .withMemberType(MemberType.STORED)
-                                .build())
-                .withRelations(
-                        newOneWayRelationMemberBuilder()
-                                .withName("relationD1")
-                                .withRelationKind(RelationKind.ASSOCIATION)
-                                .withTarget(d1_is_c1)
-                                .withLower(0).withUpper(1)
-                                .withMemberType(MemberType.STORED)
-                                .build())
-                .withRelations(
-                        newOneWayRelationMemberBuilder()
-                                .withName("multiRelation")
-                                .withRelationKind(RelationKind.ASSOCIATION)
-                                .withTarget(containment)
-                                .withLower(0).withUpper(-1)
-                                .withMemberType(MemberType.STORED)
-                                .build()).build();
-
-
-        model.getElements().addAll(Arrays.asList(
-                stringType, container1, container2, container3, containment, related, c1, c2, d1_is_c1, d2_is_c1_c2, i1
-        ));
-
-        return model;
-    }
-
-    private void addContainment(EntityType containerType, EntityType containmentType, int lower, int upper) {
-        String relationName = containmentType.getName() + (upper != 1 ? "Multi" : "") + "Containment";
-        long count = containerType.getRelations().stream().filter(r -> r.getName().matches(relationName + "\\d*")).count();
-        String newRelationName = relationName + (count + 1);
-        OneWayRelationMember relation = newOneWayRelationMemberBuilder()
-                .withName(newRelationName)
-                .withRelationKind(RelationKind.COMPOSITION)
-                .withLower(lower).withUpper(upper)
-                .withMemberType(MemberType.STORED)
-                .withTarget(containmentType)
-                .build();
-        useEntityType(containerType).withRelations(relation).build();
-    }
-
-    @NotNull
-    private EntityType createEntity(String entityName, EntityType... parents) {
-        final EntityType entityType = newEntityTypeBuilder()
-                .withName(entityName)
-                .withAttributes(newDataMemberBuilder()
-                        .withName(entityName + "Name")
-                        .withDataType(stringType)
-                        .withRequired(true)
-                        .withMemberType(MemberType.STORED)
-                        .build())
-                .build();
-        if (parents != null) {
-            useEntityType(entityType)
-                    .withGeneralizations(Arrays.stream(parents).map(e -> newGeneralizationBuilder().withTarget(e).build()).collect(toList())).build();
-        }
-        entityType.setMapping(newMappingBuilder().withTarget(entityType).build());
-        return entityType;
-    }
-
-    JudoRuntimeFixture runtimeFixture;
+    private JudoRuntimeFixture runtimeFixture;
 
     @BeforeEach
     public void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
@@ -196,98 +55,252 @@ public class ContainmentTest {
         runtimeFixture.dropDatabase();
     }
 
+    protected String getModelName() {
+        return MODEL_NAME;
+    }
+
+    protected Model getEsmModel() {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        EntityType containmentTarget = createEntityWithNameAttribute("ContainmentTarget", stringType, "containmentTargetName")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("containerOptionalName")
+                                        .withMemberType(DERIVED)
+                                        .withDataType(stringType)
+                                        .withGetterExpression("self.containerOptional.containerOptionalName")
+                                        .build())
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("containerMultiName")
+                                        .withMemberType(DERIVED)
+                                        .withDataType(stringType)
+                                        .withGetterExpression("self.containerMulti.containerMultiName")
+                                        .build())
+                .build();
+
+        EntityType containerOptional = createEntityWithNameAttribute("ContainerOptional", stringType, "containerOptionalName")
+                .withRelations(getContainmentTo(containmentTarget, "containmentOptional", 0, 1),
+                               getContainmentTo(containmentTarget, "containmentMulti", 0, -1), // TODO: move
+                               getContainmentTo(containmentTarget, "containmentOptional1", 0, 1),
+                               getContainmentTo(containmentTarget, "containmentMulti1", 0, -1)) // TODO: move
+                .build();
+
+        EntityType containerRequired = createEntityWithNameAttribute("ContainerRequired", stringType, "containerRequiredName")
+                .withRelations(getContainmentTo(containmentTarget, "containmentRequired", 1, 1))
+                .build();
+
+        EntityType containerMulti = createEntityWithNameAttribute("ContainerMulti", stringType, "containerMultiName")
+                .withRelations(getContainmentTo(containmentTarget, "containmentOptional", 0, 1), // TODO: move
+                               getContainmentTo(containmentTarget, "containmentMulti", 0, -1))
+                .build();
+
+        containmentTarget.getRelations().addAll(List.of(
+                newOneWayRelationMemberBuilder()
+                        .withName("containerOptional")
+                        .withMemberType(DERIVED)
+                        .withLower(1).withUpper(1)
+                        .withTarget(containerOptional)
+                        .withRelationKind(ASSOCIATION)
+                        .withGetterExpression("self!container(" + getModelName() + "::ContainerOptional)")
+                        .build(),
+                newOneWayRelationMemberBuilder()
+                        .withName("containerMulti")
+                        .withMemberType(DERIVED)
+                        .withLower(1).withUpper(1)
+                        .withTarget(containerMulti)
+                        .withRelationKind(ASSOCIATION)
+                        .withGetterExpression("self!container(" + getModelName() + "::ContainerMulti)")
+                        .build()
+        ));
+
+        EntityType i1 = createEntityWithNameAttribute("I1", stringType, "i1Name").build();
+
+        EntityType c1 = createEntityWithNameAttribute("C1", stringType, "c1Name", containmentTarget)
+                .withRelations(getContainmentTo(i1, "i1Optional", 0, 1))
+                .build();
+        EntityType c2 = createEntityWithNameAttribute("C2", stringType, "c2Name", containmentTarget).build();
+
+        EntityType d1isC1 = createEntityWithNameAttribute("D1", stringType, "d1Name", c1)
+                .withRelations(getContainmentTo(i1, "i1Multi", 0, -1))
+                .build();
+        EntityType d2IsC1C2 = createEntityWithNameAttribute("D2", stringType, "d2Name", c1, c2).build();
+
+        EntityType related = createEntityWithNameAttribute("Related", stringType, "relatedName")
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("relation")
+                                       .withMemberType(STORED)
+                                       .withLower(1).withUpper(1)
+                                       .withRelationKind(ASSOCIATION)
+                                       .withTarget(containmentTarget)
+                                       .build(),
+                               newOneWayRelationMemberBuilder()
+                                       .withName("relationD1")
+                                       .withTarget(d1isC1)
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(1)
+                                       .withRelationKind(ASSOCIATION)
+                                       .build(),
+                               newOneWayRelationMemberBuilder()
+                                       .withName("multiRelation")
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(-1)
+                                       .withRelationKind(ASSOCIATION)
+                                       .withTarget(containmentTarget)
+                                       .build())
+                .build();
+
+        return newModelBuilder()
+                .withElements(stringType, containerOptional, containerMulti, containerRequired, containmentTarget, related, c1, c2, d1isC1, d2IsC1C2, i1)
+                .withName(getModelName())
+                .build();
+    }
+
+    private OneWayRelationMember getContainmentTo(EntityType target, String name, int lower, int upper) {
+        return newOneWayRelationMemberBuilder()
+                .withName(name)
+                .withTarget(target)
+                .withLower(lower).withUpper(upper)
+                .withMemberType(STORED)
+                .withRelationKind(COMPOSITION)
+                .build();
+    }
+
+    private EntityTypeBuilder createEntityWithNameAttribute(String entityName, Primitive stringType, String attributeName, EntityType... parents) {
+        EntityTypeBuilder entityTypeBuilder = newEntityTypeBuilder()
+                .withName(entityName)
+                .withAttributes(newDataMemberBuilder()
+                                        .withName(attributeName)
+                                        .withRequired(true)
+                                        .withDataType(stringType)
+                                        .withMemberType(STORED)
+                                        .build());
+        if (parents != null) {
+            entityTypeBuilder.withGeneralizations(Arrays.stream(parents).map(e -> newGeneralizationBuilder().withTarget(e).build()).collect(toList())).build();
+        }
+        EntityType entityType = entityTypeBuilder.build();
+        entityType.setMappedEntity(entityType);
+        return EntityTypeBuilder.use(entityType);
+    }
+
     @Test
     public void testContainmentCreatedBeforeContainer(JudoRuntimeFixture runtimeFixture) {
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
 
-        EClass container1Type = getClass("Container1");
-        EClass containmentType = getClass("Containment");
+        EClass containerOptionalType = getClass("ContainerOptional");
+        EClass containmentTargetType = getClass("ContainmentTarget");
         EClass c1Type = getClass("C1");
         EClass d1Type = getClass("D1");
         EClass d2Type = getClass("D2");
-        EReference containment1Of1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentContainment1".equals(r.getName())).findAny().orElseThrow();
-        final EReference containment1sOf1Reference = container1Type.getEAllReferences().stream().filter(r -> "ContainmentMultiContainment1".equals(r.getName())).findAny().orElseThrow();
-        UUID container1Id = create(runtimeFixture, container1Type, "Container1");
-        UUID containment1Id = create(runtimeFixture, containmentType, "C1");
-        UUID d1Id = create(runtimeFixture, d1Type, "D1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID d2Id = create(runtimeFixture, d2Type, "D1", "ContainmentName", "ContainmentName", "C1Name", "C1Name", "C2Name", "C2Name");
-        UUID containment5Id = create(runtimeFixture, containmentType, "C5", "C1Name", "C1Name");
 
-        UUID containment2Id = create(runtimeFixture, containmentType, "C1");
-        @SuppressWarnings("unused")
-        UUID container2Id = create(runtimeFixture, container1Type, "Container2", "ContainmentContainment1", runtimeFixture.getDao().getByIdentifier(getClass("Containment"), containment2Id).orElseThrow());
+        EReference containmentOptionalEReference = getReference(containerOptionalType, "containmentOptional");
+        EReference containmentMultiEReference = getReference(containerOptionalType, "containmentMulti");
 
-        runtimeFixture.getDao().setReference(containment1Of1Reference, container1Id, Collections.singleton(containment1Id));
-        runtimeFixture.getDao().setReference(containment1sOf1Reference, container1Id, Arrays.asList(containment1Id, containment5Id, d1Id, d2Id));
-        runtimeFixture.getDao().delete(d1Type, d1Id);
-        List<Payload> allContainers = runtimeFixture.getDao().getAllOf(container1Type);
-        log.warn("Containers: {}", allContainers.size());
-        log.debug("Child containments: {}", runtimeFixture.getDao().getAllOf(c1Type));
+        UUID containerOptionalId = dao.create(containerOptionalType, map("containerOptionalName", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID containmentTargetId = dao.create(containmentTargetType, map("containmentTargetName", "CT"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID d1Id = dao.create(d1Type, map(
+                "d1Name", "D1",
+                "c1Name", "C1_I",
+                "containmentTargetName", "CT_I"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID d2Id = dao.create(d2Type, map(
+                "d2Name", "D2",
+                "c1Name", "C1_I1",
+                "c2Name", "C2_I",
+                "containmentTargetName", "CT_I1"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID containmentTarget1Id = dao.create(containmentTargetType, map("containmentTargetName", "CT1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID containmentTarget2Id = dao.create(containmentTargetType, map("containmentTargetName", "CT2"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID containerOptionalId1 = dao.create(containerOptionalType, map(
+                "containerOptionalName", "CO",
+                "containmentOptional", dao.getByIdentifier(containmentTargetType, containmentTarget2Id).orElseThrow()
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        dao.setReference(containmentOptionalEReference, containerOptionalId, Collections.singleton(containmentTargetId));
+        dao.setReference(containmentMultiEReference, containerOptionalId, Arrays.asList(containmentTargetId, containmentTarget1Id, d1Id, d2Id));
+        dao.delete(d1Type, d1Id);
+
+        List<Payload> allContainers = dao.getAllOf(containerOptionalType);
+        log.debug("Containers: {}", allContainers);
+        log.debug("Child containments: {}", dao.getAllOf(c1Type));
     }
 
     @Test
     public void testContainmentInRelation(JudoRuntimeFixture runtimeFixture) {
+        EClass c1Type = getClass("C1");
+        EClass d1Type = getClass("D1");
+        EClass relatedType = getClass("Related");
+        EClass containerOptionalType = getClass("ContainerOptional");
+        EClass i1Type = getClass("I1");
 
-        UUID c1Id = create(runtimeFixture, getClass("C1"), "C1", "ContainmentName", "ContainmentName");
-        UUID d1Id = create(runtimeFixture, getClass("D1"), "C1", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID d1Id2 = create(runtimeFixture, getClass("D1"), "D12", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID d1Id3 = create(runtimeFixture, getClass("D1"), "D13", "ContainmentName", "ContainmentName", "C1Name", "C1Name");
-        UUID relatedId = create(runtimeFixture, getClass("Related"), "Related", "relation", runtimeFixture.getDao().getByIdentifier(getClass("D1"), d1Id).orElseThrow());
-        EReference relationRef = getReference(getClass("Related"), "relation");
-        runtimeFixture.getDao().setReference(relationRef, relatedId, Collections.singleton(d1Id));
-        EReference relationD1Ref = getReference(getClass("Related"), "relationD1");
-        runtimeFixture.getDao().setReference(relationD1Ref, relatedId, Collections.singleton(d1Id));
-        EReference multiRelationRef = getReference(getClass("Related"), "multiRelation");
-        runtimeFixture.getDao().setReference(multiRelationRef, relatedId, Arrays.asList(d1Id2, d1Id3));
-        UUID container1Id = create(runtimeFixture, getClass("Container1"), "Container1");
-        EReference containmentReference = getReference(getClass("Container1"), "ContainmentContainment1");
-        EReference multiContainmentReference = getReference(getClass("Container1"), "ContainmentMultiContainment1");
-        runtimeFixture.getDao().setReference(containmentReference, container1Id, Collections.singleton(d1Id));
-        runtimeFixture.getDao().setReference(multiContainmentReference, container1Id, Arrays.asList(d1Id2, d1Id3));
+        EReference relationRef = getReference(relatedType, "relation");
+        EReference relationD1Ref = getReference(relatedType, "relationD1");
+        EReference multiRelationRef = getReference(relatedType, "multiRelation");
+        EReference containmentOptionalEReference = getReference(containerOptionalType, "containmentOptional");
+        EReference containmentMultiEReference = getReference(containerOptionalType, "containmentMulti");
 
-        UUID i1Id = create(runtimeFixture, getClass("I1"), "I1");
-        UUID i12Id = create(runtimeFixture, getClass("I1"), "I12");
-        UUID i13Id = create(runtimeFixture, getClass("I1"), "I13");
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
 
-        runtimeFixture.getDao().update(getClass("D1"), Payload.map(
-                runtimeFixture.getIdProvider().getName(), d1Id,
-                "D1Name", "D1Name-Updated"
-        ), DAO.QueryCustomizer.<UUID>builder()
-                .mask(Collections.emptyMap())
-                .build());
+        UUID c1Id = dao.create(c1Type, map(
+                "c1Name", "C1",
+                "containmentTargetName", "CT_I"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        runtimeFixture.getDao().setReference(getReference(getClass("C1"), "I1Containment1"), c1Id, Arrays.asList(i1Id));
-        runtimeFixture.getDao().setReference(getReference(getClass("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
-        runtimeFixture.getDao().setReference(getReference(getClass("D1"), "I1MultiContainment1"), d1Id, Arrays.asList(i12Id, i13Id));
+        UUID d1Id = dao.create(d1Type, map(
+                "d1Name", "D1",
+                "c1Name", "C1_I",
+                "containmentTargetName", "CT_I1"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        Payload d1Result = runtimeFixture.getDao().getNavigationResultAt(relatedId, relationD1Ref).get(0);
-        log.debug("Containments as relation: {} ", runtimeFixture.getDao().getNavigationResultAt(relatedId, relationRef));
+        UUID d1Id1 = dao.create(d1Type, map(
+                "d1Name", "D11",
+                "c1Name", "C1_I1",
+                "containmentTargetName", "CT_I2"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID d1Id2 = dao.create(d1Type, map(
+                "d1Name", "D12",
+                "c1Name", "C1_I2",
+                "containmentTargetName", "CT_I3"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        UUID relatedId = dao.create(relatedType, map(
+                "relatedName", "R",
+                "relation", dao.getByIdentifier(d1Type, d1Id).orElseThrow()
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        dao.setReference(relationRef, relatedId, Collections.singleton(d1Id));
+        dao.setReference(relationD1Ref, relatedId, Collections.singleton(d1Id));
+        dao.setReference(multiRelationRef, relatedId, Arrays.asList(d1Id1, d1Id2));
+
+        UUID containerOptionalId = dao.create(containerOptionalType, map("containerOptionalName", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        dao.setReference(containmentOptionalEReference, containerOptionalId, Collections.singleton(d1Id));
+        dao.setReference(containmentMultiEReference, containerOptionalId, Arrays.asList(d1Id1, d1Id2));
+
+        UUID i1Id = dao.create(i1Type, map("i1Name", "I1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID i1Id1 = dao.create(i1Type, map("i1Name", "I11"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID i1Id2 = dao.create(i1Type, map("i1Name", "I12"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        dao.update(d1Type, map(
+                idName, d1Id,
+                "d1Name", "D1Name-Updated"
+        ), DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build());
+
+        dao.setReference(getReference(c1Type, "i1Optional"), c1Id, Arrays.asList(i1Id));
+        dao.setReference(getReference(d1Type, "i1Multi"), d1Id, Arrays.asList(i1Id1, i1Id2));
+        dao.setReference(getReference(d1Type, "i1Multi"), d1Id, Arrays.asList(i1Id1, i1Id2));
+
+        Payload d1Result = dao.getNavigationResultAt(relatedId, relationD1Ref).get(0);
+        log.debug("Containments as relation: {} ", dao.getNavigationResultAt(relatedId, relationRef));
         log.debug("D1 containment as relation: {} ", d1Result);
-        assertThat(d1Result.getAs(String.class, "D1Name"), is("D1Name-Updated"));
-    }
-
-    private UUID create(JudoRuntimeFixture runtimeFixture, EClass type, String name, Object... customKeyValuePairs) {
-        Map<String, Object> payloadMap = new HashMap<>();
-        payloadMap.put(type.getName() + "Name", name);
-        for (int i = 0; i < customKeyValuePairs.length; i += 2) {
-            payloadMap.put((String) customKeyValuePairs[i], customKeyValuePairs[i + 1]);
-        }
-        Payload container1 = runtimeFixture.getDao().create(type, Payload.asPayload(payloadMap), DAO.QueryCustomizer.<UUID>builder()
-                .mask(Collections.emptyMap())
-                .build());
-        return container1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-    }
-
-    private UUID createNavigation(JudoRuntimeFixture runtimeFixture, UUID container1Id, EReference reference, String name) {
-        Payload containment = runtimeFixture.getDao().createNavigationInstanceAt(container1Id, reference, map(
-                        reference.getEType().getName() + "Name", name,
-                        REFERENCE_ID, name
-                ),
-                DAO.QueryCustomizer.<UUID>builder()
-                        .mask(Collections.emptyMap())
-                        .build()
-        );
-        assertThat(containment.getAs(String.class, REFERENCE_ID), is(name));
-        return containment.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        assertThat(d1Result.getAs(String.class, "d1Name"), is("D1Name-Updated"));
     }
 
     @Test
@@ -640,11 +653,38 @@ public class ContainmentTest {
 
     }
 
-    EClass getClass(String className){
-        return runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + className).orElseThrow();
+    private EClass getClass(String entityName){
+        return runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + entityName).orElseThrow();
     }
 
-    EReference getReference(EClass type,String referenceName){
+    private EReference getReference(EClass type, String referenceName){
         return type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
     }
+
+    private UUID create(JudoRuntimeFixture runtimeFixture, EClass type, String name, Object... customKeyValuePairs) {
+        Map<String, Object> payloadMap = new HashMap<>();
+        payloadMap.put(type.getName() + "Name", name);
+        for (int i = 0; i < customKeyValuePairs.length; i += 2) {
+            payloadMap.put((String) customKeyValuePairs[i], customKeyValuePairs[i + 1]);
+        }
+        Payload container1 = runtimeFixture.getDao().create(type, Payload.asPayload(payloadMap), DAO.QueryCustomizer.<UUID>builder()
+                                                                                                                    .mask(Collections.emptyMap())
+                                                                                                                    .build());
+        return container1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+    }
+
+    private UUID createNavigation(JudoRuntimeFixture runtimeFixture, UUID container1Id, EReference reference, String name) {
+        Payload containment = runtimeFixture.getDao().createNavigationInstanceAt(container1Id, reference, map(
+                                                                                         reference.getEType().getName() + "Name", name,
+                                                                                         REFERENCE_ID, name
+                                                                                 ),
+                                                                                 DAO.QueryCustomizer.<UUID>builder()
+                                                                                                    .mask(Collections.emptyMap())
+                                                                                                    .build()
+        );
+        assertThat(containment.getAs(String.class, REFERENCE_ID), is(name));
+        return containment.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+    }
+
+
 }
