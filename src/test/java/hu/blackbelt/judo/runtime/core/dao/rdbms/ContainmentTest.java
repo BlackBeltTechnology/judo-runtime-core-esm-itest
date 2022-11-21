@@ -612,7 +612,7 @@ public class ContainmentTest {
                 DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         //TODO : JNG-4285
-//        assertThrows(RuntimeException.class, () -> dao.addReferences(containmentMultiReference, container3ID, Collections.singleton(containment4ID)));
+        assertThrows(RuntimeException.class, () -> dao.addReferences(containmentMultiReference, container3ID, Collections.singleton(containment4ID)));
         assertFalse(dao.getNavigationResultAt(container3ID, containmentMultiReference).stream().map(c->c.getAs(idType,idName)).collect(toList()).contains(containment4ID));
 
         //4# Create additional
@@ -663,8 +663,8 @@ public class ContainmentTest {
         Set<UUID> collectContainer3BeforeSet = dao.getNavigationResultAt(container3ID, containmentMultiReference).stream().map(c -> c.getAs(idType, idName)).collect(Collectors.toSet());
 
         // TODO : JNG-4285
-//        assertThrows(RuntimeException.class,
-//                () -> dao.setReference(containmentMultiReference, container3ID, List.of(List6ID, List7ID, List8ID)));
+        assertThrows(RuntimeException.class,
+                () -> dao.setReference(containmentMultiReference, container3ID, List.of(List6ID, List7ID, List8ID)));
 
         Set<UUID> collectContainer3AfterSet = dao.getNavigationResultAt(container3ID, containmentMultiReference).stream().map(c -> c.getAs(idType, idName)).collect(Collectors.toSet());
         assertEquals(collectContainer3BeforeSet, collectContainer3AfterSet);
