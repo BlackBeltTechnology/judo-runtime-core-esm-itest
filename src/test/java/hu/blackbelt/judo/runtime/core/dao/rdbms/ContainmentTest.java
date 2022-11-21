@@ -40,7 +40,6 @@ public class ContainmentTest {
 
     public static final String MODEL_NAME = "C";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
-    public static final String REFERENCE_ID = "__referenceId";
 
     private JudoRuntimeFixture runtimeFixture;
 
@@ -322,45 +321,37 @@ public class ContainmentTest {
         String idName = idProvider.getName();
 
         UUID container1Id = dao.create(container1Type, map(
-                "container1Name", "CRO",
-                REFERENCE_ID, "CRO"
+                "container1Name", "CRO"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID container2Id = dao.create(container3Type, map("container3Name", "CRM"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment1Id = dao.createNavigationInstanceAt(container1Id, containmentOptionalOfContainer1, map(
-                "containmentTargetName", "C1",
-                REFERENCE_ID, "C1"
+                "containmentTargetName", "C1"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment5Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
-                "containmentTargetName", "C5",
-                REFERENCE_ID, "C5"
+                "containmentTargetName", "C5"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment6Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
-                "containmentTargetName", "C6",
-                REFERENCE_ID, "C6"
+                "containmentTargetName", "C6"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment2Id = dao.createNavigationInstanceAt(container1Id, containmentOptional1OfContainer1, map(
-                "containmentTargetName", "C2",
-                REFERENCE_ID, "C2"
+                "containmentTargetName", "C2"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment7Id = dao.createNavigationInstanceAt(container1Id, containmentMulti1OfContainer1, map(
-                "containmentTargetName", "C7",
-                REFERENCE_ID, "C7"
+                "containmentTargetName", "C7"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment3Id = dao.createNavigationInstanceAt(container2Id, containmentOptionalOfContainer3, map(
-                "containmentTargetName", "C3",
-                REFERENCE_ID, "C3"
+                "containmentTargetName", "C3"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment8Id = dao.createNavigationInstanceAt(container2Id, containmentMultiOfContainer3, map(
-                "containmentTargetName", "C8",
-                REFERENCE_ID, "C8"
+                "containmentTargetName", "C8"
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         UUID containment4Id = dao.create(containmentTargetType, map("containmentTargetName", "C4"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
@@ -701,20 +692,6 @@ public class ContainmentTest {
                                                                                                                     .mask(Collections.emptyMap())
                                                                                                                     .build());
         return container1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-    }
-
-    @Deprecated
-    private UUID createNavigation(JudoRuntimeFixture runtimeFixture, UUID container1Id, EReference reference, String name) {
-        Payload containment = runtimeFixture.getDao().createNavigationInstanceAt(container1Id, reference, map(
-                                                                                         reference.getEType().getName() + "Name", name,
-                                                                                         REFERENCE_ID, name
-                                                                                 ),
-                                                                                 DAO.QueryCustomizer.<UUID>builder()
-                                                                                                    .mask(Collections.emptyMap())
-                                                                                                    .build()
-        );
-        assertThat(containment.getAs(String.class, REFERENCE_ID), is(name));
-        return containment.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
     }
 
 }
