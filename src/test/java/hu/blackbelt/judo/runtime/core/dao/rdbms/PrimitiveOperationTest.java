@@ -930,6 +930,34 @@ public class PrimitiveOperationTest {
         assertNull(result.get("absUndefined"));
     }
 
+
+    @Test
+    void testNumericOperations2(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
+        modelBuilder.addEntity(ENTITY_NAME)
+                    .withAttribute("Integer", "one")
+                    .withAttribute("Integer", "ten")
+                    .withAttribute("Integer", "undefined")
+                    .withAttribute("Double", "doubleUndefined")
+
+//                .withProperty("Integer", "i_35p2", "35 / 2") // Integer x DecimalArithmeticExpression
+                .withProperty("Integer", "i_35p2", "35 div 2")
+                .withProperty("Double", "d_35p2", "35.0 / 2")
+        ;
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(modelBuilder.build(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+        Payload result = runtimeFixture.getDao().create(
+                runtimeFixture.getAsmClass(FQNAME),
+                Payload.map(
+                        "one", "1",
+                        "ten", "10"
+                ),
+                null
+        );
+    }
+
     @Test
     void testSetNullValueRemovedFromPayload(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
