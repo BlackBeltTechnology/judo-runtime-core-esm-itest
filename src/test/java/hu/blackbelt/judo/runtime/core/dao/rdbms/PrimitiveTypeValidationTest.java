@@ -18,7 +18,6 @@ import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-
 import java.lang.Class;
 import java.util.UUID;
 
@@ -254,7 +253,7 @@ public class PrimitiveTypeValidationTest {
         EntityType timesTampValidatorEntity = newEntityTypeBuilder()
                 .withName("TimestampValidatorEntity")
                 .withAttributes(newDataMemberBuilder()
-                        .withName("timestampAtt")
+                        .withName("timestampAttr")
                         .withDataType(timesTampType)
                         .withMemberType(MemberType.STORED)
                         .build())
@@ -269,13 +268,13 @@ public class PrimitiveTypeValidationTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        EClass timesTampValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimestampValidatorEntity").orElseThrow();
+        EClass timestampValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimestampValidatorEntity").orElseThrow();
 
         DAO<UUID> dao = runtimeFixture.getDao();
-        PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2020-02-18T10:11:12Z"), DAO.QueryCustomizer.<UUID>builder().build()));
 
     }
 }
