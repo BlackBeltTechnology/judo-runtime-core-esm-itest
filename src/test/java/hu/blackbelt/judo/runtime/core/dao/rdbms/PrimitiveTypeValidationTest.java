@@ -248,15 +248,15 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
-    public void testTheValidTimestampsFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testValidTimestampFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
-        TimestampType timesTampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
+        TimestampType timestampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
 
         EntityType timesTampValidatorEntity = newEntityTypeBuilder()
                 .withName("TimestampValidatorEntity")
                 .withAttributes(newDataMemberBuilder()
                         .withName("timestampAttr")
-                        .withDataType(timesTampType)
+                        .withDataType(timestampType)
                         .withMemberType(MemberType.STORED)
                         .build())
                 .build();
@@ -264,7 +264,7 @@ public class PrimitiveTypeValidationTest {
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(timesTampType, timesTampValidatorEntity)
+                .withElements(timestampType, timesTampValidatorEntity)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
