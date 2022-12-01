@@ -19,6 +19,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import java.lang.Class;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -274,21 +276,88 @@ public class PrimitiveTypeValidationTest {
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11:12Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+        Payload timestampValidatorEntityPalyload;
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11:00Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11:12Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 11, 12, 0, ZoneOffset.UTC),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11:00Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02.8709Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"), DAO.QueryCustomizer.<UUID>builder().build()));
-
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-05T10:01:02-12:00"), DAO.QueryCustomizer.<UUID>builder().build()));
-
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02.432+14:00"), DAO.QueryCustomizer.<UUID>builder().build()));
-
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-05T10:01:02.432-12:00"), DAO.QueryCustomizer.<UUID>builder().build()));
-
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02.8709Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 1, 2, 870900000, ZoneOffset.UTC),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build())
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 1, 2, 0, ZoneOffset.ofHours(14)),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-05T10:01:02-12:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 5, 10, 1, 2, 0, ZoneOffset.ofHours(-12)),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02.432+14:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 1, 10, 1, 2, 432000000, ZoneOffset.ofHours(14)),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-05T10:01:02.432-12:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        assertEquals(OffsetDateTime.of(
+                        2022, 12, 5, 10, 1, 2, 432000000, ZoneOffset.ofHours(-12)),
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr"));
     }
 }
