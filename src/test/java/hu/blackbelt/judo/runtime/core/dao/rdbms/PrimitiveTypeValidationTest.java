@@ -246,7 +246,7 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
-    public void testValidate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testTheValidTimestampsFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
         TimestampType timesTampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
 
