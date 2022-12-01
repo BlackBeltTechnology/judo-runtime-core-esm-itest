@@ -246,7 +246,7 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
-    public void testValidationOfTimestampValues(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testValidate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
         TimestampType timesTampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
 
@@ -274,7 +274,21 @@ public class PrimitiveTypeValidationTest {
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
-        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2020-02-18T10:11:12Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11:12Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11:00Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:11Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02.8709Z"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-05T10:01:02-12:00"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-01T10:01:02.432+14:00"), DAO.QueryCustomizer.<UUID>builder().build()));
+
+        assertDoesNotThrow(() -> dao.create(timestampValidatorEntityEClass, Payload.map("timestampAttr", "2022-12-05T10:01:02.432-12:00"), DAO.QueryCustomizer.<UUID>builder().build()));
 
     }
 }
