@@ -676,6 +676,36 @@ public class ContainmentTest {
 
     }
 
+    @Test
+    @Disabled
+    public void testCopyOnCompositionAttribute(JudoRuntimeFixture runtimeFixture) {
+
+        EClass container1Type = getClass("Container1");
+        EClass containmentType = getClass("ContainmentTarget");
+        EReference containmentReference = getReference(container1Type, "containmentOptional");
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        UUID container1ID = dao.create(
+                container1Type,
+                map("container1Name", "container3Name"),
+                DAO.QueryCustomizer.<UUID>builder().build()
+        ).getAs(idType, idName);
+        assertEquals(1, dao.getAllOf(container1Type).size());
+
+        UUID containment1ID = dao.create(containmentType,
+                map("containmentTargetName", "containment1"),
+                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        dao.setReference(containmentReference,container1ID,Collections.singleton(containment1ID));
+        //TODO-JNG-4317
+        assertNotEquals(containment1ID,dao.getNavigationResultAt(container1ID,containmentReference).get(0).getAs(idType,idName));
+
+    }
+
+
     private EClass getClass(String entityName) {
         return runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + entityName).orElseThrow();
     }
