@@ -699,9 +699,9 @@ public class ContainmentTest {
                 map("containmentTargetName", "containment1"),
                 DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        dao.setReference(containmentReference,container1ID,Collections.singleton(containment1ID));
+        dao.setReference(containmentReference, container1ID, Collections.singleton(containment1ID));
         //TODO-JNG-4317
-        assertNotEquals(containment1ID,dao.getNavigationResultAt(container1ID,containmentReference).get(0).getAs(idType,idName));
+        assertNotEquals(containment1ID, dao.getNavigationResultAt(container1ID, containmentReference).get(0).getAs(idType, idName));
 
     }
 
