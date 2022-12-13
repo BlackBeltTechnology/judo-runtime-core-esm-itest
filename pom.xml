@@ -48,11 +48,11 @@
 
         <!-- Model versions -->
         <judo-runtime-core-version>1.0.6.20221209_042130_d63f3a72_develop</judo-runtime-core-version>
-        <judo-meta-esm-version>1.1.1.20221209_152156_c8222819_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.1.1.20221212_161312_094cdd8d_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.2.4.20221208_130618_fd953c86_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.1.20221123_202808_6edad824_develop</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20221210_041816_c1c1456f_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20221213_041724_cfe64126_develop</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
