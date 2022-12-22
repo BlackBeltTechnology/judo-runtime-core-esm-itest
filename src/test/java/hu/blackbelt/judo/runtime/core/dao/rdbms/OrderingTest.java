@@ -550,6 +550,28 @@ public class OrderingTest {
                      watches1to2.stream().map(p -> (String)p.get("name")).collect(Collectors.toList()));
         assertEquals(Arrays.asList("omega", "rolex"),
                      watches3to4.stream().map(p -> (String)p.get("name")).collect(Collectors.toList()));
+
+
+        List<Payload> watches3to4WithOffset = runtimeFixture.getDao()
+                .search(watchEClass,
+                        DAO.QueryCustomizer.<UUID>builder()
+                                .orderBy(DAO.OrderBy.builder()
+                                        .attribute(time)
+                                        .descending(false)
+                                        .build())
+                                .seek(DAO.Seek.builder()
+                                        .limit(2)
+                                        .offset(2)
+                                        .build())
+                                .build());
+        log.debug(watches3to4WithOffset.stream().map(p -> {
+            OffsetDateTime offsetDateTime = p.getAs(OffsetDateTime.class, "time");
+            return "[" + p.getAs(String.class, "name") + " - " + offsetDateTime + " (nano: " + offsetDateTime.getNano() + ")]";
+        }).collect(Collectors.joining(", ")));
+
+        assertEquals(Arrays.asList("omega", "rolex"),
+                watches3to4WithOffset.stream().map(p -> (String)p.get("name")).collect(Collectors.toList()));
+
     }
 
 }

@@ -26,9 +26,7 @@ import hu.blackbelt.judo.runtime.core.DataTypeManager;
 import hu.blackbelt.judo.runtime.core.MetricsCollector;
 import hu.blackbelt.judo.runtime.core.bootstrap.JudoDefaultModule;
 import hu.blackbelt.judo.runtime.core.bootstrap.JudoModelLoader;
-import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbDatasourceWrapperModule;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.hsqldb.JudoHsqldbModules;
-import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.postgresql.JudoPostgresqlDatasourceWrapperModule;
 import hu.blackbelt.judo.runtime.core.bootstrap.dao.rdbms.postgresql.JudoPostgresqlModules;
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.*;
@@ -51,8 +49,12 @@ import org.eclipse.emf.common.util.*;
 import org.eclipse.emf.ecore.*;
 import org.junit.jupiter.api.Assertions;
 import org.slf4j.bridge.SLF4JBridgeHandler;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import uk.org.lidalia.sysoutslf4j.context.SysOutOverSLF4J;
 
+import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
 import java.lang.reflect.InvocationTargetException;
@@ -126,6 +128,10 @@ public class JudoRuntimeFixture {
     @SuppressWarnings("rawtypes")
 	@Inject
     DAO dao;
+
+    @Inject
+    @Getter
+    PayloadValidator payloadValidator;
 
     @Inject
     @Getter
@@ -262,16 +268,24 @@ public class JudoRuntimeFixture {
                     modelDirectory,
                     Collections.singletonList(rdbmsDatasourceFixture.getDialect()));
 
+            Module datasourceModule = new AbstractModule() {
+                @Override
+                public void configure() {
+                    binder().bind(DataSource.class).toInstance(rdbmsDatasourceFixture.getDataSource());
+                    binder().bind(PlatformTransactionManager.class).toInstance(rdbmsDatasourceFixture.getTransactionManager());
+                }
+            };
+
             if (rdbmsDatasourceFixture.getDialect().equals("hsqldb")) {
                 dialect = new HsqldbDialect();
             	databaseModule = Modules
             			.override(JudoHsqldbModules.builder().build())
-            			.with(new JudoHsqldbDatasourceWrapperModule(rdbmsDatasourceFixture.getDataSource(), rdbmsDatasourceFixture.getTransactionManager()));
+            			.with(datasourceModule);
             } else if (rdbmsDatasourceFixture.getDialect().equals("postgresql")) {
                 dialect = new HsqldbDialect();
             	databaseModule = Modules
             			.override(JudoPostgresqlModules.builder().build())
-            			.with(new JudoPostgresqlDatasourceWrapperModule(rdbmsDatasourceFixture.getDataSource(), rdbmsDatasourceFixture.getTransactionManager()));
+            			.with(datasourceModule);
             } else {
                 throw new IllegalArgumentException("Unknown dialect: " + rdbmsDatasourceFixture.getDialect());
             }
@@ -318,6 +332,7 @@ public class JudoRuntimeFixture {
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
 
             injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
+            this.initialized = true;
 
             final EMap<EOperation, Function<Payload, Payload>> scripts = new BasicEMap<>();
 
@@ -408,14 +423,15 @@ public class JudoRuntimeFixture {
                         });
             }
             getDispatcherFunctionProvider().getScriptFunctions().putAll(scripts);
-            this.initialized = true;
         } catch (Exception e) {
             log.error("Exception in RdbmDaoFixture.init: ", e);
         }
     }
 
     public void dropDatabase() {
-        simpleLiquibaseExecutor.dropDatabase(rdbmsDatasourceFixture.dataSource, liquibaseModel);
+        if (simpleLiquibaseExecutor != null && rdbmsDatasourceFixture.dataSource != null && liquibaseModel != null) {
+            simpleLiquibaseExecutor.dropDatabase(rdbmsDatasourceFixture.dataSource, liquibaseModel);
+        }
     }
 
 
@@ -489,18 +505,18 @@ public class JudoRuntimeFixture {
     }
 
     @SneakyThrows
-    public void beginTransaction() {
-        getRdbmsDatasourceFixture().getTransactionManager().begin();
+    public TransactionStatus beginTransaction() {
+        return getRdbmsDatasourceFixture().getTransactionManager().getTransaction(new DefaultTransactionDefinition());
     }
 
     @SneakyThrows
-    public void commitTransaction() {
-        getRdbmsDatasourceFixture().getTransactionManager().commit();
+    public void commitTransaction(TransactionStatus transactionStatus) {
+        getRdbmsDatasourceFixture().getTransactionManager().commit(transactionStatus);
     }
 
     @SneakyThrows
-    public void rollbackTransaction() {
-        getRdbmsDatasourceFixture().getTransactionManager().rollback();
+    public void rollbackTransaction(TransactionStatus transactionStatus) {
+        getRdbmsDatasourceFixture().getTransactionManager().rollback(transactionStatus);
     }
 
     private static Collection<File> listjavaFileTree(File dir) {
