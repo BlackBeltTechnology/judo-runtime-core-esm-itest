@@ -1,6 +1,6 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
@@ -12,9 +12,11 @@ import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.Class;
 import java.math.BigDecimal;
 import java.time.*;
 import java.util.UUID;
@@ -618,7 +620,7 @@ public class PrimitiveOperationTest {
 //                                          .withMemberType(DERIVED)
 //                                          .withLower(0).withUpper(1)
 //                                          .withGetterExpression("Tester!any()")
-//                                          .withRelationKind(RelationKind.ASSOCIATION)
+//                                          .withRelationKind(RelationKind.AGGREGATION)
 //                                          .build());
 
         hu.blackbelt.judo.meta.esm.namespace.Model model =
@@ -630,15 +632,22 @@ public class PrimitiveOperationTest {
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        Payload result = runtimeFixture.getDao().create(
-                runtimeFixture.getAsmClass("M." + DTO + ".Tester"),
-                Payload.map(
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass testerEClass = runtimeFixture.getAsmClass("M." + DTO + ".Tester");
+
+        Payload testerInstance = dao.create(
+                testerEClass, Payload.map(
                         "name", "apple"
                 ), null
         );
 
         //like
-        assertTrue((Boolean) result.get("like"));
+        assertTrue((Boolean) testerInstance.get("like"));
     }
 
     @Test
