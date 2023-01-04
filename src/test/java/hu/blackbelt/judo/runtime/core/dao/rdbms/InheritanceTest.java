@@ -1,15 +1,11 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
@@ -17,12 +13,18 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.UUID;
+
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -52,7 +54,7 @@ public class InheritanceTest {
                 .withAttributes(newDataMemberBuilder()
                         .withName("name")
                         .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity)).build();
@@ -70,8 +72,8 @@ public class InheritanceTest {
                         .withName("manufacturer")
                         .withLower(0).withUpper(1)
                         .withTarget(company)
-                        .withRelationKind(RelationKind.ASSOCIATION)
-                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(ASSOCIATION)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(vehicle).withMapping(newMappingBuilder().withTarget(vehicle)).build();
@@ -82,7 +84,7 @@ public class InheritanceTest {
                 .withAttributes(newDataMemberBuilder()
                         .withName("licensePlate")
                         .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(car).withMapping(newMappingBuilder().withTarget(car)).build();
@@ -100,8 +102,8 @@ public class InheritanceTest {
                         .withName("car")
                         .withLower(0).withUpper(1)
                         .withTarget(car)
-                        .withRelationKind(RelationKind.ASSOCIATION)
-                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(ASSOCIATION)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(person).withMapping(newMappingBuilder().withTarget(person)).build();
@@ -139,4 +141,74 @@ public class InheritanceTest {
         log.debug("Person1: {}", person1);
         assertThat(person1.get("carInfo"), equalTo("ABC-123 BMW"));
     }
+
+    @Test
+    void testFamily(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        EntityType parent = newEntityTypeBuilder()
+                .withName("Parent")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withMemberType(STORED)
+                                        .withDataType(stringType)
+                                        .build())
+                .build();
+        parent.setMappedEntity(parent);
+
+        EntityType child = newEntityTypeBuilder()
+                .withName("Child")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parent).build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("parent")
+                                       .withTarget(parent)
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(1)
+                                       .withRelationKind(ASSOCIATION)
+                                       .build())
+                .build();
+        child.setMappedEntity(child);
+
+        child.getRelations().add(newOneWayRelationMemberBuilder()
+                                         .withName("asChildType")
+                                         .withTarget(child)
+                                         .withMemberType(DERIVED)
+                                         .withLower(0).withUpper(1)
+                                         .withRelationKind(AGGREGATION)
+                                         .withGetterExpression("self.parent!asType(Child)")
+                                         .build());
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, parent, child)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass parentEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Parent");
+        EClass childEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Child");
+
+        UUID c1ID = dao.create(childEClass, Payload.map(
+                "name", "C1"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload c2Payload = dao.create(childEClass, Payload.map(
+                "name", "C2",
+                "parent", Payload.map(idName, c1ID)
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload parentPayload = c2Payload.getAsPayload("asChildType");
+        assertNotNull(parentPayload);
+        assertEquals(c1ID, parentPayload.getAs(idType, idName));
+        assertEquals("C1", parentPayload.getAs(String.class, "name"));
+    }
+
 }
