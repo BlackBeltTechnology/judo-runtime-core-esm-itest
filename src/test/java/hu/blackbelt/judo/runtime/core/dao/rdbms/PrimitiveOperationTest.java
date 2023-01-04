@@ -35,8 +35,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(JudoRuntimeExtension.class)
 public class PrimitiveOperationTest {
     public static final String ENTITY_NAME = "Entity";
-    public static final String DTO = "_default_transferobjecttypes";
-    public static final String FQNAME = "demo." + DTO + ".entities." + ENTITY_NAME;
+    public static final String MODEL_NAME = "demo";
+    public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
+    public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
 
     @AfterEach
     void purgeDatabase(JudoRuntimeFixture runtimeFixture) {
@@ -595,6 +596,17 @@ public class PrimitiveOperationTest {
         StringType stringType = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
         BooleanType booleanType = TypeBuilders.newBooleanTypeBuilder().withName("Boolean").build();
 
+        EntityType helper = newEntityTypeBuilder()
+                .withName("Helper")
+                .withAttributes(newDataMemberBuilder()
+                                .withName("name")
+                                .withRequired(true)
+                                .withMemberType(STORED)
+                                .withDataType(stringType)
+                                .build())
+                .build();
+        helper.setMappedEntity(helper);
+
         EntityType tester = newEntityTypeBuilder()
                 .withName("Tester")
                 .withAttributes(
@@ -607,8 +619,8 @@ public class PrimitiveOperationTest {
                         , newDataMemberBuilder()
                                         .withName("like")
                                         .withMemberType(DERIVED)
-//                                        .withDataType(booleanType).withGetterExpression("Tester!any().name!like('%pl_')")
-                                        .withDataType(stringType).withGetterExpression("Tester!any().name")
+                                        .withDataType(booleanType).withGetterExpression("Helper!any().name!like('%pl_')")
+//                                        .withDataType(stringType).withGetterExpression("Helper!any().name")
                                         .build()
                 )
                 .build();
@@ -616,17 +628,17 @@ public class PrimitiveOperationTest {
 
 //        tester.getRelations().add(newOneWayRelationMemberBuilder()
 //                                          .withName("likee")
-//                                          .withTarget(tester)
+//                                          .withTarget(helper)
 //                                          .withMemberType(DERIVED)
 //                                          .withLower(0).withUpper(1)
-//                                          .withGetterExpression("Tester!any()")
+//                                          .withGetterExpression("Helper!any()")
 //                                          .withRelationKind(RelationKind.AGGREGATION)
 //                                          .build());
 
         hu.blackbelt.judo.meta.esm.namespace.Model model =
                 ModelBuilder.create()
-                            .withName("M")
-                            .withElements(tester, stringType, booleanType)
+                            .withName(MODEL_NAME)
+                            .withElements(helper, tester, stringType, booleanType)
                             .build();
 
         runtimeFixture.setValidateModels(true);
@@ -638,13 +650,16 @@ public class PrimitiveOperationTest {
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
-        EClass testerEClass = runtimeFixture.getAsmClass("M." + DTO + ".Tester");
+        EClass helperEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Helper");
+        EClass testerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Tester");
 
-        Payload testerInstance = dao.create(
-                testerEClass, Payload.map(
-                        "name", "apple"
-                ), null
-        );
+        dao.create(helperEClass, Payload.map(
+                "name", "apple"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload testerInstance = dao.create(testerEClass, Payload.map(
+                "name", "t"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
 
         //like
         assertTrue((Boolean) testerInstance.get("like"));
