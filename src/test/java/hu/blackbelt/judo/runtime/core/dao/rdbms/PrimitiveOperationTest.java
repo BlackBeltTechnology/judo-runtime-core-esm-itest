@@ -12,6 +12,7 @@ import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -19,6 +20,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.lang.Class;
 import java.math.BigDecimal;
 import java.time.*;
+import java.util.List;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
@@ -599,11 +601,11 @@ public class PrimitiveOperationTest {
         EntityType helper = newEntityTypeBuilder()
                 .withName("Helper")
                 .withAttributes(newDataMemberBuilder()
-                                .withName("name")
-                                .withRequired(true)
-                                .withMemberType(STORED)
-                                .withDataType(stringType)
-                                .build())
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withMemberType(STORED)
+                                        .withDataType(stringType)
+                                        .build())
                 .build();
         helper.setMappedEntity(helper);
 
@@ -611,29 +613,28 @@ public class PrimitiveOperationTest {
                 .withName("Tester")
                 .withAttributes(
                         newDataMemberBuilder()
-                                        .withName("name")
-                                        .withRequired(true)
-                                        .withMemberType(STORED)
-                                        .withDataType(stringType)
-                                        .build()
-                        , newDataMemberBuilder()
-                                        .withName("like")
-                                        .withMemberType(DERIVED)
-                                        .withDataType(booleanType).withGetterExpression("Helper!any().name!like('%pl_')")
-//                                        .withDataType(stringType).withGetterExpression("Helper!any().name")
-                                        .build()
+                                .withName("name")
+                                .withRequired(true)
+                                .withMemberType(STORED)
+                                .withDataType(stringType)
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("like")
+                                .withMemberType(DERIVED)
+                                .withDataType(booleanType).withGetterExpression("Helper!any().name!like('%pl_')")
+                                .build()
                 )
                 .build();
         tester.setMappedEntity(tester);
 
-//        tester.getRelations().add(newOneWayRelationMemberBuilder()
-//                                          .withName("likee")
-//                                          .withTarget(helper)
-//                                          .withMemberType(DERIVED)
-//                                          .withLower(0).withUpper(1)
-//                                          .withGetterExpression("Helper!any()")
-//                                          .withRelationKind(RelationKind.AGGREGATION)
-//                                          .build());
+        tester.getRelations().add(newOneWayRelationMemberBuilder()
+                                          .withName("helperAny")
+                                          .withTarget(helper)
+                                          .withMemberType(DERIVED)
+                                          .withLower(0).withUpper(1)
+                                          .withGetterExpression("Helper!any()")
+                                          .withRelationKind(RelationKind.AGGREGATION)
+                                          .build());
 
         hu.blackbelt.judo.meta.esm.namespace.Model model =
                 ModelBuilder.create()
@@ -652,17 +653,22 @@ public class PrimitiveOperationTest {
 
         EClass helperEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Helper");
         EClass testerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Tester");
+        EReference likeeEReference = testerEClass.getEReferences().stream().filter(r -> r.getName().equals("helperAny")).findAny().orElseThrow();
 
-        dao.create(helperEClass, Payload.map(
+        UUID helperId = dao.create(helperEClass, Payload.map(
                 "name", "apple"
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         Payload testerInstance = dao.create(testerEClass, Payload.map(
                 "name", "t"
         ), DAO.QueryCustomizer.<UUID>builder().build());
+        UUID testerID = testerInstance.getAs(idType, idName);
 
-        //like
-        assertTrue((Boolean) testerInstance.get("like"));
+        List<Payload> navigationResultAt = dao.getNavigationResultAt(testerID, likeeEReference);
+        assertEquals(1, navigationResultAt.size());
+        assertEquals(helperId, navigationResultAt.get(0).getAs(idType, idName));
+
+        assertTrue(testerInstance.getAs(Boolean.class, "like"));
     }
 
     @Test
