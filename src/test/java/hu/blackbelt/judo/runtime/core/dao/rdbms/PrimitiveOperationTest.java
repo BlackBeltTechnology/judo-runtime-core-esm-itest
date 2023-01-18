@@ -1,32 +1,31 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
-import hu.blackbelt.judo.meta.esm.type.EnumerationType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.Class;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
+import java.util.List;
 import java.util.UUID;
 
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
@@ -38,7 +37,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(JudoRuntimeExtension.class)
 public class PrimitiveOperationTest {
     public static final String ENTITY_NAME = "Entity";
-    public static final String FQNAME = "demo._default_transferobjecttypes.entities." + ENTITY_NAME;
+    public static final String MODEL_NAME = "demo";
+    public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
+    public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
 
     @AfterEach
     void purgeDatabase(JudoRuntimeFixture runtimeFixture) {
@@ -590,6 +591,84 @@ public class PrimitiveOperationTest {
         assertEquals("*****", result.get("rpad5"));
         assertNull(result.get("rpad6"));
         assertNull(result.get("rpad7"));
+    }
+
+    @Test
+    void testStringLikeOperations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        BooleanType booleanType = TypeBuilders.newBooleanTypeBuilder().withName("Boolean").build();
+
+        EntityType helper = newEntityTypeBuilder()
+                .withName("Helper")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withMemberType(STORED)
+                                        .withDataType(stringType)
+                                        .build())
+                .build();
+        helper.setMappedEntity(helper);
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(
+                        newDataMemberBuilder()
+                                .withName("name")
+                                .withRequired(true)
+                                .withMemberType(STORED)
+                                .withDataType(stringType)
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("like")
+                                .withMemberType(DERIVED)
+                                .withDataType(booleanType).withGetterExpression("Helper!any().name!like('%pl_')")
+                                .build()
+                )
+                .build();
+        tester.setMappedEntity(tester);
+
+        tester.getRelations().add(newOneWayRelationMemberBuilder()
+                                          .withName("helperAny")
+                                          .withTarget(helper)
+                                          .withMemberType(DERIVED)
+                                          .withLower(0).withUpper(1)
+                                          .withGetterExpression("Helper!any()")
+                                          .withRelationKind(RelationKind.AGGREGATION)
+                                          .build());
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model =
+                ModelBuilder.create()
+                            .withName(MODEL_NAME)
+                            .withElements(helper, tester, stringType, booleanType)
+                            .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass helperEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Helper");
+        EClass testerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Tester");
+        EReference likeeEReference = testerEClass.getEReferences().stream().filter(r -> r.getName().equals("helperAny")).findAny().orElseThrow();
+
+        UUID helperId = dao.create(helperEClass, Payload.map(
+                "name", "apple"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload testerInstance = dao.create(testerEClass, Payload.map(
+                "name", "t"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        UUID testerID = testerInstance.getAs(idType, idName);
+
+        List<Payload> navigationResultAt = dao.getNavigationResultAt(testerID, likeeEReference);
+        assertEquals(1, navigationResultAt.size());
+        assertEquals(helperId, navigationResultAt.get(0).getAs(idType, idName));
+
+        assertTrue(testerInstance.getAs(Boolean.class, "like"));
     }
 
     @Test
