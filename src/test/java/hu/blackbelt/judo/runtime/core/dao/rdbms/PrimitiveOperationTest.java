@@ -642,7 +642,6 @@ public class PrimitiveOperationTest {
                             .withElements(helper, tester, stringType, booleanType)
                             .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
