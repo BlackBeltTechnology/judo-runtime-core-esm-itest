@@ -48,7 +48,7 @@
         <judo-tatami-core-version>1.1.4.20230115_190519_2bc88b11_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.6.20230115_194934_6bef201b_develop</judo-runtime-core-version>
+        <judo-runtime-core-version>1.0.6.20230119_154136_52588b52_feature_JNG_4184_Static_navigation_causes_SQL_exception_in_derived_attribute</judo-runtime-core-version>
         <judo-meta-esm-version>1.1.1.20230115_193320_7eb300f0_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.2.4.20230115_193253_58b91836_develop</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.1.20230115_193256_1ea43fde_develop</judo-meta-openapi-version>
