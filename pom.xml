@@ -45,15 +45,15 @@
 
         <epsilon-runtime-version>1.5.1.20230104_095653_96994f3f_develop</epsilon-runtime-version>
         <judo-framework-version>2.0.0.20220616_142338_b5c75a39_develop</judo-framework-version>
-        <judo-tatami-core-version>1.1.4.20230115_190519_2bc88b11_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.4.20230120_213946_6dbe65b7_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.6.20230115_194934_6bef201b_develop</judo-runtime-core-version>
-        <judo-meta-esm-version>1.1.1.20230115_193320_7eb300f0_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.2.4.20230115_193253_58b91836_develop</judo-meta-psm-version>
-        <judo-meta-openapi-version>1.0.1.20230115_193256_1ea43fde_develop</judo-meta-openapi-version>
+        <judo-runtime-core-version>1.0.6.20230120_222804_d6292434_develop</judo-runtime-core-version>
+        <judo-meta-esm-version>1.1.1.20230120_214113_268edad1_develop</judo-meta-esm-version>
+        <judo-meta-psm-version>1.2.4.20230120_214344_41188201_develop</judo-meta-psm-version>
+        <judo-meta-openapi-version>1.0.1.20230120_220854_d35622ec_develop</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20230116_001854_bd7b442b_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20230120_223028_f3c2576d_develop</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
