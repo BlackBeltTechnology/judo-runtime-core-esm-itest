@@ -47,6 +47,9 @@ public class JudoDatasourceFixture {
     protected String container = System.getProperty("container", CONTAINER_NONE);
 
     @Getter
+    protected String timezone = System.getProperty("tz", "GMT");
+
+    @Getter
     protected DataSource dataSource;
 
 
@@ -61,12 +64,14 @@ public class JudoDatasourceFixture {
         if (dialect.equals(DIALECT_POSTGRESQL)) {
             if (container.equals(CONTAINER_NONE) || container.equals(CONTAINER_POSTGRESQL)) {
                 sqlContainer =
-                        (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600));
-//                                .withEnv("TZ", "GMT")
-//                                .withEnv("PGTZ", "GMT");
+                        (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600))
+                                .withEnv("TZ", timezone)
+                                .withEnv("PGTZ", timezone);
             } else if (container.equals(CONTAINER_YUGABYTEDB)) {
                 sqlContainer =
-                        (YugabytedbSQLContainer) new YugabytedbSQLContainer().withStartupTimeout(Duration.ofSeconds(600));
+                        (YugabytedbSQLContainer) new YugabytedbSQLContainer().withStartupTimeout(Duration.ofSeconds(600))
+                                .withEnv("TZ", timezone)
+                                .withEnv("PGTZ", timezone);
             }
         }
     }
