@@ -213,7 +213,7 @@ public class InheritanceTest {
     }
 
     @Test
-    public void testProgrammer(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+    public void testDeveloper(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
         NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
 
@@ -245,7 +245,7 @@ public class InheritanceTest {
                 .withName("Developer")
                 .withRelations(
                         newOneWayRelationMemberBuilder()
-                                .withName("Gadget")
+                                .withName("gadget")
                                 .withTarget(gadget)
                                 .withMemberType(STORED)
                                 .withLower(0).withUpper(1)
@@ -253,12 +253,12 @@ public class InheritanceTest {
                                 .build()
                         ,
                         newOneWayRelationMemberBuilder()
-                                .withName("Laptop")
+                                .withName("laptop")
                                 .withTarget(laptop)
                                 .withMemberType(DERIVED)
                                 .withRelationKind(AGGREGATION)
                                 .withLower(0).withUpper(1)
-                                .withGetterExpression("self.Gadget!asType(Laptop)")
+                                .withGetterExpression("self.gadget!asType(Laptop)")
                                 .build()
                 )
                 .build();
@@ -278,10 +278,10 @@ public class InheritanceTest {
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
-        EClass gadgetEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Gadget");
-        EClass laptopEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Laptop");
-        EClass developerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Developer");
-        EReference laptopERereference = developerEClass.getEReferences().stream().filter(r -> r.getName().equals("Laptop")).findAny().orElseThrow();
+        EClass gadgetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Gadget").orElseThrow();
+        EClass laptopEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Laptop").orElseThrow();
+        EClass developerEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Developer").orElseThrow();
+        EReference laptopERereference = runtimeFixture.getAsmReferenceOf(developerEClass, "laptop").orElseThrow();
 
         UUID laptopId = dao.create(laptopEClass, Payload.map(
                 "name", "M1 Pro",
@@ -290,7 +290,7 @@ public class InheritanceTest {
 
         Payload devPayload = dao.create(developerEClass, Payload.map(
                 "name", "Dev",
-                "Gadget", Payload.map(idName, laptopId)
+                "gadget", Payload.map(idName, laptopId)
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
