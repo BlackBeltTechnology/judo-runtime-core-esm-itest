@@ -8,12 +8,14 @@ import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.lang.Class;
+import java.util.List;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -279,6 +281,7 @@ public class InheritanceTest {
         EClass gadgetEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Gadget");
         EClass laptopEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Laptop");
         EClass developerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Developer");
+        EReference laptopERereference = developerEClass.getEReferences().stream().filter(r -> r.getName().equals("Laptop")).findAny().orElseThrow();
 
         UUID laptopId = dao.create(laptopEClass, Payload.map(
                 "name", "M1 Pro",
@@ -290,6 +293,7 @@ public class InheritanceTest {
                 "Gadget", Payload.map(idName, laptopId)
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
+        List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
     }
 
     private static DataMember createNameAttribute(StringType stringType) {
