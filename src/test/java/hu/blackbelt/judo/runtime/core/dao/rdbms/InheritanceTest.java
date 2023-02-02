@@ -288,12 +288,45 @@ public class InheritanceTest {
                 "modelYear", 2021
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
+        dao.create(laptopEClass, Payload.map(
+                "name", "M2 Max",
+                "modelYear", 2023
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
         Payload devPayload = dao.create(developerEClass, Payload.map(
-                "name", "Dev",
+                "name", "Dev"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertNull(devPayload.getAsPayload("gadget"));
+        assertNull(devPayload.getAsPayload("laptop"));
+
+        List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
+        assertTrue(laptopReferenceResult.isEmpty());
+
+        Payload devPayload2 = dao.create(developerEClass, Payload.map(
+                "name", "Dev2",
                 "gadget", Payload.map(idName, laptopId)
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
+        Payload laptopPayload = devPayload2.getAsPayload("laptop");
+        assertNotNull(laptopPayload);
+        String laptopName = laptopPayload.getAs(String.class, "name");
+        assertNotNull(laptopName);
+        assertEquals("M1 Pro", laptopName);
+        Long modelYear = laptopPayload.getAs(Long.class, "modelYear");
+        assertNotNull(modelYear);
+        assertEquals(2021, modelYear);
+
+        List<Payload> laptopReferenceResult2 = dao.getNavigationResultAt(devPayload2.getAs(idType, idName), laptopERereference);
+        assertNotNull(laptopReferenceResult2);
+        assertEquals(1, laptopReferenceResult2.size());
+        Payload laptopPayload2 = laptopReferenceResult2.get(0);
+        assertNotNull(laptopPayload2);
+        String laptopName2 = laptopPayload2.getAs(String.class, "name");
+        assertNotNull(laptopName2);
+        assertEquals("M1 Pro", laptopName2);
+        Long modelYear2 = laptopPayload2.getAs(Long.class, "modelYear");
+        assertNotNull(modelYear2);
+        assertEquals(2021, modelYear2);
     }
 
     private static DataMember createNameAttribute(StringType stringType) {
