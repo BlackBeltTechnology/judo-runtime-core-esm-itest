@@ -172,12 +172,10 @@ public class InheritanceTest {
         child.getRelations().add(newOneWayRelationMemberBuilder()
                                          .withName("asChildType")
                                          .withTarget(child)
-//                                         .withTarget(parent)
                                          .withMemberType(DERIVED)
                                          .withLower(0).withUpper(1)
                                          .withRelationKind(AGGREGATION)
                                          .withGetterExpression("self.parent!asType(Child)")
-//                                         .withGetterExpression("self.parent")
                                          .build());
 
         Model model = newModelBuilder()
@@ -185,7 +183,6 @@ public class InheritanceTest {
                 .withElements(stringType, parent, child)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -194,8 +191,7 @@ public class InheritanceTest {
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
-        EClass parentEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Parent");
-        EClass childEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Child");
+        EClass childEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Child").orElseThrow();
 
         UUID c1ID = dao.create(childEClass, Payload.map(
                 "name", "C1"
@@ -250,14 +246,13 @@ public class InheritanceTest {
                                 .withMemberType(STORED)
                                 .withLower(0).withUpper(1)
                                 .withRelationKind(ASSOCIATION)
-                                .build()
-                        ,
+                                .build(),
                         newOneWayRelationMemberBuilder()
                                 .withName("laptop")
                                 .withTarget(laptop)
                                 .withMemberType(DERIVED)
-                                .withRelationKind(AGGREGATION)
                                 .withLower(0).withUpper(1)
+                                .withRelationKind(AGGREGATION)
                                 .withGetterExpression("self.gadget!asType(Laptop)")
                                 .build()
                 )
@@ -269,7 +264,6 @@ public class InheritanceTest {
                 .withElements(stringType, integerType, tool, gadget, laptop, developer)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -281,8 +275,10 @@ public class InheritanceTest {
         EClass gadgetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Gadget").orElseThrow();
         EClass laptopEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Laptop").orElseThrow();
         EClass developerEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Developer").orElseThrow();
+        EReference gadgetERereference = runtimeFixture.getAsmReferenceOf(developerEClass, "gadget").orElseThrow();
         EReference laptopERereference = runtimeFixture.getAsmReferenceOf(developerEClass, "laptop").orElseThrow();
 
+        // prep gadgets
         UUID laptopId = dao.create(laptopEClass, Payload.map(
                 "name", "M1 Pro",
                 "modelYear", 2021
@@ -293,6 +289,11 @@ public class InheritanceTest {
                 "modelYear", 2023
         ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
+        UUID gadgetId = dao.create(gadgetEClass, Payload.map(
+                "name", "XDR"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        // create dev without gadget and check empty relations
         Payload devPayload = dao.create(developerEClass, Payload.map(
                 "name", "Dev"
         ), DAO.QueryCustomizer.<UUID>builder().build());
@@ -302,6 +303,7 @@ public class InheritanceTest {
         List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
         assertTrue(laptopReferenceResult.isEmpty());
 
+        // create dev with gadget (laptop) and check relations for correct laptop
         Payload devPayload2 = dao.create(developerEClass, Payload.map(
                 "name", "Dev2",
                 "gadget", Payload.map(idName, laptopId)
@@ -309,24 +311,27 @@ public class InheritanceTest {
 
         Payload laptopPayload = devPayload2.getAsPayload("laptop");
         assertNotNull(laptopPayload);
-        String laptopName = laptopPayload.getAs(String.class, "name");
-        assertNotNull(laptopName);
-        assertEquals("M1 Pro", laptopName);
-        Long modelYear = laptopPayload.getAs(Long.class, "modelYear");
-        assertNotNull(modelYear);
-        assertEquals(2021, modelYear);
+        assertEquals(laptopId, laptopPayload.getAs(idType, idName));
 
         List<Payload> laptopReferenceResult2 = dao.getNavigationResultAt(devPayload2.getAs(idType, idName), laptopERereference);
         assertNotNull(laptopReferenceResult2);
         assertEquals(1, laptopReferenceResult2.size());
-        Payload laptopPayload2 = laptopReferenceResult2.get(0);
-        assertNotNull(laptopPayload2);
-        String laptopName2 = laptopPayload2.getAs(String.class, "name");
-        assertNotNull(laptopName2);
-        assertEquals("M1 Pro", laptopName2);
-        Long modelYear2 = laptopPayload2.getAs(Long.class, "modelYear");
-        assertNotNull(modelYear2);
-        assertEquals(2021, modelYear2);
+        assertEquals(laptopId, laptopReferenceResult2.get(0).getAs(idType, idName));
+
+        // create dev with gadget, but not a laptop
+        Payload devPayload3 = dao.create(developerEClass, Payload.map(
+                "name", "Dev3",
+                "gadget", Payload.map(idName, gadgetId)
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertNull(devPayload3.getAsPayload("laptop"));
+
+        List<Payload> gadgetReferenceResult = dao.getNavigationResultAt(devPayload3.getAs(idType, idName), gadgetERereference);
+        assertNotNull(gadgetReferenceResult);
+        assertEquals(1, gadgetReferenceResult.size());
+        assertEquals(gadgetId, gadgetReferenceResult.get(0).getAs(idType, idName));
+
+        List<Payload> laptopReferenceResult3 = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
+        assertTrue(laptopReferenceResult3.isEmpty());
     }
 
     private static DataMember createNameAttribute(StringType stringType) {
