@@ -1,28 +1,34 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.lang.Class;
+import java.util.List;
+import java.util.UUID;
+
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -52,7 +58,7 @@ public class InheritanceTest {
                 .withAttributes(newDataMemberBuilder()
                         .withName("name")
                         .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity)).build();
@@ -70,8 +76,8 @@ public class InheritanceTest {
                         .withName("manufacturer")
                         .withLower(0).withUpper(1)
                         .withTarget(company)
-                        .withRelationKind(RelationKind.ASSOCIATION)
-                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(ASSOCIATION)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(vehicle).withMapping(newMappingBuilder().withTarget(vehicle)).build();
@@ -82,7 +88,7 @@ public class InheritanceTest {
                 .withAttributes(newDataMemberBuilder()
                         .withName("licensePlate")
                         .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(car).withMapping(newMappingBuilder().withTarget(car)).build();
@@ -100,8 +106,8 @@ public class InheritanceTest {
                         .withName("car")
                         .withLower(0).withUpper(1)
                         .withTarget(car)
-                        .withRelationKind(RelationKind.ASSOCIATION)
-                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(ASSOCIATION)
+                        .withMemberType(STORED)
                         .build())
                 .build();
         useEntityType(person).withMapping(newMappingBuilder().withTarget(person)).build();
@@ -139,4 +145,197 @@ public class InheritanceTest {
         log.debug("Person1: {}", person1);
         assertThat(person1.get("carInfo"), equalTo("ABC-123 BMW"));
     }
+
+    @Test
+    void testFamily(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        EntityType parent = newEntityTypeBuilder()
+                .withName("Parent")
+                .withAttributes(createNameAttribute(stringType))
+                .build();
+        parent.setMappedEntity(parent);
+
+        EntityType child = newEntityTypeBuilder()
+                .withName("Child")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(parent).build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("parent")
+                                       .withTarget(parent)
+                                       .withMemberType(STORED)
+                                       .withLower(0).withUpper(1)
+                                       .withRelationKind(ASSOCIATION)
+                                       .build())
+                .build();
+        child.setMappedEntity(child);
+
+        child.getRelations().add(newOneWayRelationMemberBuilder()
+                                         .withName("asChildType")
+                                         .withTarget(child)
+//                                         .withTarget(parent)
+                                         .withMemberType(DERIVED)
+                                         .withLower(0).withUpper(1)
+                                         .withRelationKind(AGGREGATION)
+                                         .withGetterExpression("self.parent!asType(Child)")
+//                                         .withGetterExpression("self.parent")
+                                         .build());
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, parent, child)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass parentEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Parent");
+        EClass childEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Child");
+
+        UUID c1ID = dao.create(childEClass, Payload.map(
+                "name", "C1"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload c2Payload = dao.create(childEClass, Payload.map(
+                "name", "C2",
+                "parent", Payload.map(idName, c1ID)
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload parentPayload = c2Payload.getAsPayload("asChildType");
+        assertNotNull(parentPayload);
+        assertEquals(c1ID, parentPayload.getAs(idType, idName));
+        assertEquals("C1", parentPayload.getAs(String.class, "name"));
+    }
+
+    @Test
+    public void testDeveloper(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(15).withScale(0).build();
+
+        EntityType tool = newEntityTypeBuilder()
+                .withName("Tool")
+                .withAttributes(createNameAttribute(stringType))
+                .build();
+        tool.setMappedEntity(tool);
+
+        EntityType gadget = newEntityTypeBuilder()
+                .withName("Gadget")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(tool).build())
+                .build();
+        gadget.setMappedEntity(gadget);
+
+        EntityType laptop = newEntityTypeBuilder()
+                .withName("Laptop")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(gadget).build())
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("modelYear")
+                                        .withRequired(true)
+                                        .withMemberType(STORED)
+                                        .withDataType(integerType)
+                                        .build())
+                .build();
+        laptop.setMappedEntity(laptop);
+
+        EntityType developer = newEntityTypeBuilder()
+                .withName("Developer")
+                .withRelations(
+                        newOneWayRelationMemberBuilder()
+                                .withName("gadget")
+                                .withTarget(gadget)
+                                .withMemberType(STORED)
+                                .withLower(0).withUpper(1)
+                                .withRelationKind(ASSOCIATION)
+                                .build()
+                        ,
+                        newOneWayRelationMemberBuilder()
+                                .withName("laptop")
+                                .withTarget(laptop)
+                                .withMemberType(DERIVED)
+                                .withRelationKind(AGGREGATION)
+                                .withLower(0).withUpper(1)
+                                .withGetterExpression("self.gadget!asType(Laptop)")
+                                .build()
+                )
+                .build();
+        developer.setMappedEntity(developer);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, integerType, tool, gadget, laptop, developer)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass gadgetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Gadget").orElseThrow();
+        EClass laptopEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Laptop").orElseThrow();
+        EClass developerEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Developer").orElseThrow();
+        EReference laptopERereference = runtimeFixture.getAsmReferenceOf(developerEClass, "laptop").orElseThrow();
+
+        UUID laptopId = dao.create(laptopEClass, Payload.map(
+                "name", "M1 Pro",
+                "modelYear", 2021
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        dao.create(laptopEClass, Payload.map(
+                "name", "M2 Max",
+                "modelYear", 2023
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload devPayload = dao.create(developerEClass, Payload.map(
+                "name", "Dev"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertNull(devPayload.getAsPayload("gadget"));
+        assertNull(devPayload.getAsPayload("laptop"));
+
+        List<Payload> laptopReferenceResult = dao.getNavigationResultAt(devPayload.getAs(idType, idName), laptopERereference);
+        assertTrue(laptopReferenceResult.isEmpty());
+
+        Payload devPayload2 = dao.create(developerEClass, Payload.map(
+                "name", "Dev2",
+                "gadget", Payload.map(idName, laptopId)
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload laptopPayload = devPayload2.getAsPayload("laptop");
+        assertNotNull(laptopPayload);
+        String laptopName = laptopPayload.getAs(String.class, "name");
+        assertNotNull(laptopName);
+        assertEquals("M1 Pro", laptopName);
+        Long modelYear = laptopPayload.getAs(Long.class, "modelYear");
+        assertNotNull(modelYear);
+        assertEquals(2021, modelYear);
+
+        List<Payload> laptopReferenceResult2 = dao.getNavigationResultAt(devPayload2.getAs(idType, idName), laptopERereference);
+        assertNotNull(laptopReferenceResult2);
+        assertEquals(1, laptopReferenceResult2.size());
+        Payload laptopPayload2 = laptopReferenceResult2.get(0);
+        assertNotNull(laptopPayload2);
+        String laptopName2 = laptopPayload2.getAs(String.class, "name");
+        assertNotNull(laptopName2);
+        assertEquals("M1 Pro", laptopName2);
+        Long modelYear2 = laptopPayload2.getAs(Long.class, "modelYear");
+        assertNotNull(modelYear2);
+        assertEquals(2021, modelYear2);
+    }
+
+    private static DataMember createNameAttribute(StringType stringType) {
+        return newDataMemberBuilder()
+                .withName("name")
+                .withRequired(true)
+                .withMemberType(STORED)
+                .withDataType(stringType)
+                .build();
+    }
+
 }
