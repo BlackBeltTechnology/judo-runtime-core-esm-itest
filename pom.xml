@@ -43,9 +43,9 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
 
-        <epsilon-runtime-version>1.5.1.20230131_040908_b66123cd_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1-SNAPSHOT</epsilon-runtime-version>
         <judo-framework-version>2.0.0.20220616_142338_b5c75a39_develop</judo-framework-version>
-        <judo-tatami-core-version>1.1.4.20230131_041158_8b92a909_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.4-SNAPSHOT</judo-tatami-core-version>
 
         <!-- Model versions -->
         <judo-runtime-core-version>1.0.6.20230201_042625_f8b14621_develop</judo-runtime-core-version>
@@ -358,6 +358,12 @@
         </dependency>
 
         <dependency>
+            <groupId>hu.blackbelt.epsilon</groupId>
+            <artifactId>epsilon-runtime-osgi</artifactId>
+            <version>${epsilon-runtime-version}</version>
+        </dependency>
+
+        <dependency>
             <groupId>org.eclipse.emf</groupId>
             <artifactId>org.eclipse.emf.ecore</artifactId>
             <version>2.21.0</version>
@@ -564,6 +570,7 @@
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-core</artifactId>
+            <version>${judo-tatami-core-version}</version>
         </dependency>
 
         <dependency>
