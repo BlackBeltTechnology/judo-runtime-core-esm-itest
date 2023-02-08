@@ -463,8 +463,27 @@ public class JudoRuntimeFixture {
 
     }
 
+    @Deprecated
     public EClass getAsmClass(String fqName) {
-        return asmUtils.getClassByFQName(fqName).get();
+        return asmUtils.getClassByFQName(fqName).orElseThrow();
+    }
+
+    public Optional<EClass> getAsmClassOpt(String fqName) {
+        return asmUtils.getClassByFQName(fqName);
+    }
+
+    public Optional<EReference> getAsmReferenceOf(EClass container, String name) {
+        return getAsmReferenceOf(container, name, false);
+    }
+
+    public Optional<EReference> getAsmReferenceOf(EClass container, String name, boolean searchInAll) {
+        final EList<EReference> references;
+        if (searchInAll) {
+            references = container.getEAllReferences();
+        } else {
+            references = container.getEReferences();
+        }
+        return references.stream().filter(r -> r.getName().equals(name)).findFirst();
     }
 
     public Map<String, Function<Payload, Payload>> getOperationImplementations() {
