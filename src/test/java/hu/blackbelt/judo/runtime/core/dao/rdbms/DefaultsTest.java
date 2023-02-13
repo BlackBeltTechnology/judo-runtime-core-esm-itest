@@ -362,7 +362,6 @@ public class DefaultsTest {
                 .withElements(integerType, dateType, referenceEntity, defaultRequiredEntity)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 

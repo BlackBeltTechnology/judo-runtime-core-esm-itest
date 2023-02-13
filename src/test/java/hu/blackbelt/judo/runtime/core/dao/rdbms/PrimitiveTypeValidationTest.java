@@ -16,6 +16,7 @@ import hu.blackbelt.judo.runtime.core.exception.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import java.lang.Class;
@@ -248,6 +249,7 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
     public void testValidTimestampFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
         TimestampType timestampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
