@@ -794,6 +794,7 @@ public class PrimitiveOperationTest {
                 .withAttribute("Integer", "one")
                 .withAttribute("Integer", "ten")
                 .withAttribute("Integer", "undefined")
+                .withAttribute("Double", "tenPointOne")
                 .withAttribute("Double", "doubleUndefined")
                 //homogeneous relations
                 .withProperty("Boolean", "lesserThan", "self.one < self.ten")
@@ -859,6 +860,9 @@ public class PrimitiveOperationTest {
                 .withProperty("Boolean", "round7True", "(5!round())!isDefined()")
                 .withProperty("Boolean", "round7False", "(5!round())!isUndefined()")
                 .withProperty("Integer", "round8", "(-5)!round()")
+                .withProperty("Integer", "round9", "self.tenPointOne!round()")
+                .withProperty("Boolean", "round9True", "(self.tenPointOne!round())!isDefined()")
+                .withProperty("Boolean", "round9False", "(self.tenPointOne!round())!isUndefined()")
                 .withProperty("Integer", "roundUndefined", "self.doubleUndefined!round()")
                 .withProperty("Boolean", "roundUndefinedFalse", "(self.doubleUndefined!round())!isDefined()")
                 .withProperty("Boolean", "roundUndefinedTrue", "(self.doubleUndefined!round())!isUndefined()")
@@ -873,6 +877,7 @@ public class PrimitiveOperationTest {
                 .withProperty("Double", "round7Scaled", "5!round(1)")
                 .withProperty("Double", "round8Scaled", "(-5)!round(1)")
                 .withProperty("Double", "roundUndefinedScaled", "self.doubleUndefined!round(1)")
+                .withProperty("Double", "round9Scaled", "self.tenPointOne!round(1)")
                 //CEIL
                 .withProperty("Integer", "ceilZero", "0.0!ceil()")
                 .withProperty("Integer", "ceil1", "1.23!ceil()")
@@ -903,7 +908,8 @@ public class PrimitiveOperationTest {
                 runtimeFixture.getAsmClass(FQNAME),
                 Payload.map(
                         "one", "1",
-                        "ten", "10"
+                        "ten", "10",
+                        "tenPointOne", "10.1"
                 ),
                 null
         );
@@ -973,6 +979,9 @@ public class PrimitiveOperationTest {
         assertTrue((Boolean) result.get("round7True"));
         assertFalse((Boolean) result.get("round7False"));
         assertEquals(-5, result.get("round8"));
+        assertEquals(10, result.get("round9"));
+        assertTrue((Boolean) result.get("round9True"));
+        assertFalse((Boolean) result.get("round9False"));
         assertNull(result.get("roundUndefined"));
         assertTrue((Boolean) result.get("roundUndefinedTrue"));
         assertFalse((Boolean) result.get("roundUndefinedFalse"));
@@ -986,6 +995,7 @@ public class PrimitiveOperationTest {
         assertEquals(-7.8, result.get("round6Scaled"));
         assertEquals(5.0, result.get("round7Scaled"));
         assertEquals(-5.0, result.get("round8Scaled"));
+        assertEquals(10.1, result.get("round9Scaled"));
         assertNull(result.get("roundUndefinedScaled"));
 
         assertEquals(0, result.get("ceilZero"));
