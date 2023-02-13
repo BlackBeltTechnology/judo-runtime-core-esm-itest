@@ -2,8 +2,8 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
+import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
@@ -12,15 +12,15 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
+import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -40,101 +40,85 @@ public class MultipleInheritanceTest {
     public void testMultipleInheritance(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
-        EntityType b = newEntityTypeBuilder()
-                .withName("B")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("nameB")
-                                        .withRequired(true)
-                                        .withMemberType(STORED)
-                                        .withDataType(stringType)
-                                        .build())
-                .build();
-        b.setMappedEntity(b);
+        EntityType a = createEntity("A", stringType).build();
+        EntityType b = createEntity("B", stringType, a).build();
+        EntityType c = createEntity("C", stringType).build();
+        EntityType d = createEntity("D", stringType, b, c).build();
 
-        EntityType c = newEntityTypeBuilder()
-                .withName("C")
-                .withGeneralizations(newGeneralizationBuilder().withTarget(b).build())
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("nameC")
-                                        .withRequired(true)
-                                        .withMemberType(STORED)
-                                        .withDataType(stringType)
-                                        .build())
-                .build();
-        c.setMappedEntity(c);
-
-        EntityType d = newEntityTypeBuilder()
-                .withName("D")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("nameD")
-                                        .withRequired(true)
-                                        .withMemberType(STORED)
-                                        .withDataType(stringType)
-                                        .build())
-                .build();
-        d.setMappedEntity(d);
-
-        OneWayRelationMember multipleDonB = newOneWayRelationMemberBuilder()
-                .withName("multipleDonB")
-                .withTarget(d)
+        OneWayRelationMember multipleConA = newOneWayRelationMemberBuilder()
+                .withName("multipleConA")
+                .withTarget(c)
                 .withMemberType(STORED)
                 .withLower(0).withUpper(-1)
                 .withRelationKind(COMPOSITION)
                 .build();
-        b.getRelations().add(multipleDonB);
-
-        EntityType e = newEntityTypeBuilder()
-                .withName("E")
-                .withGeneralizations(List.of(newGeneralizationBuilder().withTarget(c).build(),
-                                             newGeneralizationBuilder().withTarget(d).build()))
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("nameE")
-                                        .withRequired(true)
-                                        .withMemberType(STORED)
-                                        .withDataType(stringType)
-                                        .build())
-                .build();
-        e.setMappedEntity(e);
+        a.getRelations().add(multipleConA);
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(stringType, b, c, d, e)
+                .withElements(stringType, a, b, c, d)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<UUID> dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
-        String idName = idProvider.getName();
+        EClass dEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".D").orElseThrow();
 
-        EClass eEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".E").orElseThrow();
-
-        /*
-            SELECT t05.TYPE AS t05_TYPE, t05.CREATE_USERNAME AS t05_CREATE_USERNAME, t05.ID AS t05_ID, t05.CREATE_TIMESTAMP AS t05_CREATE_TIMESTAMP,
-                   t05.UPDATE_TIMESTAMP AS t05_UPDATE_TIMESTAMP, t05.CREATE_USER_ID AS t05_CREATE_USER_ID, t05.UPDATE_USER_ID AS t05_UPDATE_USER_ID,
-                   t05.UPDATE_USERNAME AS t05_UPDATE_USERNAME, CAST(t05.C_NAMED AS VARCHAR(255)) AS nameD_5, t05.VERSION AS t05_VERSION,
-                   aggr_ss17.__parent_t08_ID AS __parent_t08_ID
-            FROM T_M_D AS t05
-                JOIN (SELECT DISTINCT j_ss17t08.ID AS __parent_t08_ID, j_ss17j19.ID AS j19_ID
-                    FROM T_M_E AS j_ss17t08
-                        LEFT OUTER JOIN T_M_E AS j_ss17j18 ON (j_ss17t08.ID = j_ss17j18.ID)
-                        LEFT OUTER JOIN T_M_D AS j_ss17j19 ON (j_ss17j18_a01.ID = j_ss17j19.C_M_B_MULTIPLEDONB_ID)
-                    WHERE j_ss17j19.ID IS NOT NULL AND j_ss17t08.ID IN (?)
-                ) AS aggr_ss17 ON (t05.ID = aggr_ss17.j19_ID)
-
-            FIXME: JNG-4266 - j_ss17j18_a01 table is missing
-        */
-
-        Payload result = dao.create(eEClass, Payload.map(
-                "nameB", "BE1",
-                "nameC", "CE1",
-                "nameD", "DE1",
-                "nameE", "EE1"
+        Payload result = runtimeFixture.getDao().create(dEClass, Payload.map(
+                "nameA", "AD1",
+                "nameB", "BD1",
+                "nameC", "CD1",
+                "nameD", "DD1"
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
+        assertEquals("AD1", result.getAs(String.class, "nameA"));
+        assertEquals("BD1", result.getAs(String.class, "nameB"));
+        assertEquals("CD1", result.getAs(String.class, "nameC"));
+        assertEquals("DD1", result.getAs(String.class, "nameD"));
+
+        Collection<Payload> multipleDonBPayload = result.getAsCollectionPayload("multipleConA");
+        assertNotNull(multipleDonBPayload);
+        assertTrue(multipleDonBPayload.isEmpty());
+
+        Payload result2 = runtimeFixture.getDao().create(dEClass, Payload.map(
+                "nameA", "AD2",
+                "nameB", "BD2",
+                "nameC", "CD2",
+                "nameD", "DD2",
+                "multipleConA", List.of(Payload.map("nameC", "CC1"),
+                                        Payload.map("nameC", "CC2"))
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals("AD2", result2.getAs(String.class, "nameA"));
+        assertEquals("BD2", result2.getAs(String.class, "nameB"));
+        assertEquals("CD2", result2.getAs(String.class, "nameC"));
+        assertEquals("DD2", result2.getAs(String.class, "nameD"));
+
+        Collection<Payload> multipleDonBPayload2 = result2.getAsCollectionPayload("multipleConA");
+        assertNotNull(multipleDonBPayload2);
+        assertEquals(2, multipleDonBPayload2.size());
+        assertTrue(multipleDonBPayload2.stream().anyMatch(dd -> "CC1".equals(dd.getAs(String.class, "nameC"))));
+        assertTrue(multipleDonBPayload2.stream().anyMatch(dd -> "CC2".equals(dd.getAs(String.class, "nameC"))));
     }
+
+    private static DataMember createNameAttribute(String nameB, StringType stringType) {
+        return newDataMemberBuilder()
+                .withName(nameB)
+                .withRequired(true)
+                .withMemberType(STORED)
+                .withDataType(stringType)
+                .build();
+    }
+
+    private static EntityTypeBuilder createEntity(String name, StringType stringType, EntityType... supertypes) {
+        EntityType newEntity = newEntityTypeBuilder()
+                .withName(name)
+                .withAttributes(createNameAttribute("name" + name, stringType))
+                .withGeneralizations(Arrays.stream(supertypes).map(s -> newGeneralizationBuilder().withTarget(s).build()).collect(Collectors.toList()))
+                .build();
+        newEntity.setMappedEntity(newEntity);
+        return EntityTypeBuilder.use(newEntity);
+    }
+
 
 }
