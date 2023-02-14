@@ -26,6 +26,7 @@ import java.util.UUID;
 import java.util.function.Function;
 import java.util.stream.Collectors;
 
+import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
@@ -41,6 +42,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 public class StatisticalTest {
 
     private static final String FQNAME = "demo._default_transferobjecttypes.entities.";
+    private static final String DTO = "_default_transferobjecttypes";
 
     public static Payload run(JudoRuntimeFixture fixture, String operationName, Payload exchange) {
         Function<Payload, Payload> operationImplementation =
@@ -327,7 +329,7 @@ public class StatisticalTest {
         final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
         final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
 
-        final Model model = NamespaceBuilders.newModelBuilder().withName("M").build();
+        final Model model = newModelBuilder().withName("M").build();
 
         final EntityType product = newEntityTypeBuilder()
                 .withName("Product")
@@ -457,4 +459,52 @@ public class StatisticalTest {
         assertThat(order1.getAs(Integer.class, "totalPrice"), equalTo(totalPriceInOrder1));
         assertThat(order1.getAs(Integer.class, "sumOfUnitPrices"), equalTo(sumOfUnitPricesInOrder1));
     }
+
+    @Test
+    public void testAvgWithNonIntegerResult(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(10).withScale(0).build();
+        NumericType scaled = newNumericTypeBuilder().withName("Scaled").withPrecision(13).withScale(3).build();
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("number")
+                                        .withRequired(true)
+                                        .withDataType(integer)
+                                        .withMemberType(MemberType.STORED)
+                                        .build(),
+                                newDataMemberBuilder()
+                                        .withName("avgNumber")
+                                        .withDataType(scaled)
+                                        .withMemberType(MemberType.DERIVED)
+                                        .withGetterExpression("Tester!avg(t | t.number)")
+                                        .build())
+                .build();
+        tester.setMappedEntity(tester);
+
+        Model model = newModelBuilder()
+                .withName("M")
+                .withElements(integer, scaled, tester)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M." + DTO + ".Tester").orElseThrow();
+
+        Payload testerPayload = dao.create(testerEClass, Payload.map(
+                "number", 1
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(1.0, testerPayload.getAs(Double.class, "avgNumber"));
+
+        Payload testerPayload2 = dao.create(testerEClass, Payload.map(
+                "number", 2
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(1.5, testerPayload2.getAs(Double.class, "avgNumber"));
+
+    }
+
 }
