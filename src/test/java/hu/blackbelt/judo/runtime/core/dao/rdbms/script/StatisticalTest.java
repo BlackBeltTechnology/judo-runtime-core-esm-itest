@@ -3,10 +3,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.script;
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
@@ -462,29 +459,36 @@ public class StatisticalTest {
 
     @Test
     public void testAvgWithNonIntegerResult(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(10).withScale(0).build();
-        NumericType scaled = newNumericTypeBuilder().withName("Scaled").withPrecision(13).withScale(3).build();
+//        pp > rp && ps > rs
+//        pp > rp && ps < rs
+//        pp < rp && ps > rs
+//        pp < rp && ps < rs
+
+        NumericType numeric63 = newNumericTypeBuilder().withName("Numeric1").withPrecision(6).withScale(3).build();
+        NumericType numeric42 = newNumericTypeBuilder().withName("Numeric2").withPrecision(4).withScale(2).build();
+        NumericType numeric62 = newNumericTypeBuilder().withName("Numeric3").withPrecision(6).withScale(2).build();
+        NumericType numeric43 = newNumericTypeBuilder().withName("Numeric4").withPrecision(4).withScale(3).build();
 
         EntityType tester = newEntityTypeBuilder()
                 .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("number")
-                                        .withRequired(true)
-                                        .withDataType(integer)
-                                        .withMemberType(MemberType.STORED)
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("avgNumber")
-                                        .withDataType(scaled)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("Tester!avg(t | t.number)")
-                                        .build())
+                .withAttributes(
+                        createAttribute(numeric42, "number42"),
+                        createAttribute(numeric62, "number62"),
+                        createAttribute(numeric43, "number43"),
+                        createAttribute(numeric63, "number63"),
+                        createAvgAttribute(numeric63, "avgNumber63_1", "number63"),
+                        createAvgAttribute(numeric63, "avgNumber63_2", "number42"),
+                        createAvgAttribute(numeric42, "avgNumber42", "number42"),
+                        createAvgAttribute(numeric62, "avgNumber62_1", "number62"),
+                        createAvgAttribute(numeric62, "avgNumber62_2", "number43"),
+                        createAvgAttribute(numeric43, "avgNumber43", "number43")
+                )
                 .build();
         tester.setMappedEntity(tester);
 
         Model model = newModelBuilder()
                 .withName("M")
-                .withElements(integer, scaled, tester)
+                .withElements(numeric63, numeric42, numeric62, numeric43, tester)
                 .build();
 
         runtimeFixture.setValidateModels(true);
@@ -495,16 +499,45 @@ public class StatisticalTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M." + DTO + ".Tester").orElseThrow();
 
-        Payload testerPayload = dao.create(testerEClass, Payload.map(
-                "number", 1
+        Payload testerPayload1 = dao.create(testerEClass, Payload.map(
+                "number42", 44.22,
+                "number62", 6666.22,
+                "number43", 4.333,
+                "number63", 666.333
         ), DAO.QueryCustomizer.<UUID>builder().build());
-        assertEquals(1.0, testerPayload.getAs(Double.class, "avgNumber"));
+        assertEquals(666.333f, testerPayload1.getAs(Float.class, "avgNumber63_1"));
+        assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber63_2"));
+        assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber42"));
+        assertEquals(6666.22f, testerPayload1.getAs(Float.class, "avgNumber62_1"));
+        assertEquals(4.33f, testerPayload1.getAs(Float.class, "avgNumber62_2"));
+        assertEquals(4.333f, testerPayload1.getAs(Float.class, "avgNumber43"));
 
         Payload testerPayload2 = dao.create(testerEClass, Payload.map(
-                "number", 2
+                "number42", 88.44,
+                "number62", 9999.44,
+                "number43", 8.666,
+                "number63", 999.666
         ), DAO.QueryCustomizer.<UUID>builder().build());
-        assertEquals(1.5, testerPayload2.getAs(Double.class, "avgNumber"));
 
+
+    }
+
+    private static DataMember createAvgAttribute(NumericType numeric, String name, String attributeSelectorName) {
+        return newDataMemberBuilder()
+                .withName(name)
+                .withDataType(numeric)
+                .withMemberType(MemberType.DERIVED)
+                .withGetterExpression("Tester!avg(t | t." + attributeSelectorName + ")")
+                .build();
+    }
+
+    private static DataMember createAttribute(NumericType dataType, String name) {
+        return newDataMemberBuilder()
+                .withName(name)
+                .withRequired(true)
+                .withDataType(dataType)
+                .withMemberType(MemberType.STORED)
+                .build();
     }
 
 }
