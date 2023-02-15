@@ -140,7 +140,6 @@ jobs:
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Ddialect=postgresql
           -Psign-artifacts,release-judong \
           surefire:test
 
@@ -148,7 +147,7 @@ jobs:
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Ddialect=postgresql
+          -Ddialect=postgresql \
           -Psign-artifacts,release-judong \
           surefire:test
 
