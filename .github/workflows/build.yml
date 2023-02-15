@@ -133,7 +133,7 @@ jobs:
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Psign-artifacts,release-judong \
-          -DskipTests=true
+          -DskipTests=true \
           clean install
 
       - name: Test hsqldb
