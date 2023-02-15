@@ -459,11 +459,6 @@ public class StatisticalTest {
 
     @Test
     public void testAvgWithNonIntegerResult(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-//        pp > rp && ps > rs
-//        pp > rp && ps < rs
-//        pp < rp && ps > rs
-//        pp < rp && ps < rs
-
         NumericType numeric63 = newNumericTypeBuilder().withName("Numeric1").withPrecision(6).withScale(3).build();
         NumericType numeric42 = newNumericTypeBuilder().withName("Numeric2").withPrecision(4).withScale(2).build();
         NumericType numeric62 = newNumericTypeBuilder().withName("Numeric3").withPrecision(6).withScale(2).build();
@@ -476,12 +471,12 @@ public class StatisticalTest {
                         createAttribute(numeric62, "number62"),
                         createAttribute(numeric43, "number43"),
                         createAttribute(numeric63, "number63"),
-                        createAvgAttribute(numeric63, "avgNumber63_1", "number63"),
-                        createAvgAttribute(numeric63, "avgNumber63_2", "number42"),
                         createAvgAttribute(numeric42, "avgNumber42", "number42"),
+                        createAvgAttribute(numeric43, "avgNumber43", "number43"),
                         createAvgAttribute(numeric62, "avgNumber62_1", "number62"),
                         createAvgAttribute(numeric62, "avgNumber62_2", "number43"),
-                        createAvgAttribute(numeric43, "avgNumber43", "number43")
+                        createAvgAttribute(numeric63, "avgNumber63_1", "number63"),
+                        createAvgAttribute(numeric63, "avgNumber63_2", "number42")
                 )
                 .build();
         tester.setMappedEntity(tester);
@@ -501,24 +496,42 @@ public class StatisticalTest {
 
         Payload testerPayload1 = dao.create(testerEClass, Payload.map(
                 "number42", 44.22,
-                "number62", 6666.22,
                 "number43", 4.333,
+                "number62", 6666.22,
                 "number63", 666.333
         ), DAO.QueryCustomizer.<UUID>builder().build());
-        assertEquals(666.333f, testerPayload1.getAs(Float.class, "avgNumber63_1"));
-        assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber63_2"));
         assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber42"));
+        assertEquals(4.333f, testerPayload1.getAs(Float.class, "avgNumber43"));
         assertEquals(6666.22f, testerPayload1.getAs(Float.class, "avgNumber62_1"));
         assertEquals(4.33f, testerPayload1.getAs(Float.class, "avgNumber62_2"));
-        assertEquals(4.333f, testerPayload1.getAs(Float.class, "avgNumber43"));
+        assertEquals(666.333f, testerPayload1.getAs(Float.class, "avgNumber63_1"));
+        assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber63_2"));
 
         Payload testerPayload2 = dao.create(testerEClass, Payload.map(
                 "number42", 88.44,
-                "number62", 9999.44,
                 "number43", 8.666,
+                "number62", 9999.44,
                 "number63", 999.666
         ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(66.33f, testerPayload2.getAs(Float.class, "avgNumber42"));
+        assertEquals(6.499f, testerPayload2.getAs(Float.class, "avgNumber43"));
+        assertEquals(8332.83f, testerPayload2.getAs(Float.class, "avgNumber62_1"));
+        assertEquals(6.5f, testerPayload2.getAs(Float.class, "avgNumber62_2"));
+        assertEquals(832.999f, testerPayload2.getAs(Float.class, "avgNumber63_1"));
+        assertEquals(66.33f, testerPayload2.getAs(Float.class, "avgNumber63_2"));
 
+        Payload testerPayload3 = dao.create(testerEClass, Payload.map(
+                "number42", 9.0,
+                "number43", 9.0,
+                "number62", 9.0,
+                "number63", 9.0
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(47.22f, testerPayload3.getAs(Float.class, "avgNumber42"));
+        assertEquals(7.333f, testerPayload3.getAs(Float.class, "avgNumber43"));
+        assertEquals(5558.22f, testerPayload3.getAs(Float.class, "avgNumber62_1"));
+        assertEquals(7.33f, testerPayload3.getAs(Float.class, "avgNumber62_2"));
+        assertEquals(558.333f, testerPayload3.getAs(Float.class, "avgNumber63_1"));
+        assertEquals(47.22f, testerPayload3.getAs(Float.class, "avgNumber63_2"));
 
     }
 
