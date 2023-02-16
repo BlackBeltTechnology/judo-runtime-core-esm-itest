@@ -11,7 +11,7 @@ on:
 jobs:
   build:
     runs-on: judong
-    timeout-minutes: 30
+    timeout-minutes: 60
     steps:
       - uses: actions/checkout@v2
         with:
@@ -127,11 +127,36 @@ jobs:
 #          -P update-category-versions \
 #          tycho-versions:update-eclipse-metadata
 #
-      - name: Build with Maven
+
+      - name: Build
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Psign-artifacts,release-judong \
+          -DskipTests=true \
+          clean install
+
+      - name: Test hsqldb
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Drevision=${{ steps.version.outputs.version }} \
+          -Psign-artifacts,release-judong \
+          surefire:test
+
+      - name: Test postgresql
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Drevision=${{ steps.version.outputs.version }} \
+          -Ddialect=postgresql \
+          -Psign-artifacts,release-judong \
+          surefire:test
+
+      - name: Deploy with Maven
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Drevision=${{ steps.version.outputs.version }} \
+          -Psign-artifacts,release-judong \
+          -DskipTests=true \
           deploy
 
       - name: Sonar Metrics
