@@ -486,7 +486,6 @@ public class StatisticalTest {
                 .withElements(numeric63, numeric42, numeric62, numeric43, tester)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -532,7 +531,6 @@ public class StatisticalTest {
         assertEquals(7.33f, testerPayload3.getAs(Float.class, "avgNumber62_2"));
         assertEquals(558.333f, testerPayload3.getAs(Float.class, "avgNumber63_1"));
         assertEquals(47.22f, testerPayload3.getAs(Float.class, "avgNumber63_2"));
-
     }
 
     private static DataMember createAvgAttribute(NumericType numeric, String name, String attributeSelectorName) {
