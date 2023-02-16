@@ -151,12 +151,12 @@ jobs:
           -Psign-artifacts,release-judong \
           surefire:test
 
-      - name: Build with Maven
+      - name: Deploy with Maven
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Psign-artifacts,release-judong \
-          -DskipTests=true
+          -DskipTests=true \
           deploy
 
       - name: Sonar Metrics
