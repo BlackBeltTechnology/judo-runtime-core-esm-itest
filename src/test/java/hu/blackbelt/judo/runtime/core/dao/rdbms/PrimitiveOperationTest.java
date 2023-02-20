@@ -2,6 +2,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
@@ -11,6 +12,7 @@ import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
+import liquibase.pro.packaged.Q;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
@@ -27,8 +29,10 @@ import java.util.UUID;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
+import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -1023,29 +1027,56 @@ public class PrimitiveOperationTest {
 
     @Test
     void testNumericOperations2(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
-        modelBuilder.addEntity(ENTITY_NAME)
-                    .withAttribute("Integer", "one")
-                    .withAttribute("Integer", "ten")
-                    .withAttribute("Integer", "undefined")
-                    .withAttribute("Double", "doubleUndefined")
+        NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(5).withScale(0).build();
+        NumericType decimal = newNumericTypeBuilder().withName("Decimal").withPrecision(8).withScale(3).build();
 
-//                .withProperty("Integer", "i_35p2", "35 / 2") // Integer x DecimalArithmeticExpression
-                .withProperty("Integer", "i_35p2", "35 div 2")
-                .withProperty("Double", "d_35p2", "35.0 / 2")
-        ;
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(
+                        createDerivedAttribute(integer, "int35p2", "35 / 2"),
+                        createDerivedAttribute(decimal, "dec35p2", "35 / 2"),
+                        createDerivedAttribute(integer, "int35div2", "35 div 2"),
+                        createDerivedAttribute(decimal, "dec35div2", "35 div 2"),
+                        createDerivedAttribute(integer, "int35_0p2", "35.0 / 2"),
+                        createDerivedAttribute(decimal, "dec35_0p2", "35.0 / 2"),
+                        createDerivedAttribute(integer, "int35_0div2", "35.0 div 2"),
+                        createDerivedAttribute(decimal, "dec35_0div2", "35.0 div 2")
+                )
+                .build();
+        tester.setMappedEntity(tester);
 
-        runtimeFixture.setValidateModels(true);
-        runtimeFixture.init(modelBuilder.build(), datasourceFixture);
-        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-        Payload result = runtimeFixture.getDao().create(
-                runtimeFixture.getAsmClass(FQNAME),
-                Payload.map(
-                        "one", "1",
-                        "ten", "10"
-                ),
-                null
-        );
+        hu.blackbelt.judo.meta.esm.namespace.Model model =
+                NamespaceBuilders.newModelBuilder()
+                                 .withName("M")
+                                 .withElements(integer, decimal, tester)
+                                 .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        EClass testEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        Payload result = dao.create(testEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals(17, result.getAs(Integer.class, "int35p2"));
+        assertEquals(17.5, result.getAs(Double.class, "dec35p2"));
+        assertEquals(17, result.getAs(Integer.class, "int35div2"));
+        assertEquals(17, result.getAs(Double.class, "dec35div2"));
+        assertEquals(17, result.getAs(Integer.class, "int35_0p2"));
+        assertEquals(17.5, result.getAs(Double.class, "dec35_0p2"));
+        assertEquals(17, result.getAs(Integer.class, "int35_0div2"));
+        assertEquals(17.5, result.getAs(Double.class, "dec35_0div2"));
+    }
+
+    private static DataMember createDerivedAttribute(NumericType type, String name, String getterExpression) {
+        return newDataMemberBuilder()
+                .withName(name)
+                .withDataType(type)
+                .withMemberType(DERIVED)
+                .withGetterExpression(getterExpression)
+                .build();
     }
 
     @Test
