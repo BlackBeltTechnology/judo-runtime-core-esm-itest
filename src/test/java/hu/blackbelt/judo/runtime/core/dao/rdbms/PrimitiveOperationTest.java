@@ -1,32 +1,32 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
-import hu.blackbelt.judo.meta.esm.type.EnumerationType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.runtime.core.UUIDIdentifierProvider;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.lang.Class;
 import java.math.BigDecimal;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
+import java.util.List;
 import java.util.UUID;
 
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
+import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
@@ -38,7 +38,9 @@ import static org.junit.jupiter.api.Assertions.*;
 @ExtendWith(JudoRuntimeExtension.class)
 public class PrimitiveOperationTest {
     public static final String ENTITY_NAME = "Entity";
-    public static final String FQNAME = "demo._default_transferobjecttypes.entities." + ENTITY_NAME;
+    public static final String MODEL_NAME = "demo";
+    public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
+    public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
 
     @AfterEach
     void purgeDatabase(JudoRuntimeFixture runtimeFixture) {
@@ -343,6 +345,7 @@ public class PrimitiveOperationTest {
     }
 
     @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4293")
     void testStringOperations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
@@ -593,6 +596,83 @@ public class PrimitiveOperationTest {
     }
 
     @Test
+    void testStringLikeOperations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        BooleanType booleanType = TypeBuilders.newBooleanTypeBuilder().withName("Boolean").build();
+
+        EntityType helper = newEntityTypeBuilder()
+                .withName("Helper")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("name")
+                                        .withRequired(true)
+                                        .withMemberType(STORED)
+                                        .withDataType(stringType)
+                                        .build())
+                .build();
+        helper.setMappedEntity(helper);
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(
+                        newDataMemberBuilder()
+                                .withName("name")
+                                .withRequired(true)
+                                .withMemberType(STORED)
+                                .withDataType(stringType)
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("like")
+                                .withMemberType(DERIVED)
+                                .withDataType(booleanType).withGetterExpression("Helper!any().name!like('%pl_')")
+                                .build()
+                )
+                .build();
+        tester.setMappedEntity(tester);
+
+        tester.getRelations().add(newOneWayRelationMemberBuilder()
+                                          .withName("helperAny")
+                                          .withTarget(helper)
+                                          .withMemberType(DERIVED)
+                                          .withLower(0).withUpper(1)
+                                          .withGetterExpression("Helper!any()")
+                                          .withRelationKind(RelationKind.AGGREGATION)
+                                          .build());
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model =
+                ModelBuilder.create()
+                            .withName(MODEL_NAME)
+                            .withElements(helper, tester, stringType, booleanType)
+                            .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass helperEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Helper");
+        EClass testerEClass = runtimeFixture.getAsmClass(DTO_PACKAGE + ".Tester");
+        EReference likeeEReference = testerEClass.getEReferences().stream().filter(r -> r.getName().equals("helperAny")).findAny().orElseThrow();
+
+        UUID helperId = dao.create(helperEClass, Payload.map(
+                "name", "apple"
+        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        Payload testerInstance = dao.create(testerEClass, Payload.map(
+                "name", "t"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        UUID testerID = testerInstance.getAs(idType, idName);
+
+        List<Payload> navigationResultAt = dao.getNavigationResultAt(testerID, likeeEReference);
+        assertEquals(1, navigationResultAt.size());
+        assertEquals(helperId, navigationResultAt.get(0).getAs(idType, idName));
+
+        assertTrue(testerInstance.getAs(Boolean.class, "like"));
+    }
+
+    @Test
     void testAsString(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
@@ -713,6 +793,7 @@ public class PrimitiveOperationTest {
                 .withAttribute("Integer", "one")
                 .withAttribute("Integer", "ten")
                 .withAttribute("Integer", "undefined")
+                .withAttribute("Double", "tenPointOne")
                 .withAttribute("Double", "doubleUndefined")
                 //homogeneous relations
                 .withProperty("Boolean", "lesserThan", "self.one < self.ten")
@@ -778,6 +859,9 @@ public class PrimitiveOperationTest {
                 .withProperty("Boolean", "round7True", "(5!round())!isDefined()")
                 .withProperty("Boolean", "round7False", "(5!round())!isUndefined()")
                 .withProperty("Integer", "round8", "(-5)!round()")
+                .withProperty("Integer", "round9", "self.tenPointOne!round()")
+                .withProperty("Boolean", "round9True", "(self.tenPointOne!round())!isDefined()")
+                .withProperty("Boolean", "round9False", "(self.tenPointOne!round())!isUndefined()")
                 .withProperty("Integer", "roundUndefined", "self.doubleUndefined!round()")
                 .withProperty("Boolean", "roundUndefinedFalse", "(self.doubleUndefined!round())!isDefined()")
                 .withProperty("Boolean", "roundUndefinedTrue", "(self.doubleUndefined!round())!isUndefined()")
@@ -792,6 +876,7 @@ public class PrimitiveOperationTest {
                 .withProperty("Double", "round7Scaled", "5!round(1)")
                 .withProperty("Double", "round8Scaled", "(-5)!round(1)")
                 .withProperty("Double", "roundUndefinedScaled", "self.doubleUndefined!round(1)")
+                .withProperty("Double", "round9Scaled", "self.tenPointOne!round(1)")
                 //CEIL
                 .withProperty("Integer", "ceilZero", "0.0!ceil()")
                 .withProperty("Integer", "ceil1", "1.23!ceil()")
@@ -822,7 +907,8 @@ public class PrimitiveOperationTest {
                 runtimeFixture.getAsmClass(FQNAME),
                 Payload.map(
                         "one", "1",
-                        "ten", "10"
+                        "ten", "10",
+                        "tenPointOne", "10.1"
                 ),
                 null
         );
@@ -892,6 +978,9 @@ public class PrimitiveOperationTest {
         assertTrue((Boolean) result.get("round7True"));
         assertFalse((Boolean) result.get("round7False"));
         assertEquals(-5, result.get("round8"));
+        assertEquals(10, result.get("round9"));
+        assertTrue((Boolean) result.get("round9True"));
+        assertFalse((Boolean) result.get("round9False"));
         assertNull(result.get("roundUndefined"));
         assertTrue((Boolean) result.get("roundUndefinedTrue"));
         assertFalse((Boolean) result.get("roundUndefinedFalse"));
@@ -905,6 +994,7 @@ public class PrimitiveOperationTest {
         assertEquals(-7.8, result.get("round6Scaled"));
         assertEquals(5.0, result.get("round7Scaled"));
         assertEquals(-5.0, result.get("round8Scaled"));
+        assertEquals(10.1, result.get("round9Scaled"));
         assertNull(result.get("roundUndefinedScaled"));
 
         assertEquals(0, result.get("ceilZero"));

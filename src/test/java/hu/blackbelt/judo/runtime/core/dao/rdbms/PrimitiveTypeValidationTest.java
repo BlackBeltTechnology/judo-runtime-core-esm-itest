@@ -7,6 +7,7 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.meta.esm.type.TimestampType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
@@ -14,14 +15,13 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.exception.ValidationException;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
-import org.junit.Ignore;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.springframework.dao.DataIntegrityViolationException;
-
 import java.lang.Class;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -246,5 +246,227 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("location", equalTo("stringAtt")))
         ));
 
+    }
+
+    @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
+    public void testValidTimestampFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+
+        TimestampType timestampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
+
+        EntityType timesTampValidatorEntity = newEntityTypeBuilder()
+                .withName("TimestampValidatorEntity")
+                .withAttributes(
+                        newDataMemberBuilder()
+                                .withName("timestampAttr")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.STORED)
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived1")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:11:12Z`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived2")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:11:00Z`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived3")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:11Z`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived4")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:01:02.8709Z`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived5")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:01:02+14:00`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived6")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-05T10:01:02-12:00`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived7")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-01T10:01:02.432+14:00`")
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("derived8")
+                                .withDataType(timestampType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression("`2022-12-05T10:01:02.432-12:00`")
+                                .build()
+                )
+                .build();
+        timesTampValidatorEntity.setMappedEntity(timesTampValidatorEntity);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(timestampType, timesTampValidatorEntity)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass timestampValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimestampValidatorEntity").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        Payload timestampValidatorEntityPalyload;
+        OffsetDateTime simpleDateTime;
+
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11:12Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 11, 12, 0, ZoneOffset.UTC);
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived1")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11:00Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived2")
+        );
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:11Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived3")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02.8709Z"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 1, 2, 870900000, ZoneOffset.UTC);
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived4")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build())
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 1, 2, 0, ZoneOffset.ofHours(14));
+
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived5")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-05T10:01:02-12:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 5, 10, 1, 2, 0, ZoneOffset.ofHours(-12));
+
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived6")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-01T10:01:02.432+14:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 1, 10, 1, 2, 432000000, ZoneOffset.ofHours(14));
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived7")
+        );
+
+        timestampValidatorEntityPalyload = assertDoesNotThrow(
+                () -> dao.create(timestampValidatorEntityEClass,
+                        Payload.map("timestampAttr", "2022-12-05T10:01:02.432-12:00"),
+                        DAO.QueryCustomizer.<UUID>builder().build()
+                )
+        );
+        simpleDateTime=OffsetDateTime.of(
+                2022, 12, 5, 10, 1, 2, 432000000, ZoneOffset.ofHours(-12));
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
+        );
+        assertEquals(
+                simpleDateTime,
+                timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived8")
+        );
+        
     }
 }

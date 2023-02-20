@@ -25,6 +25,14 @@ There is distributed databases like Yugabytedb which supports postgresql JDBC wi
 Te tests container can handle this with the command line options: `-Dcontainer=yuhabytedb`.
 When this defined yugabytedb single server container is started.
 
+For time functions recommended to use same time zone for database and java process. To achive that
+the container pass a parameter which is used.
+
+For example:
+```
+mvn clean install -Ddialect=postgresql -Dtz=Europe/Budapest  -Duser.timezone="Europe/Budapest"
+```
+
 ## jOOQ
 
 Enable jOOQ by command line argument: `-DjooqEnabled`
