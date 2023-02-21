@@ -1,7 +1,16 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import com.google.common.collect.ImmutableList;
+import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
+import hu.blackbelt.judo.meta.esm.type.NumericType;
+import hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders;
+import hu.blackbelt.judo.meta.psm.data.util.builder.DataBuilders;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
@@ -30,6 +39,8 @@ import java.time.ZoneOffset;
 import java.util.*;
 
 import static hu.blackbelt.judo.dao.api.Payload.asPayload;
+import static hu.blackbelt.judo.dao.api.Payload.map;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.sdk.query.Filter.THIS_NAME;
 import static hu.blackbelt.judo.sdk.query.StringFilter.matches;
 import static org.junit.jupiter.api.Assertions.*;
@@ -77,8 +88,7 @@ public class StatementExecutorTest {
         final EClass categoryInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).orElseThrow();
 
         final Payload category1 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory1()).toMap()), null);
-        @SuppressWarnings("unused")
-		final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
+        final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
         final Payload category3 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory3()).toMap()), null);
 
         final EClass shipperInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_SHIPPER_INFO).orElseThrow();
@@ -108,24 +118,17 @@ public class StatementExecutorTest {
     public void testSingleOrderInsertQueryDelete(JudoRuntimeFixture runtimeFixture) {
         final UUID id = init(runtimeFixture);
 
-        final EClass _internationalOrderInfoQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow();
-
         final EClass _internalAP = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_INTERNAL_AP).orElseThrow();
-        final Optional<EReference> _lastTwoWeekOrders = _internalAP.getEAllReferences().stream().filter(r -> "LastTwoWeekOrders".equals(r.getName())).findAny();
+        final EReference _lastTwoWeekOrders = _internalAP.getEAllReferences().stream().filter(r -> "LastTwoWeekOrders".equals(r.getName())).findAny().orElseThrow();
 
         final long startTs = System.currentTimeMillis();
-        final Collection<? extends Map<String, Object>> results;
-        if (_lastTwoWeekOrders.isPresent()) {
-            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.orElseThrow(), _lastTwoWeekOrders.orElseThrow().getEReferenceType());
-        } else {
-            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.get(), _internationalOrderInfoQuery);
-        }
+        final List<Payload> results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders, _lastTwoWeekOrders.getEReferenceType());
 
         final long endTs = System.currentTimeMillis();
         log.debug("Results returned in {} ms:\n{}", (endTs - startTs), results);
 
         assertEquals(results.size(), 1);
-        final Map<String, Object> orderInfo = results.iterator().next();
+        final Payload orderInfo = results.get(0);
 
         assertEquals(id, orderInfo.get(runtimeFixture.getIdProvider().getName()));
         assertEquals(buildShipper().getCompanyName(), orderInfo.get("shipperName"));
