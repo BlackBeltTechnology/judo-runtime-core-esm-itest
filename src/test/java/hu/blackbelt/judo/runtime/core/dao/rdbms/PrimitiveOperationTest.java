@@ -1025,7 +1025,7 @@ public class PrimitiveOperationTest {
 
 
     @Test
-    void testNumericOperations2(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    void testNumericImplicitConversions(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(16).withScale(0).build();
         NumericType decimal = newNumericTypeBuilder().withName("Decimal").withPrecision(16).withScale(3).build();
 
