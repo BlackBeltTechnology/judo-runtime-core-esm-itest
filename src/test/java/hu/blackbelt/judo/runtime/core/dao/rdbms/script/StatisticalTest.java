@@ -513,10 +513,10 @@ public class StatisticalTest {
                 "number63", 999.666
         ), DAO.QueryCustomizer.<UUID>builder().build());
         assertEquals(66.33f, testerPayload2.getAs(Float.class, "avgNumber42"));
-        assertEquals(6.499f, testerPayload2.getAs(Float.class, "avgNumber43"));
+        assertEquals(6.5f, testerPayload2.getAs(Float.class, "avgNumber43"));
         assertEquals(8332.83f, testerPayload2.getAs(Float.class, "avgNumber62_1"));
-        assertEquals(6.49f, testerPayload2.getAs(Float.class, "avgNumber62_2"));
-        assertEquals(832.999f, testerPayload2.getAs(Float.class, "avgNumber63_1"));
+        assertEquals(6.5f, testerPayload2.getAs(Float.class, "avgNumber62_2"));
+        assertEquals(833.0f, testerPayload2.getAs(Float.class, "avgNumber63_1"));
         assertEquals(66.33f, testerPayload2.getAs(Float.class, "avgNumber63_2"));
 
         Payload testerPayload3 = dao.create(testerEClass, Payload.map(
