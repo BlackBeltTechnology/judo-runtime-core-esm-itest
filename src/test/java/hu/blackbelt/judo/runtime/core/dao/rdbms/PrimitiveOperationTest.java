@@ -1026,8 +1026,8 @@ public class PrimitiveOperationTest {
 
     @Test
     void testNumericOperations2(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(5).withScale(0).build();
-        NumericType decimal = newNumericTypeBuilder().withName("Decimal").withPrecision(5).withScale(3).build();
+        NumericType integer = newNumericTypeBuilder().withName("Integer").withPrecision(16).withScale(0).build();
+        NumericType decimal = newNumericTypeBuilder().withName("Decimal").withPrecision(16).withScale(3).build();
 
         EntityType tester = newEntityTypeBuilder()
                 .withName("Tester")
@@ -1059,14 +1059,14 @@ public class PrimitiveOperationTest {
 
         Payload result = dao.create(testEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
 
-        assertEquals(17, result.getAs(Integer.class, "int35p2"));
-        assertEquals(17.5f, result.getAs(Float.class, "dec35p2"));
-        assertEquals(17, result.getAs(Integer.class, "int35div2"));
-        assertEquals(17f, result.getAs(Float.class, "dec35div2"));
-        assertEquals(17, result.getAs(Integer.class, "int35_0p2"));
-        assertEquals(17.5f, result.getAs(Float.class, "dec35_0p2"));
-        assertEquals(17, result.getAs(Integer.class, "int35_0div2"));
-        assertEquals(17.5f, result.getAs(Float.class, "dec35_0div2"));
+        assertEquals(17, result.getAs(Long.class, "int35p2"));
+        assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35p2").stripTrailingZeros());
+        assertEquals(17, result.getAs(Long.class, "int35div2"));
+        assertEquals(new BigDecimal("17"), result.getAs(BigDecimal.class, "dec35div2").stripTrailingZeros());
+        assertEquals(17, result.getAs(Long.class, "int35_0p2"));
+        assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35_0p2").stripTrailingZeros());
+        assertEquals(17, result.getAs(Long.class, "int35_0div2"));
+        assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35_0div2").stripTrailingZeros());
     }
 
     private static DataMember createDerivedAttribute(NumericType type, String name, String getterExpression) {
