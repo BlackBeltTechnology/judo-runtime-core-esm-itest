@@ -53,7 +53,7 @@
         <judo-meta-psm-version>1.3.0.20230224_162013_e6aa26fe_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-psm-version>
         <judo-meta-openapi-version>1.0.1.20230224_162007_6546b144_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-meta-openapi-version>
 
-        <judo-tatami-version>1.1.0.20230224_022108_cca40da2_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20230224_184807_c794bfbf_feature_JNG_4269_SemiAutomaticSchemaUpgrade</judo-tatami-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
