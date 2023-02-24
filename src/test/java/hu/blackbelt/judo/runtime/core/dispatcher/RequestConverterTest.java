@@ -368,14 +368,13 @@ public class RequestConverterTest {
         final EsmModel esmModel = createEsmModel(model);
 
         java.lang.String createdSourceModelName = "urn:psm.judo-meta-psm";
-        PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).name("demo").build();
+        PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).build();
 
         executeEsm2PsmTransformation(esm2PsmParameter().esmModel(esmModel).psmModel(psmModel));
 
         final PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(
                 DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                         .psmModel(psmModel)
-                        .modelName(model.getName())
                         .ignoreAsm2Rdbms(true)
                         .ignoreRdbms2Liquibase(true)
                         .ignoreAsm2Expression(true)
@@ -394,7 +393,7 @@ public class RequestConverterTest {
 
     private EsmModel createEsmModel(Model model) {
         java.lang.String createdSourceModelName = "urn:esm.judo-meta-esm";
-        EsmModel esmModel = EsmModel.buildEsmModel().uri(URI.createURI(createdSourceModelName)).name("demo").build();
+        EsmModel esmModel = EsmModel.buildEsmModel().uri(URI.createURI(createdSourceModelName)).build();
         esmModel.addContent(model);
         return esmModel;
     }

@@ -211,7 +211,7 @@ public class JudoRuntimeFixture {
                     .build());
 
             java.lang.String createdSourceModelName = "urn:psm.judo-meta-psm";
-            PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).name("demo").build();
+            PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).build();
 
             executeEsm2PsmTransformation(esm2PsmParameter()
                     .esmModel(esmModel)
@@ -241,7 +241,6 @@ public class JudoRuntimeFixture {
             final PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                             .psmModel(psmModel)
-                            .modelName(modelName)
                             .ignorePsm2MeasureTrace(true)
                             .ignoreAsm2jaxrsapi(true)
                             .ignoreAsm2Openapi(true)
@@ -496,14 +495,14 @@ public class JudoRuntimeFixture {
 
     private PsmModel createPsmModel(Model model) {
         java.lang.String createdSourceModelName = "urn:psm.judo-meta-psm";
-        PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).name("demo").build();
+        PsmModel psmModel = PsmModel.buildPsmModel().uri(URI.createURI(createdSourceModelName)).build();
         psmModel.addContent(model);
         return psmModel;
     }
 
     private EsmModel createEsmModel(hu.blackbelt.judo.meta.esm.namespace.Model model) {
         java.lang.String createdSourceModelName = "urn:esm.judo-meta-esm";
-        EsmModel esmModel = EsmModel.buildEsmModel().uri(URI.createURI(createdSourceModelName)).name("demo").build();
+        EsmModel esmModel = EsmModel.buildEsmModel().uri(URI.createURI(createdSourceModelName)).build();
         esmModel.addContent(model);
         return esmModel;
     }
