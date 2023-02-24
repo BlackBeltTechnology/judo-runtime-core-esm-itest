@@ -46,7 +46,6 @@ public class QueryFactoryTest {
         final PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                         .psmModel(psmModel)
-                        .modelName("northwind")
                         .ignoreAsm2Rdbms(true)
                         .ignoreAsm2sdk(true)
                         .ignoreAsm2jaxrsapi(true)

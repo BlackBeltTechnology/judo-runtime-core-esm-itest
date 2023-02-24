@@ -28,7 +28,6 @@ public class RecursiveCompositionTest {
     @BeforeEach
     public void setUp() throws Exception {
         final ResourceSet asmResourceSet = loadAsmModel(asmLoadArgumentsBuilder().uri(URI.createFileURI(new File("src/test/models/recursive-composition-asm.model").getAbsolutePath()))
-                .name("test")
                 .validateModel(false)
                 .build()).getResourceSet();
         asmUtils = new AsmUtils(asmResourceSet);
