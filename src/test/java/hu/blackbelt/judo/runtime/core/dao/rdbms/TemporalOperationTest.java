@@ -1152,7 +1152,6 @@ public class TemporalOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4404")
     public void testDayExtractionOfDate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
