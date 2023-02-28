@@ -132,7 +132,6 @@ jobs:
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Psign-artifacts,release-judong \
           -DskipTests=true \
           clean install
 
@@ -140,7 +139,6 @@ jobs:
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Psign-artifacts,release-judong \
           surefire:test
 
       - name: Test postgresql
@@ -148,7 +146,6 @@ jobs:
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Ddialect=postgresql \
-          -Psign-artifacts,release-judong \
           surefire:test
 
       - name: Deploy with Maven
