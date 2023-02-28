@@ -128,20 +128,14 @@ jobs:
 #          tycho-versions:update-eclipse-metadata
 #
 
-      - name: Build
+      - name: Build Maven project with tests (HSQLDB)
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -DskipTests=true \
+          -Ddialect=hsqldb \
           clean install
 
-      - name: Test hsqldb
-        run: |-
-          ./mvnw -B -Dstyle.color=always \
-          -Drevision=${{ steps.version.outputs.version }} \
-          surefire:test
-
-      - name: Test postgresql
+      - name: Test with PostgreSQL
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
