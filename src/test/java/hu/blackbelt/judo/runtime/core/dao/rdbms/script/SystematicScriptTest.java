@@ -372,11 +372,11 @@ public class SystematicScriptTest {
                 .map(sc -> new TestClass(sc,
                         !(sc instanceof SubjectOperationU ||
                           sc instanceof SubjectOperationM ||
-                          sc instanceof SubjectAnyUC2U || // TODO: Ask Joe
-                          sc instanceof SubjectUnboundRelationU2U || // TODO: Ask Joe
-                          sc instanceof SubjectUnboundRelationM2U || // TODO: Ask Joe
-                          sc instanceof SubjectUnboundRelationU2M || // TODO: Ask Joe
-                          sc instanceof SubjectVariableU))); // TODO: Ask Joe
+                          sc instanceof SubjectAnyUC2U ||
+                          sc instanceof SubjectUnboundRelationU2U ||
+                          sc instanceof SubjectUnboundRelationM2U ||
+                          sc instanceof SubjectUnboundRelationU2M ||
+                          sc instanceof SubjectVariableU)));
     }
 
     @ParameterizedTest
