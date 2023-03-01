@@ -726,7 +726,7 @@ public class TemporalOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681") // TODO
     void testOperations(JudoRuntimeFixture testFixture) {
         final LocalDate date = LocalDate.of(2019, 2, 3);
         final OffsetDateTime timestamp = LocalDateTime.of(2019, 3, 4, 2, 5, 6, 0)
@@ -849,7 +849,7 @@ public class TemporalOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681") // TODO
     public void testTimestampAsMilliseconds(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
@@ -1083,7 +1083,7 @@ public class TemporalOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681") // TODO
     public void testTimeConversion(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
@@ -1152,7 +1152,6 @@ public class TemporalOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4404")
     public void testDayExtractionOfDate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
