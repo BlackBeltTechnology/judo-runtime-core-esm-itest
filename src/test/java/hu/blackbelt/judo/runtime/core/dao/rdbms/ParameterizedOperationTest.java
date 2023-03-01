@@ -64,7 +64,7 @@ public class ParameterizedOperationTest {
     }
 
     @Test
-    @Disabled // TODO: JNG-1889
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-1889") // TODO
     public void testParameterizedOperation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         final String MODEL_NAME = "M";
 

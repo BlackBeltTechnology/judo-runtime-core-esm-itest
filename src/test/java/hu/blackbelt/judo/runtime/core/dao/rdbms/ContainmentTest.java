@@ -406,7 +406,7 @@ public class ContainmentTest {
     }
 
     @Test
-    @Disabled
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4286, https://blackbelt.atlassian.net/browse/JNG-4285") // TODO
     public void testOptionalContainment(JudoRuntimeFixture runtimeFixture) {
         EClass container1Type = getClass("Container1");
         EClass containmentType = getClass("ContainmentTarget");
@@ -473,7 +473,7 @@ public class ContainmentTest {
     }
 
     @Test
-    @Disabled
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4286, https://blackbelt.atlassian.net/browse/JNG-4287") // TODO
     public void testRequiredContainment(JudoRuntimeFixture runtimeFixture) {
 
         EClass container2Type = getClass("Container2");
@@ -560,7 +560,7 @@ public class ContainmentTest {
     }
 
     @Test
-    @Disabled
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4288") // TODO
     public void testMultiContainment(JudoRuntimeFixture runtimeFixture) {
 
         EClass container3Type = getClass("Container3");
@@ -677,7 +677,7 @@ public class ContainmentTest {
     }
 
     @Test
-    @Disabled
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4317") // TODO
     public void testCopyOnCompositionAttribute(JudoRuntimeFixture runtimeFixture) {
 
         EClass container1Type = getClass("Container1");

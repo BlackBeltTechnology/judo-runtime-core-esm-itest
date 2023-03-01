@@ -54,7 +54,6 @@ public class TransientFeatureSetWithoutReloadTest {
     }
 
     @Test
-    @Disabled
     public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         // target
         TransferObjectType target = newTransferObjectTypeBuilder()
