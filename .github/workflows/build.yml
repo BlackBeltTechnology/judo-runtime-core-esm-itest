@@ -115,12 +115,13 @@ jobs:
           -Ddialect=postgresql \
           surefire:test
 
-      - name: 🔥 Build with Maven (build, test)
+      - name: 🎁 Deploy with Maven to judong
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Psign-artifacts \
-          -Prelease-judong \
+          -DdeployOnly \
+          -Dmaven.test.skip=true \
+          -P"sign-artifacts,release-judong" \
           deploy
 
       - name: 🔎 Sonar Metrics
