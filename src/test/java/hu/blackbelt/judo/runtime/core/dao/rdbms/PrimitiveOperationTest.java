@@ -686,6 +686,14 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "dateAsString", "`2021-02-26`!asString()")
                 .withProperty("String", "timeAsString", "`23:15:59`!asString()")
                 .withProperty("String", "timestampAsString", "`2019-01-02T03:04:05.678+06:00`!asString()")
+                .withProperty("String", "timestampAsString1", "`2019-01-02T03:04:05.678-06:00`!asString()")
+                .withProperty("String", "timestampAsString2", "`2019-01-02T03:04:05+06:00`!asString()")
+                .withProperty("String", "timestampAsString3", "`2019-01-02T03:04:05-06:00`!asString()")
+                .withProperty("String", "timestampAsString4", "`2019-01-02T03:04:05-06:50`!asString()")
+                .withProperty("String", "timestampAsString5", "`2019-01-02T03:04:05-06:05`!asString()")
+                .withProperty("String", "timestampAsString6", "`2019-01-02T03:04:05+00:05`!asString()")
+                .withProperty("String", "timestampAsString7", "`2019-01-02T03:04:05-00:05`!asString()")
+                .withProperty("String", "timestampAsString8", "`2019-01-02T03:04:05Z`!asString()")
                 .withProperty("String", "booleanAsString", "true!asString()")
                 .withProperty("String", "enumAsString", "demo::types::Countries#RO!asString()")
                 .withProperty("String", "customAsString", "self.location!asString()")
@@ -716,8 +724,16 @@ public class PrimitiveOperationTest {
         assertEquals("apple", result.get("stringAsString"));
         assertEquals("2021-02-26", result.get("dateAsString"));
         assertEquals("23:15:59", result.get("timeAsString"));
-//        assertEquals(OffsetDateTime.of(2019, 1, 2, 3, 4, 5, 678000000, ZoneOffset.ofHours(6)).atZoneSameInstant(ZoneOffset.UTC),
-//                OffsetDateTime.parse((String) result.get("timestampAsString")).atZoneSameInstant(ZoneOffset.UTC)); // TODO - not supported by hsqldb
+        // TODO: JNG-1586, JNG-3681 - PG "instantly" converts timestamp with timezone to user timezone (this test works with HSQLDB)
+//        assertEquals("2019-01-02T03:04:05.678+06:00", result.get("timestampAsString"));
+//        assertEquals("2019-01-02T03:04:05.678-06:00", result.get("timestampAsString1"));
+//        assertEquals("2019-01-02T03:04:05+06:00", result.get("timestampAsString2"));
+//        assertEquals("2019-01-02T03:04:05-06:00", result.get("timestampAsString3"));
+//        assertEquals("2019-01-02T03:04:05-06:50", result.get("timestampAsString4"));
+//        assertEquals("2019-01-02T03:04:05-06:05", result.get("timestampAsString5"));
+//        assertEquals("2019-01-02T03:04:05+00:05", result.get("timestampAsString6"));
+//        assertEquals("2019-01-02T03:04:05-00:05", result.get("timestampAsString7"));
+//        assertEquals("2019-01-02T03:04:05Z", result.get("timestampAsString8"));
         assertEquals("true", result.getAs(String.class, "booleanAsString").toLowerCase());
         assertEquals("RO", result.get("enumAsString"));
         //assertEquals("123,456", result.get("customAsString"));
