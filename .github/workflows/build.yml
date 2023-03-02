@@ -101,26 +101,26 @@ jobs:
 ##########################
 
 
-      - name: Build Maven project with tests (HSQLDB)
+      - name: 🔥 Build Maven project with tests (HSQLDB)
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Ddialect=hsqldb \
           clean install
 
-      - name: Test with PostgreSQL
+      - name: 🔥 Test with PostgreSQL
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
           -Ddialect=postgresql \
           surefire:test
 
-      - name: Deploy with Maven
+      - name: 🔥 Build with Maven (build, test)
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Psign-artifacts,release-judong \
-          -DskipTests=true \
+          -Psign-artifacts \
+          -Prelease-judong \
           deploy
 
       - name: 🔎 Sonar Metrics
