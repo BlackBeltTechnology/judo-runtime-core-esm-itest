@@ -348,7 +348,6 @@ public class PrimitiveOperationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4293")
     void testStringOperations(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
@@ -581,8 +580,8 @@ public class PrimitiveOperationTest {
         //lpad
         assertEquals("     apple", result.get("lpad"));
         assertEquals("*****apple", result.get("lpad1"));
-        assertEquals("le", result.get("lpad2"));
-        assertEquals("le", result.get("lpad3"));
+        assertEquals("ap", result.get("lpad2"));
+        assertEquals("ap", result.get("lpad3"));
         assertEquals("     ", result.get("lpad4"));
         assertEquals("*****", result.get("lpad5"));
         assertNull(result.get("lpad6"));
