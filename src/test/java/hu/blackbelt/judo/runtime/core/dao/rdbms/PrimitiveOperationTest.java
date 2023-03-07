@@ -723,16 +723,15 @@ public class PrimitiveOperationTest {
         assertEquals("apple", result.get("stringAsString"));
         assertEquals("2021-02-26", result.get("dateAsString"));
         assertEquals("23:15:59", result.get("timeAsString"));
-        // TODO: JNG-1586, JNG-3681 - PG "instantly" converts timestamp with timezone to user timezone (this test works with HSQLDB)
-//        assertEquals("2019-01-02T03:04:05.678+06:00", result.get("timestampAsString"));
-//        assertEquals("2019-01-02T03:04:05.678-06:00", result.get("timestampAsString1"));
-//        assertEquals("2019-01-02T03:04:05+06:00", result.get("timestampAsString2"));
-//        assertEquals("2019-01-02T03:04:05-06:00", result.get("timestampAsString3"));
-//        assertEquals("2019-01-02T03:04:05-06:50", result.get("timestampAsString4"));
-//        assertEquals("2019-01-02T03:04:05-06:05", result.get("timestampAsString5"));
-//        assertEquals("2019-01-02T03:04:05+00:05", result.get("timestampAsString6"));
-//        assertEquals("2019-01-02T03:04:05-00:05", result.get("timestampAsString7"));
-//        assertEquals("2019-01-02T03:04:05Z", result.get("timestampAsString8"));
+        assertEquals("2019-01-01T21:04:05.678Z", result.get("timestampAsString"));
+        assertEquals("2019-01-02T09:04:05.678Z", result.get("timestampAsString1"));
+        assertEquals("2019-01-01T21:04:05Z", result.get("timestampAsString2"));
+        assertEquals("2019-01-02T09:04:05Z", result.get("timestampAsString3"));
+        assertEquals("2019-01-02T09:54:05Z", result.get("timestampAsString4"));
+        assertEquals("2019-01-02T09:09:05Z", result.get("timestampAsString5"));
+        assertEquals("2019-01-02T02:59:05Z", result.get("timestampAsString6"));
+        assertEquals("2019-01-02T03:09:05Z", result.get("timestampAsString7"));
+        assertEquals("2019-01-02T03:04:05Z", result.get("timestampAsString8"));
         assertEquals("true", result.getAs(String.class, "booleanAsString").toLowerCase());
         assertEquals("RO", result.get("enumAsString"));
         //assertEquals("123,456", result.get("customAsString"));
