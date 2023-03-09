@@ -21,9 +21,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
+import java.time.*;
 import java.util.Collections;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -60,7 +58,7 @@ public class EnvironmentVariableTest {
         OffsetDateTime returnedTimestamp = payload.getAs(OffsetDateTime.class, "currentTimestamp");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
         OffsetDateTime returnedTimeNow = payload.getAs(OffsetDateTime.class, "timeNow");
-        OffsetDateTime endTimestamp = OffsetDateTime.now();
+        OffsetDateTime endTimestamp = LocalDateTime.now().atOffset(ZoneOffset.UTC);
         assertThat(returnedTimestamp, greaterThan(startTimestamp));
         assertThat(returnedTimestamp, lessThan(endTimestamp));
         assertThat(returnedTimeNow, greaterThan(startTimestamp));

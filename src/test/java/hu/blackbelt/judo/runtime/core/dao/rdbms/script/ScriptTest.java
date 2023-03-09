@@ -2505,7 +2505,7 @@ public class ScriptTest {
         assertThat(output.getAs(String.class, "decimalAsString"), is("3.1415"));
         assertThat(output.getAs(String.class, "stringAsString"), is("apple"));
         assertThat(output.getAs(String.class, "dateAsString"), is("2021-02-26"));
-        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T03:04:05.678+01:00"));
+        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T02:04:05.678Z"));
         assertThat(output.getAs(String.class, "booleanAsString"), is("true"));
         assertThat(output.getAs(String.class, "enumAsString"), is("RO"));
     }
