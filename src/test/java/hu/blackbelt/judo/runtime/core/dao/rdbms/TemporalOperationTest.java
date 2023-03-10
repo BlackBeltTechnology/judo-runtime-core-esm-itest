@@ -108,7 +108,7 @@ public class TemporalOperationTest {
     public static final String WEEK_IN_DAYS = "weekInDays";
     public static final String WEEK_IN_WEEKS = "weekInWeeks";
 
-    public static final Double DIFFERENCE = -9.0;
+    public static final Double DIFFERENCE = 2.0;
 
     public static final String STORED_DURATION_UNIT_IS_VALID_POSTFIX = "IsValid";
 
@@ -787,15 +787,14 @@ public class TemporalOperationTest {
                     assertEquals(Double.valueOf(2 * DIFFERENCE), saved.getAs(Double.class, e.getKey() + CALCULATED_DURATION_UNIT));
                 });
 
-        // TODO: Invalid time arithmetics with PG
-//        TIME_ADDITIONS.entrySet().stream()
-//                .filter(e -> !ChronoUnit.MILLIS.equals(e.getValue())) // millisecond assertions are skipped because it is not supported yet
-//                .forEach(e -> {
-//                    log.debug("Checking saved time addition {}...", e.getKey());
-//                    assertEquals(time.plus(2 * DIFFERENCE.longValue(), e.getValue()), saved.getAs(LocalTime.class, e.getKey()));
-//                    log.debug("Checking saved time difference {}...", e.getKey() + CALCULATED_DURATION_UNIT);
-//                    assertEquals(Double.valueOf(2 * DIFFERENCE), saved.getAs(Double.class, e.getKey() + CALCULATED_DURATION_UNIT));
-//                });
+        TIME_ADDITIONS.entrySet().stream()
+                .filter(e -> !ChronoUnit.MILLIS.equals(e.getValue())) // millisecond assertions are skipped because it is not supported yet
+                .forEach(e -> {
+                    log.debug("Checking saved time addition {}...", e.getKey());
+                    assertEquals(time.plus(2 * DIFFERENCE.longValue(), e.getValue()), saved.getAs(LocalTime.class, e.getKey()));
+                    log.debug("Checking saved time difference {}...", e.getKey() + CALCULATED_DURATION_UNIT);
+                    assertEquals(Double.valueOf(2 * DIFFERENCE), saved.getAs(Double.class, e.getKey() + CALCULATED_DURATION_UNIT));
+                });
 
         DATE_ADDITIONS.entrySet().stream()
                 .filter(e -> !ChronoUnit.MILLIS.equals(e.getValue())) // millisecond assertions are skipped because it is not supported yet
