@@ -249,7 +249,6 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4403, https://blackbelt.atlassian.net/browse/JNG-3681")
     public void testValidTimestampFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
         TimestampType timestampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
@@ -338,8 +337,7 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 11, 12, 0, ZoneOffset.UTC);
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 11, 12, 0, ZoneOffset.UTC);
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -355,8 +353,7 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -365,14 +362,14 @@ public class PrimitiveTypeValidationTest {
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "derived2")
         );
+
         timestampValidatorEntityPalyload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:11Z"),
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 11, 0, 0, ZoneOffset.UTC);
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -388,8 +385,7 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 1, 2, 870900000, ZoneOffset.UTC);
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 1, 2, 870900000, ZoneOffset.UTC);
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -404,9 +400,8 @@ public class PrimitiveTypeValidationTest {
                         Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"),
                         DAO.QueryCustomizer.<UUID>builder().build())
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 1, 2, 0, ZoneOffset.ofHours(14));
-
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 1, 2, 0, ZoneOffset.ofHours(14))
+                                     .atZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime();
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -422,9 +417,8 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 5, 10, 1, 2, 0, ZoneOffset.ofHours(-12));
-
+        simpleDateTime=OffsetDateTime.of(2022, 12, 5, 10, 1, 2, 0, ZoneOffset.ofHours(-12))
+                                     .atZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime();
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -440,8 +434,8 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 1, 10, 1, 2, 432000000, ZoneOffset.ofHours(14));
+        simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 1, 2, 432000000, ZoneOffset.ofHours(14))
+                                     .atZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime();
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
@@ -457,8 +451,8 @@ public class PrimitiveTypeValidationTest {
                         DAO.QueryCustomizer.<UUID>builder().build()
                 )
         );
-        simpleDateTime=OffsetDateTime.of(
-                2022, 12, 5, 10, 1, 2, 432000000, ZoneOffset.ofHours(-12));
+        simpleDateTime=OffsetDateTime.of(2022, 12, 5, 10, 1, 2, 432000000, ZoneOffset.ofHours(-12))
+                                     .atZoneSameInstant(ZoneOffset.UTC).toOffsetDateTime();
         assertEquals(
                 simpleDateTime,
                 timestampValidatorEntityPalyload.getAs(OffsetDateTime.class, "timestampAttr")
