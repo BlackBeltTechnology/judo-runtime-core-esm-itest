@@ -25,8 +25,7 @@ import sdk.demo.services.*;
 import sdk.demo.types.Priority;
 
 import java.math.BigDecimal;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.*;
 
 import static hu.blackbelt.judo.dao.api.Payload.asPayload;
@@ -108,32 +107,23 @@ public class StatementExecutorTest {
     public void testSingleOrderInsertQueryDelete(JudoRuntimeFixture runtimeFixture) {
         final UUID id = init(runtimeFixture);
 
-        final EClass _internationalOrderInfoQuery = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow();
-
         final EClass _internalAP = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_INTERNAL_AP).orElseThrow();
         final Optional<EReference> _lastTwoWeekOrders = _internalAP.getEAllReferences().stream().filter(r -> "LastTwoWeekOrders".equals(r.getName())).findAny();
 
         final long startTs = System.currentTimeMillis();
-        final Collection<? extends Map<String, Object>> results;
-        if (_lastTwoWeekOrders.isPresent()) {
-            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.orElseThrow(), _lastTwoWeekOrders.orElseThrow().getEReferenceType());
-        } else {
-            results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.get(), _internationalOrderInfoQuery);
-        }
-
+        List<Payload> results = runtimeFixture.getDao().getAllReferencedInstancesOf(_lastTwoWeekOrders.orElseThrow(), _lastTwoWeekOrders.orElseThrow().getEReferenceType());
         final long endTs = System.currentTimeMillis();
         log.debug("Results returned in {} ms:\n{}", (endTs - startTs), results);
 
         assertEquals(results.size(), 1);
-        final Map<String, Object> orderInfo = results.iterator().next();
+        Payload orderInfo = results.iterator().next();
 
         assertEquals(id, orderInfo.get(runtimeFixture.getIdProvider().getName()));
         assertEquals(buildShipper().getCompanyName(), orderInfo.get("shipperName"));
 
-        // TODO - workaround because zoned datetime is not supported yet (JNG-1586)
-        final OffsetDateTime expectedOrderDate = buildInternationalOrder(null, null, null, null).getOrderDate().withOffsetSameInstant(ZoneOffset.UTC);
-        assertEquals(expectedOrderDate, runtimeFixture.getDataTypeManager().getCoercer().coerce(orderInfo.get("orderDate"), OffsetDateTime.class).withOffsetSameInstant(ZoneOffset.UTC));
-        assertEquals(buildInternationalOrder(null, null, null, null).getPriority().get().getOrdinal(), orderInfo.get("priority"));
+        OffsetDateTime expectedOrderDate = buildInternationalOrder().getOrderDate().atZoneSameInstant(ZoneOffset.UTC.normalized()).toOffsetDateTime();
+        assertEquals(expectedOrderDate, orderInfo.get("orderDate"));
+        assertEquals(buildInternationalOrder().getPriority().orElseThrow().getOrdinal(), orderInfo.get("priority"));
         assertEquals(buildShipper().getLocation(), Optional.of(orderInfo.get("shipperLocation")));
 
 		final Collection<Map<String, Object>> categories = (Collection<Map<String, Object>>) orderInfo.get("categories");
@@ -157,10 +147,10 @@ public class StatementExecutorTest {
         assertTrue(item4.isPresent());
         assertTrue(discountedItemOutOfStock1.isPresent());
 
-        final OrderItem expectedItem1 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(0);
-        final OrderItem expectedItem2 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(1);
-        final OrderItem expectedItem3 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(2);
-        final OrderItem expectedItem4 = ((List<OrderItem>) buildInternationalOrder(null, null, null, null).getItems()).get(3);
+        final OrderItem expectedItem1 = ((List<OrderItem>) buildInternationalOrder().getItems()).get(0);
+        final OrderItem expectedItem2 = ((List<OrderItem>) buildInternationalOrder().getItems()).get(1);
+        final OrderItem expectedItem3 = ((List<OrderItem>) buildInternationalOrder().getItems()).get(2);
+        final OrderItem expectedItem4 = ((List<OrderItem>) buildInternationalOrder().getItems()).get(3);
 
         assertEquals(expectedItem1.getUnitPrice(), item1.orElseThrow().get("unitPrice"));
         assertEquals(expectedItem1.getQuantity(), item1.orElseThrow().get("quantity"));
@@ -306,7 +296,6 @@ public class StatementExecutorTest {
                 .withUnitPrice(1.11d)
                 .withWeight(0.7d)
                 .withUnitsInStock(10)
-//                .discounted(true)
                 .withCategory(categoryInfo)
                 .build();
     }
@@ -316,7 +305,6 @@ public class StatementExecutorTest {
                 .withProductName("Product-2")
                 .withUnitsInStock(0)
                 .withUnitPrice(2.22d)
-//                .discounted(false)
                 .withWeight(0.1d)
                 .withCategory(categoryInfo)
                 .build();
@@ -326,7 +314,6 @@ public class StatementExecutorTest {
         return ProductInfo.builder()
                 .withProductName("Product-3")
                 .withUnitPrice(3.33d)
-//                .discounted(true)
                 .withWeight(2.3d)
                 .withCategory(categoryInfo)
                 .build();
@@ -339,40 +326,43 @@ public class StatementExecutorTest {
                 .build();
     }
 
+    private static InternationalOrderInfo buildInternationalOrder() {
+        return buildInternationalOrder(null, null, null, null);
+    }
+
     private static InternationalOrderInfo buildInternationalOrder(final ShipperInfo shipperInfo, final ProductInfo product1, final ProductInfo product2, final ProductInfo product3) {
         return InternationalOrderInfo.builder()
                 .withShipper(shipperInfo)
                 .withCustomsDescription("customs")
-                .withExciseTax(0.05d)
+                .withExciseTax(0.05)
                 .withItems(ImmutableList.of(
                         OrderItem.builder()
                                 .withProduct(product1)
-                                .withUnitPrice(Double.valueOf(12.0))
+                                .withUnitPrice(12.0)
                                 .withQuantity(11)
-                                .withDiscount(Double.valueOf(0.1))
+                                .withDiscount(0.1)
                                 .build(),
                         OrderItem.builder()
                                 .withProduct(product2)
-                                .withUnitPrice(Double.valueOf(15.0))
+                                .withUnitPrice(15.0)
                                 .withQuantity(21)
-                                .withDiscount(Double.valueOf(0.05))
+                                .withDiscount(0.05)
                                 .build(),
                         OrderItem.builder()
                                 .withProduct(product3)
-                                .withUnitPrice(Double.valueOf(25.0))
+                                .withUnitPrice(25.0)
                                 .withQuantity(6)
-                                .withDiscount(Double.valueOf(0))
+                                .withDiscount(0.0)
                                 .build(),
                         OrderItem.builder()
                                 .withProduct(product3)
-                                .withUnitPrice(Double.valueOf(25.0))
+                                .withUnitPrice(25.0)
                                 .withQuantity(2)
-                                .withDiscount(Double.valueOf(0))
+                                .withDiscount(0.0)
                                 .build()
                         )
                 )
-                .withOrderDate(OffsetDateTime.of(2019, 10, 4, 15, 55, 12, 123000000, ZoneOffset.of("-05:00")))
-                //.withOrderDate(ZonedDateTime.of(2019, 10, 4, 15, 55, 12, 123000000, ZoneId.of("Europe/Budapest")))  // non-UTC zoned timestamps are not supported yet
+                .withOrderDate(OffsetDateTime.of(2019, 10, 4, 15, 55, 12, 123000000, ZoneOffset.of("-05:00"))) // 2019-10-04T15:55:12.123-05:00 => 2019-10-04T20:55:12.123Z
                 .withPriority(Priority.URGENT)
                 .build();
     }
