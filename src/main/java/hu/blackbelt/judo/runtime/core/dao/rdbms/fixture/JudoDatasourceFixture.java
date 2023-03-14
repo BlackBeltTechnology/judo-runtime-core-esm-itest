@@ -1,8 +1,6 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
 
 
-import com.atomikos.icatch.jta.UserTransactionManager;
-import com.atomikos.jdbc.AtomikosNonXADataSourceBean;
 import lombok.Getter;
 import lombok.SneakyThrows;
 import org.hsqldb.jdbc.JDBCDataSource;
@@ -17,21 +15,13 @@ import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
 
 import javax.sql.DataSource;
-import javax.transaction.*;
 import java.sql.Connection;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.time.Duration;
-import java.util.UUID;
 import java.util.function.Supplier;
 
 public class JudoDatasourceFixture {
-
-//    static {
-//        System.setProperty("user.timezone", "UTC");
-//        //         TZ: 'GMT+2'
-//        //        PGTZ: 'GMT+2'
-//    }
 
     public static final String CONTAINER_NONE = "none";
     public static final String CONTAINER_POSTGRESQL = "postgresql";
@@ -47,9 +37,6 @@ public class JudoDatasourceFixture {
     protected String container = System.getProperty("container", CONTAINER_NONE);
 
     @Getter
-    protected String timezone = System.getProperty("tz", "GMT");
-
-    @Getter
     protected DataSource dataSource;
 
 
@@ -63,15 +50,9 @@ public class JudoDatasourceFixture {
 	public void setupDatabase() {
         if (dialect.equals(DIALECT_POSTGRESQL)) {
             if (container.equals(CONTAINER_NONE) || container.equals(CONTAINER_POSTGRESQL)) {
-                sqlContainer =
-                        (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600))
-                                .withEnv("TZ", timezone)
-                                .withEnv("PGTZ", timezone);
+                sqlContainer = (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600));
             } else if (container.equals(CONTAINER_YUGABYTEDB)) {
-                sqlContainer =
-                        (YugabytedbSQLContainer) new YugabytedbSQLContainer().withStartupTimeout(Duration.ofSeconds(600))
-                                .withEnv("TZ", timezone)
-                                .withEnv("PGTZ", timezone);
+                sqlContainer = (YugabytedbSQLContainer) new YugabytedbSQLContainer().withStartupTimeout(Duration.ofSeconds(600));
             }
         }
     }
