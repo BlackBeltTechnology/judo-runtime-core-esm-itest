@@ -23,9 +23,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.*;
 import java.util.function.Function;
 
@@ -2377,18 +2375,10 @@ public class ScriptTest {
         fixture.init(model, datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(output.getAs(OffsetDateTime.class, "time").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 18, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time2").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 20, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time3").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 19, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time4").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 18, 9, 10, 2, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
+        assertThat(output.getAs(LocalDateTime.class, "time"), is(LocalDateTime.of(2019, 7, 18, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time2"), is(LocalDateTime.of(2019, 7, 20, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time3"), is(LocalDateTime.of(2019, 7, 19, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time4"), is(LocalDateTime.of(2019, 7, 18, 9, 10, 2, 0)));
         assertThat(output.getAs(Boolean.class, "comparison"), is(true));
         assertThat(output.getAs(BigInteger.class, "diff1"), is(BigInteger.valueOf(2)));
         assertThat(output.getAs(BigInteger.class, "diff2"), is(BigInteger.valueOf(-2881)));
@@ -2505,7 +2495,7 @@ public class ScriptTest {
         assertThat(output.getAs(String.class, "decimalAsString"), is("3.1415"));
         assertThat(output.getAs(String.class, "stringAsString"), is("apple"));
         assertThat(output.getAs(String.class, "dateAsString"), is("2021-02-26"));
-        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T02:04:05.678Z"));
+        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T02:04:05.678"));
         assertThat(output.getAs(String.class, "booleanAsString"), is("true"));
         assertThat(output.getAs(String.class, "enumAsString"), is("RO"));
     }
@@ -2675,7 +2665,7 @@ public class ScriptTest {
         System.setProperty("country", "AT");
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
-        System.setProperty("time", "2020-11-19T16:38:00+00:00");
+        System.setProperty("time", "2020-11-19T16:38:00");
         System.setProperty("gps", "47.510746,19.0346693");
 
         modelBuilder.addUnboundOperation("initializer").withBody("" +

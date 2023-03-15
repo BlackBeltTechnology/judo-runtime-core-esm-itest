@@ -26,6 +26,7 @@ import sdk.demo.types.Priority;
 
 import java.math.BigDecimal;
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.util.*;
 
 import static hu.blackbelt.judo.dao.api.Payload.asPayload;
@@ -121,7 +122,7 @@ public class StatementExecutorTest {
         assertEquals(id, orderInfo.get(runtimeFixture.getIdProvider().getName()));
         assertEquals(buildShipper().getCompanyName(), orderInfo.get("shipperName"));
 
-        OffsetDateTime expectedOrderDate = buildInternationalOrder().getOrderDate().atZoneSameInstant(ZoneOffset.UTC.normalized()).toOffsetDateTime();
+        LocalDateTime expectedOrderDate = buildInternationalOrder().getOrderDate();
         assertEquals(expectedOrderDate, orderInfo.get("orderDate"));
         assertEquals(buildInternationalOrder().getPriority().orElseThrow().getOrdinal(), orderInfo.get("priority"));
         assertEquals(buildShipper().getLocation(), Optional.of(orderInfo.get("shipperLocation")));
@@ -362,7 +363,7 @@ public class StatementExecutorTest {
                                 .build()
                         )
                 )
-                .withOrderDate(OffsetDateTime.of(2019, 10, 4, 15, 55, 12, 123000000, ZoneOffset.of("-05:00"))) // 2019-10-04T15:55:12.123-05:00 => 2019-10-04T20:55:12.123Z
+                .withOrderDate(LocalDateTime.from(DateTimeFormatter.ISO_LOCAL_DATE_TIME.parse("2019-10-04T20:55:12.123")))
                 .withPriority(Priority.URGENT)
                 .build();
     }
