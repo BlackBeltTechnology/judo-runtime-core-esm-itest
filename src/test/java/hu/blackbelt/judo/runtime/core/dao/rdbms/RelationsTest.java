@@ -9,13 +9,13 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -851,7 +851,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // Update root name
         updatedPayload = Payload.asPayload(result);
         expectedPayload = getExpectedResult(ImmutableMap.of());
-        
+
         // Root is updated
         updatedPayload.put(NAME, "a1 Updated");
         expectedPayload.put(NAME, "a1 Updated");
@@ -1196,13 +1196,13 @@ public class RelationsTest extends AbstractRelationsTest {
     void testInstanceCollector(JudoRuntimeFixture runtimeFixture) {
         final long startTs = System.currentTimeMillis();
         @SuppressWarnings("rawtypes")
-		final InstanceCollector instanceCollector = runtimeFixture.getInstanceCollector();
+        final InstanceCollector instanceCollector = runtimeFixture.getInstanceCollector();
 
         final long modelCreated = System.currentTimeMillis();
         log.debug("Instance collector created in {} ms:", (modelCreated - startTs));
 
         @SuppressWarnings("unchecked")
-		final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(a, Collections.singleton(a_1_id));
+        final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(a, Collections.singleton(a_1_id));
         final long endTs = System.currentTimeMillis();
         log.debug("Graphs returned in {} ms:\n{}", (endTs - modelCreated), graphs);
 
@@ -1213,68 +1213,68 @@ public class RelationsTest extends AbstractRelationsTest {
         log.debug("Back references of b1: {}", graphs.get(a_1_id).getContainments().stream().filter(containment -> b_1_id.equals(containment.getReferencedElement().getId())).findAny().orElseThrow().getReferencedElement().getBackReferences());
 
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfF1 = createContainmentGraphMatcher(CON_L, CON_MS, l_1_id, m_1_id, m_2_id,
+        final Matcher containmentsOfF1 = createContainmentGraphMatcher(CON_L, CON_MS, l_1_id, m_1_id, m_2_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfF2 = createContainmentGraphMatcher(CON_L, CON_MS, l_2_id, m_3_id, m_4_id,
+        final Matcher containmentsOfF2 = createContainmentGraphMatcher(CON_L, CON_MS, l_2_id, m_3_id, m_4_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfG1 = createContainmentGraphMatcher(CON_N, CON_OS, n_1_id, o_1_id, o_2_id,
+        final Matcher containmentsOfG1 = createContainmentGraphMatcher(CON_N, CON_OS, n_1_id, o_1_id, o_2_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfG2 = createContainmentGraphMatcher(CON_N, CON_OS, n_2_id, o_3_id, o_4_id,
+        final Matcher containmentsOfG2 = createContainmentGraphMatcher(CON_N, CON_OS, n_2_id, o_3_id, o_4_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfG3 = createContainmentGraphMatcher(CON_N, CON_OS, n_3_id, o_5_id, o_6_id,
+        final Matcher containmentsOfG3 = createContainmentGraphMatcher(CON_N, CON_OS, n_3_id, o_5_id, o_6_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfG4 = createContainmentGraphMatcher(CON_N, CON_OS, n_4_id, o_7_id, o_8_id,
+        final Matcher containmentsOfG4 = createContainmentGraphMatcher(CON_N, CON_OS, n_4_id, o_7_id, o_8_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfD1 = createContainmentGraphMatcher(CON_H, CON_IS, h_1_id, i_1_id, i_2_id,
+        final Matcher containmentsOfD1 = createContainmentGraphMatcher(CON_H, CON_IS, h_1_id, i_1_id, i_2_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfE1 = createContainmentGraphMatcher(CON_J, CON_KS, j_1_id, k_1_id, k_2_id,
+        final Matcher containmentsOfE1 = createContainmentGraphMatcher(CON_J, CON_KS, j_1_id, k_1_id, k_2_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfE2 = createContainmentGraphMatcher(CON_J, CON_KS, j_2_id, k_3_id, k_4_id,
+        final Matcher containmentsOfE2 = createContainmentGraphMatcher(CON_J, CON_KS, j_2_id, k_3_id, k_4_id,
                 null, null, null,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfB1 = createContainmentGraphMatcher(CON_D, CON_ES, d_1_id, e_1_id, e_2_id,
+        final Matcher containmentsOfB1 = createContainmentGraphMatcher(CON_D, CON_ES, d_1_id, e_1_id, e_2_id,
                 containmentsOfD1, containmentsOfE1, containmentsOfE2,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfC1 = createContainmentGraphMatcher(CON_F, CON_GS, f_1_id, g_1_id, g_2_id,
+        final Matcher containmentsOfC1 = createContainmentGraphMatcher(CON_F, CON_GS, f_1_id, g_1_id, g_2_id,
                 containmentsOfF1, containmentsOfG1, containmentsOfG2,
                 null, null, null,
                 null, null, null);
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfC2 = createContainmentGraphMatcher(CON_F, CON_GS, f_2_id, g_3_id, g_4_id,
+        final Matcher containmentsOfC2 = createContainmentGraphMatcher(CON_F, CON_GS, f_2_id, g_3_id, g_4_id,
                 containmentsOfF2, containmentsOfG3, containmentsOfG4,
                 null, null, null,
                 null, null, null);
 
         @SuppressWarnings({ "rawtypes", "unchecked" })
-		final Matcher referencesOfA1 = hasItems(
+        final Matcher referencesOfA1 = hasItems(
                 hasReferenceWithNameAndId(ASSOC_A1, a1_1_id),
                 hasReferenceWithNameAndId(ASSOC_A3OO, a3_oo_id),
                 hasReferenceWithNameAndId(ASSOC_A3, a3_mo_1_id),
@@ -1293,7 +1293,7 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         @SuppressWarnings({ "unchecked", "rawtypes" })
-		final Matcher referencesOfB1 = hasItems(
+        final Matcher referencesOfB1 = hasItems(
                 hasReferenceWithNameAndId(ASSOC_B1, b1_1_id),
                 hasReferenceWithNameAndId(ASSOC_B3OO, b3_oo_id),
                 hasReferenceWithNameAndId(ASSOC_B3, b3_mo_1_id),
@@ -1307,7 +1307,7 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         @SuppressWarnings({ "unchecked", "rawtypes" })
-		final Matcher backReferencesOfA1 = hasItems(
+        final Matcher backReferencesOfA1 = hasItems(
                 hasReferenceWithNameAndId(ASSOC_A, a2_1_id),
                 hasReferenceWithNameAndId(ASSOC_A, a5_1_id),
                 hasReferenceWithNameAndId(ASSOC_AOO, a3_oo_id),
@@ -1326,7 +1326,7 @@ public class RelationsTest extends AbstractRelationsTest {
         );
 
         @SuppressWarnings({ "rawtypes", "unchecked" })
-		final Matcher backReferencesOfB1 = hasItems(
+        final Matcher backReferencesOfB1 = hasItems(
                 hasReferenceWithNameAndId(ASSOC_B, b2_1_id),
                 hasReferenceWithNameAndId(ASSOC_BOO, b3_oo_id),
                 hasReferenceWithNameAndId(ASSOC_BSX, b3_mo_1_id),
@@ -1341,7 +1341,7 @@ public class RelationsTest extends AbstractRelationsTest {
 
 
         @SuppressWarnings("rawtypes")
-		final Matcher containmentsOfA1 = createContainmentGraphMatcher(ASSOC_B, CON_CS, b_1_id, c_1_id, c_2_id,
+        final Matcher containmentsOfA1 = createContainmentGraphMatcher(ASSOC_B, CON_CS, b_1_id, c_1_id, c_2_id,
                 containmentsOfB1, containmentsOfC1, containmentsOfC2,
                 referencesOfB1, null, null,
                 backReferencesOfB1, null, null);
@@ -1365,7 +1365,7 @@ public class RelationsTest extends AbstractRelationsTest {
     }
 
     @SuppressWarnings("rawtypes")
-	private static Matcher hasReferenceWithNameAndId(String name, UUID id) {
+    private static Matcher hasReferenceWithNameAndId(String name, UUID id) {
         return allOf(
                 instanceOf(InstanceReference.class),
                 hasProperty(REFERENCE, hasProperty(NAME, equalTo(name))),
@@ -1379,7 +1379,7 @@ public class RelationsTest extends AbstractRelationsTest {
     }
 
     @SuppressWarnings({ "rawtypes", "unchecked" })
-	private static Matcher createContainmentGraphMatcher(final String singleReferenceName,
+    private static Matcher createContainmentGraphMatcher(final String singleReferenceName,
                                                          final String multipleReferenceName,
                                                          final UUID singleId,
                                                          final UUID multiple1Id,
@@ -1459,7 +1459,7 @@ public class RelationsTest extends AbstractRelationsTest {
     }
 
     @SuppressWarnings("unchecked")
-	private Payload removeMetadata(final Payload payload) {
+    private Payload removeMetadata(final Payload payload) {
         final Payload result = Payload.asPayload(payload);
 
         result.remove(StatementExecutor.ENTITY_VERSION_MAP_KEY);

@@ -9,13 +9,13 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -243,7 +243,7 @@ public class RangeTest {
         ), null);
         log.debug("Saved basket: {}", basket);
         @SuppressWarnings("unused")
-		final UUID basketId = basket.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+        final UUID basketId = basket.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
         assertThat(basket.getAsPayload("breakfast").getAs(UUID.class, runtimeFixture.getIdProvider().getName()), equalTo(firstRangeOption));
 
         List<Payload> range = runtimeFixture.getDao().getAllReferencedInstancesOf(rangeInFruit, rangeInFruit.getEReferenceType());
@@ -277,7 +277,7 @@ public class RangeTest {
 
         try {
             @SuppressWarnings("unused")
-			final Payload basket = runtimeFixture.getDao().create(basketType, map(
+            final Payload basket = runtimeFixture.getDao().create(basketType, map(
                     "breakfast", map(runtimeFixture.getIdProvider().getName(), galaAppleId)
             ), null);
             fail();
@@ -509,11 +509,11 @@ public class RangeTest {
         final EClass planetEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Planet").orElseThrow();
         final EClass creatureEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Creature").orElseThrow();
         @SuppressWarnings("unused")
-		final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").orElseThrow();
+        final EReference referenceToPlanet =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Creature#planet").orElseThrow();
         final EReference referenceToCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#creatures").orElseThrow();
         final EReference referenceSelectableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#visitors").orElseThrow();
         @SuppressWarnings("unused")
-		final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").orElseThrow();
+        final EReference referenceAvailableCreature =  runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Planet#availableVisitors").orElseThrow();
 
         final Payload planetPayload = runtimeFixture.getDao().create(
                 planetEClass, Payload.map("name", "Venus"), null);
@@ -532,7 +532,7 @@ public class RangeTest {
                 ImmutableList.of(creaturePayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())));
 
         @SuppressWarnings("unchecked")
-		Collection<Payload> availableCreatures = runtimeFixture.getDao().getByIdentifier(planetEClass,
+        Collection<Payload> availableCreatures = runtimeFixture.getDao().getByIdentifier(planetEClass,
                 planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow().getAs(Collection.class, "availableVisitors");
 
         Collection<Payload> selectableCreatures = runtimeFixture.getDao().getRangeOf(referenceSelectableCreature, creaturePayload,

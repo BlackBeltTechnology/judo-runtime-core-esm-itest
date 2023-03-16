@@ -9,13 +9,13 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -98,7 +98,7 @@ public class FilterTest {
         final BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
         final DateType dateType = newDateTypeBuilder().withName("Date").build();
         @SuppressWarnings("unused")
-		final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
+        final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
         final Unit day = newDurationUnitBuilder().withName("day").withRateDividend(1.0).withRateDivisor(1.0).withUnitType(DurationType.DAY).build();
         final Measure time = newMeasureBuilder().withName("Time").withUnits(Arrays.asList(day)).build();
         final NumericType yearType = newNumericTypeBuilder().withName("Day").withPrecision(9).withScale(0).build();
@@ -234,7 +234,7 @@ public class FilterTest {
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Children relation of Person not found in ASM model"));
         @SuppressWarnings("unused")
-		final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
+        final EAttribute emailOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "email".equals(a.getName()))
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("Email attribute not found"));
         final EAttribute firstNameOfPersonTokenAttribute = accessTokenType.getEAllAttributes().stream().filter(a -> "firstName".equals(a.getName()))
@@ -938,7 +938,7 @@ public class FilterTest {
                 .mask(Collections.emptyMap())
                 .build());
         @SuppressWarnings("unused")
-		final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info3 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #3: {}", info3);

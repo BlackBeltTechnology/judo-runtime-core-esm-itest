@@ -9,13 +9,13 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -98,7 +98,7 @@ public class StatementExecutorTest {
 
         final Payload category1 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory1()).toMap()), null);
         @SuppressWarnings("unused")
-		final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
+        final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
         final Payload category3 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory3()).toMap()), null);
 
         final EClass shipperInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_SHIPPER_INFO).orElseThrow();
@@ -124,7 +124,7 @@ public class StatementExecutorTest {
     }
 
     @SuppressWarnings("unchecked")
-	@Test
+    @Test
     public void testSingleOrderInsertQueryDelete(JudoRuntimeFixture runtimeFixture) {
         final UUID id = init(runtimeFixture);
 
@@ -156,9 +156,9 @@ public class StatementExecutorTest {
         assertEquals(buildInternationalOrder(null, null, null, null).getPriority().get().getOrdinal(), orderInfo.get("priority"));
         assertEquals(buildShipper().getLocation(), Optional.of(orderInfo.get("shipperLocation")));
 
-		final Collection<Map<String, Object>> categories = (Collection<Map<String, Object>>) orderInfo.get("categories");
-		final Collection<Map<String, Object>> items = (Collection<Map<String, Object>>) orderInfo.get("items");
-		final Collection<Map<String, Object>> discountedItemsOutOfStock = (Collection<Map<String, Object>>) orderInfo.get("discountedItemsOutOfStock");
+        final Collection<Map<String, Object>> categories = (Collection<Map<String, Object>>) orderInfo.get("categories");
+        final Collection<Map<String, Object>> items = (Collection<Map<String, Object>>) orderInfo.get("items");
+        final Collection<Map<String, Object>> discountedItemsOutOfStock = (Collection<Map<String, Object>>) orderInfo.get("discountedItemsOutOfStock");
         assertEquals(2, categories.size());
         assertEquals(4, items.size());
         assertEquals(1, discountedItemsOutOfStock.size());

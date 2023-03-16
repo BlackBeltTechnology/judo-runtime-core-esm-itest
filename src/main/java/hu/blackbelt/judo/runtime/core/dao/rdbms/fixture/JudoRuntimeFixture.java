@@ -9,13 +9,13 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
  * This program and the accompanying materials are made available under the
  * terms of the Eclipse Public License 2.0 which is available at
  * http://www.eclipse.org/legal/epl-2.0.
- * 
+ *
  * This Source Code may also be made available under the following Secondary
  * Licenses when the conditions for such availability set forth in the Eclipse
  * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
  * with the GNU Classpath Exception which is
  * available at https://www.gnu.org/software/classpath/license.html.
- * 
+ *
  * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
  * #L%
  */
@@ -146,7 +146,7 @@ public class JudoRuntimeFixture {
     private Dialect dialect;
 
     @SuppressWarnings("rawtypes")
-	@Inject
+    @Inject
     DAO dao;
 
     @Inject
@@ -158,7 +158,7 @@ public class JudoRuntimeFixture {
     MetricsCollector metricsCollector;
 
     @SuppressWarnings("rawtypes")
-	@Inject
+    @Inject
     @Getter
     InstanceCollector instanceCollector;
 
@@ -171,7 +171,7 @@ public class JudoRuntimeFixture {
     VariableResolver variableResolver;
 
     @SuppressWarnings("rawtypes")
-	@Inject
+    @Inject
     IdentifierProvider idProvider;
 
     @Inject
@@ -187,7 +187,7 @@ public class JudoRuntimeFixture {
     DataTypeManager dataTypeManager;
 
     @SuppressWarnings("rawtypes")
-	@Inject
+    @Inject
     @Getter
     Sequence sequence;
 
@@ -196,7 +196,7 @@ public class JudoRuntimeFixture {
     RdbmsResolver rdbmsResolver;
 
     @SuppressWarnings("rawtypes")
-	@Inject
+    @Inject
     @Getter
     RdbmsParameterMapper rdbmsParameterMapper;
 
@@ -252,7 +252,7 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-	public void init(Model model, JudoDatasourceFixture datasourceFixture) {
+    public void init(Model model, JudoDatasourceFixture datasourceFixture) {
 
         try {
             this.psmModel = createPsmModel(model);
@@ -297,14 +297,14 @@ public class JudoRuntimeFixture {
 
             if (rdbmsDatasourceFixture.getDialect().equals("hsqldb")) {
                 dialect = new HsqldbDialect();
-            	databaseModule = Modules
-            			.override(JudoHsqldbModules.builder().build())
-            			.with(datasourceModule);
+                databaseModule = Modules
+                        .override(JudoHsqldbModules.builder().build())
+                        .with(datasourceModule);
             } else if (rdbmsDatasourceFixture.getDialect().equals("postgresql")) {
                 dialect = new HsqldbDialect();
-            	databaseModule = Modules
-            			.override(JudoPostgresqlModules.builder().build())
-            			.with(datasourceModule);
+                databaseModule = Modules
+                        .override(JudoPostgresqlModules.builder().build())
+                        .with(datasourceModule);
             } else {
                 throw new IllegalArgumentException("Unknown dialect: " + rdbmsDatasourceFixture.getDialect());
             }
@@ -397,7 +397,7 @@ public class JudoRuntimeFixture {
 
             if (!sourceCodesByFqName.isEmpty()) {
                 @SuppressWarnings("rawtypes")
-				Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
+                Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
                         .classLoader(compositeClassLoader)
                         .useEclipseCompiler(true)
                         .compilationFiles(listjavaFileTree(sourceCodeDirectory))
@@ -412,7 +412,7 @@ public class JudoRuntimeFixture {
 
                 scriptModelResourceSupport.getStreamOfScriptBindingOperationBinding()
                         .forEach(binding -> {
-							Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
+                            Function<Payload, Payload> operationImplementation = StreamSupport.stream(compiled.spliterator(), false)
                                     .filter(clazz -> Function.class.isAssignableFrom(clazz))
                                     .filter(clazz -> clazz.getSimpleName().equalsIgnoreCase(binding.getOperationName()))
                                     .map(aClass -> {
@@ -428,7 +428,7 @@ public class JudoRuntimeFixture {
                             operationImplementations.put(binding.getOperationName(), operationImplementation);
 
                             @SuppressWarnings("rawtypes")
-							Class aClass = operationImplementation.getClass();
+                            Class aClass = operationImplementation.getClass();
                             try {
                                 aClass.getMethod("setDao", DAO.class).invoke(operationImplementation, getDao());
                                 aClass.getMethod("setDispatcher", Dispatcher.class).invoke(operationImplementation, getDispatcher());
@@ -528,13 +528,13 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-	public IdentifierProvider<UUID> getIdProvider() {
-    	return idProvider;
+    public IdentifierProvider<UUID> getIdProvider() {
+        return idProvider;
     }
 
     @SuppressWarnings("unchecked")
-	public DAO<UUID> getDao() {
-    	return dao;
+    public DAO<UUID> getDao() {
+        return dao;
     }
 
     @SneakyThrows
