@@ -23,9 +23,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.Arrays;
 import java.util.UUID;
 
@@ -232,7 +230,7 @@ public class FruitTest {
     @Test
     void testDate(JudoRuntimeFixture runtimeFixture) {
         final LocalDate plantedOn = LocalDate.of(2020, 2, 12);
-        final OffsetDateTime producedOn = OffsetDateTime.of(2020, 5, 10, 14, 56, 10, 123456000, ZoneOffset.UTC);
+        final LocalDateTime producedOn = LocalDateTime.of(2020, 5, 10, 14, 56, 10, 123456000);
 
         final Double ripeningTimeInDays = 60.0;
         final Double qualityDurationInHours = 252.0;
@@ -253,11 +251,11 @@ public class FruitTest {
         log.debug("Saved entity: {}", saved);
         assertEquals(plantedOn, saved.getAs(LocalDate.class, PLANTED_ON));
         assertEquals(plantedOn.plusDays(ripeningTimeInDays.longValue()), saved.getAs(LocalDate.class, GATHERED_ON));
-        assertEquals(producedOn.plusHours(qualityDurationInHours.longValue()), saved.getAs(OffsetDateTime.class, BEST_BEFORE));
+        assertEquals(producedOn.plusHours(qualityDurationInHours.longValue()), saved.getAs(LocalDateTime.class, BEST_BEFORE));
         assertEquals(Double.valueOf(ripeningTimeInDays * 24), saved.getAs(Double.class, CALCULATED_RIPENING_TIME));
         assertEquals(Double.valueOf(qualityDurationInHours / 168), saved.getAs(Double.class, CALCULATED_QUALITY_DURATION));
         assertEquals(true, saved.getAs(Boolean.class, PRODUCED_IN_2020));
-        assertEquals(producedOn.atZoneSameInstant(ZoneOffset.UTC), saved.getAs(OffsetDateTime.class, PRODUCED_ON).atZoneSameInstant(ZoneOffset.UTC));
+        assertEquals(producedOn, saved.getAs(LocalDateTime.class, PRODUCED_ON));
         runtimeFixture.getDao().delete(dto, id);
     }
 }

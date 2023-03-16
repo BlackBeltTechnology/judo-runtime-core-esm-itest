@@ -14,9 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
+import java.time.*;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -74,7 +72,7 @@ public class ParameterTest {
         assertData(runtimeFixture, eClass, Long.class, "long", 123456789012345679L);
         assertData(runtimeFixture, eClass, Double.class, "mass", 43.0);
         assertData(runtimeFixture, eClass, String.class, "stringUndefined", nullValue());
-        assertData(runtimeFixture, eClass, OffsetDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-20T04:38:00+00:00"));
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestamp", LocalDateTime.parse("2020-11-20T04:38:00"));
         assertData(runtimeFixture, eClass, LocalDate.class, "date", LocalDate.of(2020, 11, 20));
         assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(17, 38, 1));
     }
