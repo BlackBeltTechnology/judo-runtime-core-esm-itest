@@ -2651,9 +2651,11 @@ public class ScriptTest {
                 .withAttribute("Country", "countryUndefined")
                 .withAttribute("Gps", "gps")
                 .withAttribute("Date", "date")
-                .withAttribute("Timestamp", "time")
+                .withAttribute("Timestamp", "timestamp")
+                .withAttribute("Time", "time")
                 .withAttribute("Date", "dateNow")
-                .withAttribute("Timestamp", "timeNow")
+                .withAttribute("Timestamp", "timestampNow")
+                .withAttribute("Time", "timeNow")
         ;
 
         System.setProperty("integer", "1");
@@ -2665,7 +2667,8 @@ public class ScriptTest {
         System.setProperty("country", "AT");
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
-        System.setProperty("time", "2020-11-19T16:38:00");
+        System.setProperty("timestamp", "2020-11-19T16:38:00+00:00");
+        System.setProperty("time", "16:38:00");
         System.setProperty("gps", "47.510746,19.0346693");
 
         modelBuilder.addUnboundOperation("initializer").withBody("" +
@@ -2684,9 +2687,11 @@ public class ScriptTest {
                 ", countryUndefined = demo::types::Countries!getVariable('ENVIRONMENT', 'countryUndefined') " +
 //                ", gps = demo::types::GPS!getVariable('ENVIRONMENT', 'gps') " +
                 ", date = demo::types::Date!getVariable('ENVIRONMENT', 'date') " +
-                ", time = demo::types::TimeStamp!getVariable('ENVIRONMENT', 'time')" +
+                ", timestamp = demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestamp')" +
+                ", time = demo::types::Time!getVariable('ENVIRONMENT', 'time')" +
                 ", dateNow = demo::types::Date!now()" +
-                ", timeNow = demo::types::TimeStamp!now()" +
+                ", timestampNow = demo::types::TimeStamp!now()" +
+                ", timeNow = demo::types::Time!now()" +
                 ")").withOutput("Result", cardinality(1, 1));
 
         Model model = modelBuilder.build();

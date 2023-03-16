@@ -36,6 +36,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.*;
 import java.time.temporal.ChronoUnit;
+import java.time.temporal.TemporalUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -873,7 +874,7 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
 
-        LocalDateTime now = LocalDateTime.now().withNano(123000000); // Timestamps are handled with millisecond precision
+        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
         TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
                 .withName("Tester")
                 .withAttributes(newDataMemberBuilder()

@@ -55,7 +55,7 @@ public class ParameterTest {
         System.setProperty("long", "123456789012345678");
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
-        System.setProperty("timestamp", "2020-11-19T16:38:00");
+        System.setProperty("timestamp", "2020-11-19T16:38:00+00:00");
         System.setProperty("time", "16:38:01");
 
         Model model = modelBuilder
