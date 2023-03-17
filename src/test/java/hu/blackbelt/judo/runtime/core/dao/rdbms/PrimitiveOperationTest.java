@@ -693,6 +693,8 @@ public class PrimitiveOperationTest {
                 .withProperty("String", "timestampAsString6", "`2019-01-02T03:04:05+00:05`!asString()")
                 .withProperty("String", "timestampAsString7", "`2019-01-02T03:04:05-00:05`!asString()")
                 .withProperty("String", "timestampAsString8", "`2019-01-02T03:04:05Z`!asString()")
+                .withProperty("String", "timestampAsString9", "`2019-01-02T03:04:05`!asString()")
+                .withProperty("String", "timestampAsString10", "`2019-01-02T03:04:05.678`!asString()")
                 .withProperty("String", "booleanAsString", "true!asString()")
                 .withProperty("String", "enumAsString", "demo::types::Countries#RO!asString()")
                 .withProperty("String", "customAsString", "self.location!asString()")
@@ -732,6 +734,8 @@ public class PrimitiveOperationTest {
         assertEquals("2019-01-02T02:59:05", result.get("timestampAsString6"));
         assertEquals("2019-01-02T03:09:05", result.get("timestampAsString7"));
         assertEquals("2019-01-02T03:04:05", result.get("timestampAsString8"));
+        assertEquals("2019-01-02T03:04:05", result.get("timestampAsString9"));
+        assertEquals("2019-01-02T03:04:05.678", result.get("timestampAsString10"));
         assertEquals("true", result.getAs(String.class, "booleanAsString").toLowerCase());
         assertEquals("RO", result.get("enumAsString"));
         //assertEquals("123,456", result.get("customAsString"));
