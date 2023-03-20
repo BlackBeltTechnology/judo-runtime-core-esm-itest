@@ -14,9 +14,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
+import java.time.*;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.*;
@@ -46,6 +44,8 @@ public class ParameterTest {
                 .withStaticData("MassStoredInKilograms", "mass", "demo::types::measured::MassStoredInKilograms!getVariable('ENVIRONMENT', 'mass') + 1[kg]")
                 .withStaticData("Date", "date", "demo::types::Date!getVariable('ENVIRONMENT', 'date') + 1[day]")
                 .withStaticData("Timestamp", "timestamp", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestamp') + 720[minute]")
+                .withStaticData("Timestamp", "timestampWithOffset", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestampWithOffset') + 720[minute]")
+                .withStaticData("Timestamp", "timestampWithoutOffset", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestampWithoutOffset') + 720[minute]")
                 .withStaticData("Time", "time", "demo::types::Time!getVariable('ENVIRONMENT', 'time') + 60[minute]")
         ;
 
@@ -58,6 +58,8 @@ public class ParameterTest {
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
         System.setProperty("timestamp", "2020-11-19T16:38:00+00:00");
+        System.setProperty("timestampWithOffset", "2020-11-19T16:38:00+15:00");
+        System.setProperty("timestampWithoutOffset", "2020-11-19T16:38:00");
         System.setProperty("time", "16:38:01");
 
         Model model = modelBuilder
@@ -74,7 +76,14 @@ public class ParameterTest {
         assertData(runtimeFixture, eClass, Long.class, "long", 123456789012345679L);
         assertData(runtimeFixture, eClass, Double.class, "mass", 43.0);
         assertData(runtimeFixture, eClass, String.class, "stringUndefined", nullValue());
-        assertData(runtimeFixture, eClass, OffsetDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-20T04:38:00+00:00"));
+
+        LocalDateTime timestampPlusMinutes = OffsetDateTime.parse("2020-11-19T16:38:00+00:00").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().plusMinutes(720);
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestamp", timestampPlusMinutes);
+
+        LocalDateTime timestampWithOffsetPlusMinutes = OffsetDateTime.parse("2020-11-19T16:38:00+15:00").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime().plusMinutes(720);
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestampWithOffset", timestampWithOffsetPlusMinutes);
+
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestampWithoutOffset", LocalDateTime.parse("2020-11-19T16:38:00").plusMinutes(720));
         assertData(runtimeFixture, eClass, LocalDate.class, "date", LocalDate.of(2020, 11, 20));
         assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(17, 38, 1));
     }
