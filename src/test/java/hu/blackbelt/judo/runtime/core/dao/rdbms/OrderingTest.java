@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
+/*-
+ * #%L
+ * JUDO Runtime Core :: ESM :: ITest
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
@@ -145,7 +165,7 @@ public class OrderingTest {
                 .build());
 
         @SuppressWarnings("unused")
-		final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group4",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
@@ -153,14 +173,14 @@ public class OrderingTest {
                 .build());
 
         @SuppressWarnings("unused")
-		final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group3"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
         @SuppressWarnings("unused")
-		final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group2",
                 "owner", user2
         ), DAO.QueryCustomizer.<UUID>builder()
@@ -168,7 +188,7 @@ public class OrderingTest {
                 .build());
 
         @SuppressWarnings("unused")
-		final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group1",
                 "owner", user1
         ), DAO.QueryCustomizer.<UUID>builder()
@@ -287,12 +307,12 @@ public class OrderingTest {
         ), null);
 
         @SuppressWarnings("unused")
-		final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload g1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Manager",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
         @SuppressWarnings("unused")
-		final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
+        final Payload g2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Employee",
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
