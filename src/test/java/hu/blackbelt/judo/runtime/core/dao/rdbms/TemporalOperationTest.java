@@ -4,8 +4,7 @@ import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
@@ -24,24 +23,24 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.mapper.impl.DefaultCoercer;
 import lombok.Builder;
 import lombok.Getter;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.*;
 import java.time.temporal.ChronoUnit;
-import java.time.temporal.TemporalUnit;
 import java.util.*;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.dao.api.Payload.empty;
 import static hu.blackbelt.judo.dao.api.Payload.map;
+import static hu.blackbelt.judo.meta.esm.measure.DurationType.MILLISECOND;
 import static hu.blackbelt.judo.meta.esm.measure.DurationType.SECOND;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
@@ -808,92 +807,229 @@ public class TemporalOperationTest {
     }
 
     @Test
-    public void testTimestampWithDateAndTime(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+    public void testTimestampConstructionWithDate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
-        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
 
-        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
-                .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("timestampConstructedWithDate")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampConstructedWithDateAndTime")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)")
-                                        .build())
-                .build();
+        hu.blackbelt.judo.meta.esm.structure.EntityType tester =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         // stored attributes
+                                         createStoredAttribute("undefinedDate", date),
+                                         createStoredAttribute("date", date),
 
-        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
+                                         // with date
+                                         createDerivedAttribute("timestampFromDateWithUndefined", timestamp, "Timestamp!of(self.undefinedDate)"),
+                                         createDerivedAttribute("timestampFromDateWithSelf", timestamp, "Timestamp!of(self.date)"),
+                                         createDerivedAttribute("timestampFromDateWithConstant", timestamp, "Timestamp!of(`2023-03-20`)"),
+                                         createDerivedAttribute("timestampFromDateWithConstructor", timestamp, "Timestamp!of(Date!of(2023, 3, 20))")
+                                 )
+                                 .build();
+        tester.setMappedEntity(tester);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester).build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Payload staticFeatures = runtimeFixture.getDao().getStaticFeatures(tester);
-        assertEquals(LocalDateTime.of(2022, 9, 19, 0, 0, 0, 0), staticFeatures.getAs(LocalDateTime.class, "timestampConstructedWithDate"));
-        assertEquals(LocalDateTime.of(2022, 9, 19, 11, 11, 11, 0), staticFeatures.getAs(LocalDateTime.class, "timestampConstructedWithDateAndTime"));
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        Payload result = dao.create(testerEClass, map(
+                "date", "2023-03-20"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertContainsAndNull(result, "timestampFromDateWithUndefined");
+        LocalDateTime expectedTimestamp = LocalDateTime.parse("2023-03-20T00:00");
+        assertEquals(expectedTimestamp, result.get("timestampFromDateWithSelf"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateWithConstant"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateWithConstructor"));
+
     }
 
     @Test
-    public void testTimestampAsMilliseconds(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+    public void testTimestampConstructionWithDateAndTime(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
-        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
-        hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
 
-        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
-                .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("timestampAsMilliseconds")
-                                        .withDataType(integer)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)!asMilliseconds()")
-                                        .build())
-                .build();
+        hu.blackbelt.judo.meta.esm.structure.EntityType tester =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         // stored attributes
+                                         createStoredAttribute("undefinedDate", date),
+                                         createStoredAttribute("undefinedTime", time),
+                                         createStoredAttribute("date", date),
+                                         createStoredAttribute("time", time),
 
-        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, integer, testTransferObject).build();
+                                         // undefined
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateUndefinedTimeUndefined", timestamp, "Timestamp!of(self.undefinedDate, self.undefinedTime)"),
+
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateUndefinedTimeSelf", timestamp, "Timestamp!of(self.undefinedDate, self.time)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateUndefinedTimeConstant", timestamp, "Timestamp!of(self.undefinedDate, `11:11`)"),
+
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateSelfTimeUndefined", timestamp, "Timestamp!of(self.date, self.undefinedTime)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstantTimeUndefined", timestamp, "Timestamp!of(`2023-03-20`, self.undefinedTime)"),
+
+                                         // defined
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateSelfTimeSelf", timestamp, "Timestamp!of(self.date, self.time)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateSelfTimeConstant", timestamp, "Timestamp!of(self.date, `11:11:11.111`)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateSelfTimeConstructor", timestamp, "Timestamp!of(self.date, Time!of(11, 11, 11, 111))"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstantTimeSelf", timestamp, "Timestamp!of(`2023-03-20`, self.time)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstantTimeConstant", timestamp, "Timestamp!of(`2023-03-20`, `11:11:11.111`)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstantTimeConstructor", timestamp, "Timestamp!of(`2023-03-20`, Time!of(11, 11, 11, 111))"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstructorTimeSelf", timestamp, "Timestamp!of(Date!of(2023, 3, 20), self.time)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstructorTimeConstant", timestamp, "Timestamp!of(Date!of(2023, 3, 20), `11:11:11.111`)"),
+                                         createDerivedAttribute("timestampFromDateAndTimeWithDateConstructorTimeConstructor", timestamp, "Timestamp!of(Date!of(2023, 3, 20), Time!of(11, 11, 11, 111))")
+                                 )
+                                 .build();
+        tester.setMappedEntity(tester);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester).build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Long timestampAsMilliseconds = runtimeFixture.getDao().getStaticFeatures(tester).getAs(Long.class, "timestampAsMilliseconds");
-        assertEquals(OffsetDateTime.of(2022, 9, 19, 11, 11, 11, 0, ZoneOffset.UTC).toInstant().toEpochMilli(), timestampAsMilliseconds);
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        Payload result = dao.create(testerEClass, map(
+                "date", "2023-03-20",
+                "time", "11:11:11.111"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertContainsAndNull(result, "timestampFromDateAndTimeWithDateUndefinedTimeUndefined");
+        assertContainsAndNull(result, "timestampFromDateAndTimeWithDateUndefinedTimeSelf");
+        assertContainsAndNull(result, "timestampFromDateAndTimeWithDateUndefinedTimeConstant");
+        assertContainsAndNull(result, "timestampFromDateAndTimeWithDateSelfTimeUndefined");
+        assertContainsAndNull(result, "timestampFromDateAndTimeWithDateConstantTimeUndefined");
+
+        LocalDateTime expectedTimestamp = LocalDateTime.parse("2023-03-20T11:11:11.111");
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateSelfTimeSelf"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateSelfTimeConstant"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateSelfTimeConstructor"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstantTimeSelf"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstantTimeConstant"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstantTimeConstructor"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstructorTimeSelf"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstructorTimeConstant"));
+        assertEquals(expectedTimestamp, result.get("timestampFromDateAndTimeWithDateConstructorTimeConstructor"));
+
     }
 
     @Test
-    public void testTimestampFromMilliseconds(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+    public void testTimestampConstructionWithConstructor(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
 
-        LocalDateTime now = LocalDateTime.now().truncatedTo(ChronoUnit.MILLIS);
-        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
-                .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("timestampFromMilliseconds")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + now.toInstant(ZoneOffset.UTC).toEpochMilli() + ")")
-                                        .build())
-                .build();
+        hu.blackbelt.judo.meta.esm.structure.EntityType tester =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         createStoredAttribute("undefinedNumber", integer),
+                                         createStoredAttribute("number", integer),
 
-        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, integer, testTransferObject).build();
+                                         createDerivedAttribute("timestampFromConstructorHM", timestamp, "Timestamp!of(2023, 3, 20, 11, 11)"),
+                                         createDerivedAttribute("timestampFromConstructorHMS", timestamp, "Timestamp!of(2023, 3, 20, 11, 11, 11)"),
+                                         createDerivedAttribute("timestampFromConstructorHMSF", timestamp, "Timestamp!of(2023, 3, 20, 11, 11, 11, 111)"),
+                                         createDerivedAttribute("timestampFromConstructorHMSF1", timestamp, "Timestamp!of(2023, 3, 20, self.number, 11, 11, 111)"),
+                                         createDerivedAttribute("timestampFromConstructorHMSF2", timestamp, "Timestamp!of(2023, 3, 20, self.undefinedNumber, 11, 11, 111)")
+                                 )
+                                 .build();
+        tester.setMappedEntity(tester);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, integer, tester).build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        LocalDateTime timestampFromMilliseconds = runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampFromMilliseconds");
-        assertEquals(now, timestampFromMilliseconds);
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        Payload result = dao.create(testerEClass, map(
+                "number", 11
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertContainsAndNull(result, "timestampFromConstructorHMSF2");
+
+        assertEquals(LocalDateTime.parse("2023-03-20T11:11"), result.get("timestampFromConstructorHM"));
+        assertEquals(LocalDateTime.parse("2023-03-20T11:11:11"), result.get("timestampFromConstructorHMS"));
+        assertEquals(LocalDateTime.parse("2023-03-20T11:11:11.111"), result.get("timestampFromConstructorHMSF"));
+        assertEquals(LocalDateTime.parse("2023-03-20T11:11:11.111"), result.get("timestampFromConstructorHMSF1"));
+
+    }
+
+    @Test
+    public void testTimestampConstructionWithConstant(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType tester =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         createDerivedAttribute("timestampFromConstantHM", timestamp, "`2023-03-20T11:11`"),
+                                         createDerivedAttribute("timestampFromConstantHMZ", timestamp, "`2023-03-20T11:11Z`"),
+                                         createDerivedAttribute("timestampFromConstantHMP5", timestamp, "`2023-03-20T11:11+05`"),
+                                         createDerivedAttribute("timestampFromConstantHMM5", timestamp, "`2023-03-20T11:11-05`"),
+                                         createDerivedAttribute("timestampFromConstantHMP55", timestamp, "`2023-03-20T11:11+05:05`"),
+                                         createDerivedAttribute("timestampFromConstantHMM55", timestamp, "`2023-03-20T11:11-05:05`"),
+                                         createDerivedAttribute("timestampFromConstantHMS", timestamp, "`2023-03-20T11:11:11`"),
+                                         createDerivedAttribute("timestampFromConstantHMSZ", timestamp, "`2023-03-20T11:11:11Z`"),
+                                         createDerivedAttribute("timestampFromConstantHMSP5", timestamp, "`2023-03-20T11:11:11+05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSM5", timestamp, "`2023-03-20T11:11:11-05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSP55", timestamp, "`2023-03-20T11:11:11+05:05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSM55", timestamp, "`2023-03-20T11:11:11-05:05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSF", timestamp, "`2023-03-20T11:11:11.111`"),
+                                         createDerivedAttribute("timestampFromConstantHMSFZ", timestamp, "`2023-03-20T11:11:11.111Z`"),
+                                         createDerivedAttribute("timestampFromConstantHMSFP5", timestamp, "`2023-03-20T11:11:11.111+05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSFM5", timestamp, "`2023-03-20T11:11:11.111-05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSFP55", timestamp, "`2023-03-20T11:11:11.111+05:05`"),
+                                         createDerivedAttribute("timestampFromConstantHMSFM55", timestamp, "`2023-03-20T11:11:11.111-05:05`")
+                                 )
+                                 .build();
+        tester.setMappedEntity(tester);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        Payload result = dao.create(testerEClass, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        DefaultCoercer coercer = new DefaultCoercer();
+
+        assertEquals(coercer.coerce("2023-03-20T11:11", LocalDateTime.class), result.get("timestampFromConstantHM"));
+        assertEquals(coercer.coerce("2023-03-20T11:11Z", LocalDateTime.class), result.get("timestampFromConstantHMZ"));
+        assertEquals(coercer.coerce("2023-03-20T11:11+05", LocalDateTime.class), result.get("timestampFromConstantHMP5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11-05", LocalDateTime.class), result.get("timestampFromConstantHMM5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11+05:05", LocalDateTime.class), result.get("timestampFromConstantHMP55"));
+        assertEquals(coercer.coerce("2023-03-20T11:11-05:05", LocalDateTime.class), result.get("timestampFromConstantHMM55"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11", LocalDateTime.class), result.get("timestampFromConstantHMS"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11Z", LocalDateTime.class), result.get("timestampFromConstantHMSZ"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11+05", LocalDateTime.class), result.get("timestampFromConstantHMSP5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11-05", LocalDateTime.class), result.get("timestampFromConstantHMSM5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11+05:05", LocalDateTime.class), result.get("timestampFromConstantHMSP55"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11-05:05", LocalDateTime.class), result.get("timestampFromConstantHMSM55"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111", LocalDateTime.class), result.get("timestampFromConstantHMSF"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111Z", LocalDateTime.class), result.get("timestampFromConstantHMSFZ"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111+05", LocalDateTime.class), result.get("timestampFromConstantHMSFP5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111-05", LocalDateTime.class), result.get("timestampFromConstantHMSFM5"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111+05:05", LocalDateTime.class), result.get("timestampFromConstantHMSFP55"));
+        assertEquals(coercer.coerce("2023-03-20T11:11:11.111-05:05", LocalDateTime.class), result.get("timestampFromConstantHMSFM55"));
     }
 
     @Test
@@ -904,24 +1040,10 @@ public class TemporalOperationTest {
 
         TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
                 .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("dateOfTimestamp")
-                                        .withDataType(date)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)!date()")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timeOfTimestamp")
-                                        .withDataType(time)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`)!time()")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timeOfTimestamp2")
-                                        .withDataType(time)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!of(`2022-09-19`, `11:11:11`)!time()")
-                                        .build())
+                .withAttributes(createDerivedAttribute("dateOfTimestamp", date, "M::Timestamp!of(`2022-09-19`)!date()"),
+                                createDerivedAttribute("timeOfTimestamp", time, "M::Timestamp!of(`2022-09-19`)!time()"),
+                                createDerivedAttribute("timeOfTimestamp1", time, "M::Timestamp!of(`2022-09-19`, `11:11:11`)!time()"),
+                                createDerivedAttribute("timeOfTimestamp2", time, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!time()"))
                 .build();
 
         hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
@@ -932,12 +1054,10 @@ public class TemporalOperationTest {
         EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
 
         Payload payload = runtimeFixture.getDao().getStaticFeatures(tester);
-        LocalDate dateOfTimestamp = payload.getAs(LocalDate.class, "dateOfTimestamp");
-        assertEquals(LocalDate.of(2022, 9, 19), dateOfTimestamp);
-        LocalTime timeOfTimestamp = payload.getAs(LocalTime.class, "timeOfTimestamp");
-        assertEquals(LocalTime.of(0, 0, 0), timeOfTimestamp);
-        LocalTime timeOfTimestamp2 = payload.getAs(LocalTime.class, "timeOfTimestamp2");
-        assertEquals(LocalTime.of(11, 11, 11), timeOfTimestamp2);
+        assertEquals(LocalDate.of(2022, 9, 19), payload.getAs(LocalDate.class, "dateOfTimestamp"));
+        assertEquals(LocalTime.of(0, 0, 0), payload.getAs(LocalTime.class, "timeOfTimestamp"));
+        assertEquals(LocalTime.of(11, 11, 11), payload.getAs(LocalTime.class, "timeOfTimestamp1"));
+        assertEquals(LocalTime.of(11, 11, 11, 111_000_000), payload.getAs(LocalTime.class, "timeOfTimestamp2"));
     }
 
     @Test
@@ -946,118 +1066,146 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
 
-        LocalDateTime dateTime = LocalDateTime.of(2022, 9, 19, 11, 11, 11, 0);
+        LocalDateTime dateTime = LocalDateTime.of(2022, 9, 19, 11, 11, 11, 111_000_000);
         long dateTimeEpochMilli = dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
-        TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
-                .withName("Tester")
-                .withAttributes(newDataMemberBuilder()
-                                        .withName("timestampPlusYears")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMonths")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusDays")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusHours")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMinutes")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusSeconds")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMilliseconds")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusYearsM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMonthsM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusDaysM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusHoursM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMinutesM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusSecondsM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(-1)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("timestampPlusMillisecondsM")
-                                        .withDataType(timestamp)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(-1)")
-                                        .build()
-                )
-                .build();
+        hu.blackbelt.judo.meta.esm.structure.EntityType tester =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         createStoredAttribute("undefinedTimestamp", timestamp),
+                                         createStoredAttribute("timestamp", timestamp),
 
-        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, testTransferObject).build();
+                                         // plus
+                                         createDerivedAttribute("timestampPlusYears", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(1)"),
+                                         createDerivedAttribute("timestampPlusYears1", timestamp, "self.timestamp!plusYears(1)"),
+                                         createDerivedAttribute("timestampPlusYears2", timestamp, "self.undefinedTimestamp!plusYears(1)"),
+
+                                         createDerivedAttribute("timestampPlusMonths", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(1)"),
+                                         createDerivedAttribute("timestampPlusMonths1", timestamp, "self.timestamp!plusMonths(1)"),
+                                         createDerivedAttribute("timestampPlusMonths2", timestamp, "self.undefinedTimestamp!plusMonths(1)"),
+
+                                         createDerivedAttribute("timestampPlusDays", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(1)"),
+                                         createDerivedAttribute("timestampPlusDays1", timestamp, "self.timestamp!plusDays(1)"),
+                                         createDerivedAttribute("timestampPlusDays2", timestamp, "self.undefinedTimestamp!plusDays(1)"),
+
+                                         createDerivedAttribute("timestampPlusHours", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(1)"),
+                                         createDerivedAttribute("timestampPlusHours1", timestamp, "self.timestamp!plusHours(1)"),
+                                         createDerivedAttribute("timestampPlusHours2", timestamp, "self.undefinedTimestamp!plusHours(1)"),
+
+                                         createDerivedAttribute("timestampPlusMinutes", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(1)"),
+                                         createDerivedAttribute("timestampPlusMinutes1", timestamp, "self.timestamp!plusMinutes(1)"),
+                                         createDerivedAttribute("timestampPlusMinutes2", timestamp, "self.undefinedTimestamp!plusMinutes(1)"),
+
+                                         createDerivedAttribute("timestampPlusSeconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(1)"),
+                                         createDerivedAttribute("timestampPlusSeconds1", timestamp, "self.timestamp!plusSeconds(1)"),
+                                         createDerivedAttribute("timestampPlusSeconds2", timestamp, "self.undefinedTimestamp!plusSeconds(1)"),
+
+                                         createDerivedAttribute("timestampPlusMilliseconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(1)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds1", timestamp, "self.timestamp!plusMilliseconds(1)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds2", timestamp, "self.undefinedTimestamp!plusMilliseconds(1)"),
+
+                                         // minus
+                                         createDerivedAttribute("timestampPlusYearsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(-1)"),
+                                         createDerivedAttribute("timestampPlusYearsM1", timestamp, "self.timestamp!plusYears(-1)"),
+                                         createDerivedAttribute("timestampPlusYearsM2", timestamp, "self.undefinedTimestamp!plusYears(-1)"),
+
+                                         createDerivedAttribute("timestampPlusMonthsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(-1)"),
+                                         createDerivedAttribute("timestampPlusMonthsM1", timestamp, "self.timestamp!plusMonths(-1)"),
+                                         createDerivedAttribute("timestampPlusMonthsM2", timestamp, "self.undefinedTimestamp!plusMonths(-1)"),
+
+                                         createDerivedAttribute("timestampPlusDaysM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(-1)"),
+                                         createDerivedAttribute("timestampPlusDaysM1", timestamp, "self.timestamp!plusDays(-1)"),
+                                         createDerivedAttribute("timestampPlusDaysM2", timestamp, "self.undefinedTimestamp!plusDays(-1)"),
+
+                                         createDerivedAttribute("timestampPlusHoursM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(-1)"),
+                                         createDerivedAttribute("timestampPlusHoursM1", timestamp, "self.timestamp!plusHours(-1)"),
+                                         createDerivedAttribute("timestampPlusHoursM2", timestamp, "self.undefinedTimestamp!plusHours(-1)"),
+
+                                         createDerivedAttribute("timestampPlusMinutesM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(-1)"),
+                                         createDerivedAttribute("timestampPlusMinutesM1", timestamp, "self.timestamp!plusMinutes(-1)"),
+                                         createDerivedAttribute("timestampPlusMinutesM2", timestamp, "self.undefinedTimestamp!plusMinutes(-1)"),
+
+                                         createDerivedAttribute("timestampPlusSecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(-1)"),
+                                         createDerivedAttribute("timestampPlusSecondsM1", timestamp, "self.timestamp!plusSeconds(-1)"),
+                                         createDerivedAttribute("timestampPlusSecondsM2", timestamp, "self.undefinedTimestamp!plusSeconds(-1)"),
+
+                                         createDerivedAttribute("timestampPlusMillisecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(-1)"),
+                                         createDerivedAttribute("timestampPlusMillisecondsM1", timestamp, "self.timestamp!plusMilliseconds(-1)"),
+                                         createDerivedAttribute("timestampPlusMillisecondsM2", timestamp, "self.undefinedTimestamp!plusMilliseconds(-1)")
+                                 )
+                                 .build();
+        tester.setMappedEntity(tester);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester).build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M.Tester").orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        assertEquals(dateTime.plusYears(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusYears"));
-        assertEquals(dateTime.plusMonths(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMonths"));
-        assertEquals(dateTime.plusDays(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusDays"));
-        assertEquals(dateTime.plusHours(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusHours"));
-        assertEquals(dateTime.plusMinutes(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMinutes"));
-        assertEquals(dateTime.plusSeconds(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusSeconds"));
-        assertEquals(dateTimeEpochMilli + 1, runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMilliseconds").toInstant(ZoneOffset.UTC).toEpochMilli());
-        assertEquals(dateTime.minusYears(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusYearsM"));
-        assertEquals(dateTime.minusMonths(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMonthsM"));
-        assertEquals(dateTime.minusDays(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusDaysM"));
-        assertEquals(dateTime.minusHours(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusHoursM"));
-        assertEquals(dateTime.minusMinutes(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMinutesM"));
-        assertEquals(dateTime.minusSeconds(1), runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusSecondsM"));
-        assertEquals(dateTimeEpochMilli - 1, runtimeFixture.getDao().getStaticFeatures(tester).getAs(LocalDateTime.class, "timestampPlusMillisecondsM").toInstant(ZoneOffset.UTC).toEpochMilli());
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        Payload result = dao.create(testerEClass, map(
+                "timestamp", dateTime
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears"));
+        assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears1"));
+
+        assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths"));
+        assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths1"));
+
+        assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays"));
+        assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays1"));
+
+        assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours"));
+        assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours1"));
+
+        assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes"));
+        assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes1"));
+
+        assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds"));
+        assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds1"));
+
+        assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds1").toInstant(ZoneOffset.UTC).toEpochMilli());
+
+        assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM"));
+        assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM1"));
+
+        assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM"));
+        assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM1"));
+
+        assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM"));
+        assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM1"));
+
+        assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM"));
+        assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM1"));
+
+        assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM"));
+        assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM1"));
+
+        assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM"));
+        assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM1"));
+
+        assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM1").toInstant(ZoneOffset.UTC).toEpochMilli());
+
+        assertContainsAndNull(result, "timestampPlusYears2");
+        assertContainsAndNull(result, "timestampPlusMonths2");
+        assertContainsAndNull(result, "timestampPlusDays2");
+        assertContainsAndNull(result, "timestampPlusHours2");
+        assertContainsAndNull(result, "timestampPlusMinutes2");
+        assertContainsAndNull(result, "timestampPlusSeconds2");
+        assertContainsAndNull(result, "timestampPlusMilliseconds2");
+
+        assertContainsAndNull(result, "timestampPlusYearsM2");
+        assertContainsAndNull(result, "timestampPlusMonthsM2");
+        assertContainsAndNull(result, "timestampPlusDaysM2");
+        assertContainsAndNull(result, "timestampPlusHoursM2");
+        assertContainsAndNull(result, "timestampPlusMinutesM2");
+        assertContainsAndNull(result, "timestampPlusSecondsM2");
+        assertContainsAndNull(result, "timestampPlusMillisecondsM2");
     }
 
     @Test
@@ -1068,46 +1216,33 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
                 .withName("Tester")
                 .withAttributes(
-                        DataMemberBuilder.create()
-                                         .withName("undefinedNumber")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.STORED)
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("undefinedTime")
-                                         .withDataType(time)
-                                         .withMemberType(MemberType.STORED)
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("undefinedAsSeconds")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("self.undefinedTime!asSeconds()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("undefinedFromSeconds")
-                                         .withDataType(time)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("M::Time!fromSeconds(self.undefinedNumber)")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("timeAsSeconds")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`11:11:11`!asSeconds()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("timeFromSeconds")
-                                         .withDataType(time)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("M::Time!fromSeconds(40271)")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("timeFromSeconds1")
-                                         .withDataType(time)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("M::Time!fromSeconds(`11:11:11`!asSeconds())")
-                                         .build()
+                        // stored attributes
+                        createStoredAttribute("timeHM", time),
+                        createStoredAttribute("timeHMS", time),
+                        createStoredAttribute("timeHMSF", time),
+                        createStoredAttribute("undefinedTime", time),
+                        createStoredAttribute("undefinedNumber", integer),
+
+                        // undefined
+                        createDerivedAttribute("undefinedAsSeconds", integer, "self.undefinedTime!asMilliseconds()"),
+                        createDerivedAttribute("undefinedFromMilliseconds", time, "Time!fromMilliseconds(self.undefinedNumber)"),
+
+                        // asMilliseconds
+                        createDerivedAttribute("timeHMAsMilliseconds", integer, "`11:11`!asMilliseconds()"),
+                        createDerivedAttribute("timeOfHMAsMilliseconds", integer, "Time!of(11, 11)!asMilliseconds()"),
+                        createDerivedAttribute("timeSelfHMAsMilliseconds", integer, "self.timeHM!asMilliseconds()"),
+
+                        createDerivedAttribute("timeHMSAsMilliseconds", integer, "`11:11:11`!asMilliseconds()"),
+                        createDerivedAttribute("timeOfHMSAsMilliseconds", integer, "Time!of(11, 11, 11)!asMilliseconds()"),
+                        createDerivedAttribute("timeSelfHMSAsMilliseconds", integer, "self.timeHMS!asMilliseconds()"),
+
+                        createDerivedAttribute("timeHMSFAsMilliseconds", integer, "`11:11:11.111`!asMilliseconds()"),
+                        createDerivedAttribute("timeOfHMSFAsMilliseconds", integer, "Time!of(11, 11, 11, 111)!asMilliseconds()"),
+                        createDerivedAttribute("timeSelfHMSFAsMilliseconds", integer, "self.timeHMSF!asMilliseconds()"),
+
+                        // fromMilliseconds
+                        createDerivedAttribute("timeFromMilliseconds", time, "Time!fromMilliseconds(40271111)"),
+                        createDerivedAttribute("timeFromMilliseconds1", time, "Time!fromMilliseconds(`11:11:11.111`!asMilliseconds())")
                 )
                 .build();
         testEntity.setMappedEntity(testEntity);
@@ -1119,13 +1254,37 @@ public class TemporalOperationTest {
 
         EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Payload payload = runtimeFixture.getDao().create(tester, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        LocalTime timeHM = LocalTime.parse("11:11");
+        LocalTime timeHMS = LocalTime.parse("11:11:11");
+        LocalTime timeHMSF = LocalTime.parse("11:11:11.111");
+        Payload payload = runtimeFixture.getDao().create(tester, map(
+                "timeHM", timeHM,
+                "timeHMS", timeHMS,
+                "timeHMSF", timeHMSF
+        ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        assertEquals(40271L, payload.get("timeAsSeconds"));
-        assertEquals(LocalTime.of(11, 11, 11), payload.get("timeFromSeconds"));
-        assertEquals(LocalTime.of(11, 11, 11), payload.get("timeFromSeconds1"));
+        assertEquals(timeHM, payload.get("timeHM"));
+        long timeHMMillis = timeHM.toNanoOfDay() / 1_000_000;
+        assertEquals(timeHMMillis, payload.get("timeHMAsMilliseconds"));
+        assertEquals(timeHMMillis, payload.get("timeOfHMAsMilliseconds"));
+        assertEquals(timeHMMillis, payload.get("timeSelfHMAsMilliseconds"));
+
+        assertEquals(timeHMS, payload.get("timeHMS"));
+        long timeHMSMillis = timeHMS.toNanoOfDay() / 1_000_000;
+        assertEquals(timeHMSMillis, payload.get("timeHMSAsMilliseconds"));
+        assertEquals(timeHMSMillis, payload.get("timeOfHMSAsMilliseconds"));
+        assertEquals(timeHMSMillis, payload.get("timeSelfHMSAsMilliseconds"));
+
+        assertEquals(timeHMSF, payload.get("timeHMSF"));
+        long timeHMSFMillis = timeHMSF.toNanoOfDay() / 1_000_000;
+        assertEquals(timeHMSFMillis, payload.get("timeHMSFAsMilliseconds"));
+        assertEquals(timeHMSFMillis, payload.get("timeOfHMSFAsMilliseconds"));
+        assertEquals(timeHMSFMillis, payload.get("timeSelfHMSFAsMilliseconds"));
+
+        assertEquals(timeHMSF, payload.get("timeFromMilliseconds"));
+        assertEquals(timeHMSF, payload.get("timeFromMilliseconds1"));
         assertNull(payload.get("undefinedAsSeconds"));
-        assertNull(payload.get("undefinedFromSeconds"));
+        assertNull(payload.get("undefinedFromMilliseconds"));
     }
 
     @Test
@@ -1136,71 +1295,36 @@ public class TemporalOperationTest {
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
                 .withName("Tester")
                 .withAttributes(
-                        DataMemberBuilder.create()
-                                         .withName("undefined")
-                                         .withDataType(date)
-                                         .withMemberType(MemberType.STORED)
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("undefinedDayOfWeek")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("self.undefined!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("undefinedDayOfYear")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("self.undefined!dayOfYear()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfYear")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-07`!dayOfYear()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekMonday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-03`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekTuesday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-04`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekWednesday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-05`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekThursday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-06`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekFriday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-07`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekSaturday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-08`!dayOfWeek()")
-                                         .build(),
-                        DataMemberBuilder.create()
-                                         .withName("dayOfWeekSunday")
-                                         .withDataType(integer)
-                                         .withMemberType(MemberType.DERIVED)
-                                         .withGetterExpression("`2022-10-09`!dayOfWeek()")
-                                         .build()
+                        createStoredAttribute("undefinedDate", date),
+                        
+                        createStoredAttribute("dateYear", date),
+                        createStoredAttribute("dateMonday", date),
+                        createStoredAttribute("dateTuesday", date),
+                        createStoredAttribute("dateWednesday", date),
+                        createStoredAttribute("dateThursday", date),
+                        createStoredAttribute("dateFriday", date),
+                        createStoredAttribute("dateSaturday", date),
+                        createStoredAttribute("dateSunday", date),
+
+                        createDerivedAttribute("undefinedDayOfWeek", integer, "self.undefinedDate!dayOfWeek()"),
+                        createDerivedAttribute("undefinedDayOfYear", integer, "self.undefinedDate!dayOfYear()"),
+                        
+                        createDerivedAttribute("dayOfYear", integer, "`2022-10-07`!dayOfYear()"),
+                        createDerivedAttribute("dayOfYear1", integer, "self.dateYear!dayOfYear()"),
+                        createDerivedAttribute("dayOfWeekMonday", integer, "`2022-10-03`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekMonday1", integer, "self.dateMonday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekTuesday", integer, "`2022-10-04`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekTuesday1", integer, "self.dateTuesday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekWednesday", integer, "`2022-10-05`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekWednesday1", integer, "self.dateWednesday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekThursday", integer, "`2022-10-06`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekThursday1", integer, "self.dateThursday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekFriday", integer, "`2022-10-07`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekFriday1", integer, "self.dateFriday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekSaturday", integer, "`2022-10-08`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekSaturday1", integer, "self.dateSaturday!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekSunday", integer, "`2022-10-09`!dayOfWeek()"),
+                        createDerivedAttribute("dayOfWeekSunday1", integer, "self.dateSunday!dayOfWeek()")
                 )
                 .build();
         testEntity.setMappedEntity(testEntity);
@@ -1212,16 +1336,33 @@ public class TemporalOperationTest {
 
         EClass tester = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Payload payload = runtimeFixture.getDao().create(tester, empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        Payload payload = runtimeFixture.getDao().create(tester, map(
+                "dateYear", "2022-10-07",
+                "dateMonday", "2022-10-03",
+                "dateTuesday", "2022-10-04",
+                "dateWednesday", "2022-10-05",
+                "dateThursday", "2022-10-06",
+                "dateFriday", "2022-10-07",
+                "dateSaturday", "2022-10-08",
+                "dateSunday", "2022-10-09"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
 
         assertEquals(280L, payload.get("dayOfYear"));
+        assertEquals(280L, payload.get("dayOfYear1"));
         assertEquals(1L, payload.get("dayOfWeekMonday"));
+        assertEquals(1L, payload.get("dayOfWeekMonday1"));
         assertEquals(2L, payload.get("dayOfWeekTuesday"));
+        assertEquals(2L, payload.get("dayOfWeekTuesday1"));
         assertEquals(3L, payload.get("dayOfWeekWednesday"));
+        assertEquals(3L, payload.get("dayOfWeekWednesday1"));
         assertEquals(4L, payload.get("dayOfWeekThursday"));
+        assertEquals(4L, payload.get("dayOfWeekThursday1"));
         assertEquals(5L, payload.get("dayOfWeekFriday"));
+        assertEquals(5L, payload.get("dayOfWeekFriday1"));
         assertEquals(6L, payload.get("dayOfWeekSaturday"));
+        assertEquals(6L, payload.get("dayOfWeekSaturday1"));
         assertEquals(7L, payload.get("dayOfWeekSunday"));
+        assertEquals(7L, payload.get("dayOfWeekSunday1"));
     }
 
     @Test
@@ -1233,18 +1374,17 @@ public class TemporalOperationTest {
                 EntityTypeBuilder.create()
                                  .withName("Tester")
                                  .withAttributes(
-                                         DataMemberBuilder.create()
-                                                          .withName("time")
-                                                          .withDataType(timeType)
-                                                          .withMemberType(MemberType.DERIVED)
-                                                          .withGetterExpression("`11:11:11`")
-                                                          .build(),
-                                         DataMemberBuilder.create()
-                                                          .withName("date")
-                                                          .withDataType(dateType)
-                                                          .withMemberType(MemberType.DERIVED)
-                                                          .withGetterExpression("`2022-10-10`")
-                                                          .build()
+                                         createDerivedAttribute("timeHM", timeType, "`11:11`"),
+                                         createDerivedAttribute("timeHM2", timeType, "Time!of(11, 11)"),
+
+                                         createDerivedAttribute("timeHMS", timeType, "`11:11:11`"),
+                                         createDerivedAttribute("timeHMS2", timeType, "Time!of(11, 11, 11)"),
+
+                                         createDerivedAttribute("timeHMSF", timeType, "`11:11:11.111`"),
+                                         createDerivedAttribute("timeHMSF2", timeType, "Time!of(11, 11, 11, 111)"),
+
+                                         createDerivedAttribute("date", dateType, "`2022-10-10`"),
+                                         createDerivedAttribute("date1", dateType, "Date!of(2022, 10, 10)")
                                  )
                                  .build();
         testEntity.setMappedEntity(testEntity);
@@ -1258,9 +1398,37 @@ public class TemporalOperationTest {
 
         Payload payload = runtimeFixture.getDao().create(testerEClass, empty(), DAO.QueryCustomizer.<UUID>builder().build());
 
-        assertEquals(LocalTime.of(11, 11, 11), payload.getAs(LocalTime.class, "time"));
+        assertEquals(LocalTime.of(11, 11), payload.getAs(LocalTime.class, "timeHM"));
+        assertEquals(LocalTime.of(11, 11), payload.getAs(LocalTime.class, "timeHM2"));
+        assertEquals(LocalTime.of(11, 11, 11), payload.getAs(LocalTime.class, "timeHMS"));
+        assertEquals(LocalTime.of(11, 11, 11), payload.getAs(LocalTime.class, "timeHMS2"));
+        assertEquals(LocalTime.of(11, 11, 11, 111_000_000), payload.getAs(LocalTime.class, "timeHMSF"));
+        assertEquals(LocalTime.of(11, 11, 11, 111_000_000), payload.getAs(LocalTime.class, "timeHMSF2"));
         assertEquals(LocalDate.of(2022, 10, 10), payload.getAs(LocalDate.class, "date"));
+        assertEquals(LocalDate.of(2022, 10, 10), payload.getAs(LocalDate.class, "date1"));
 
+    }
+
+    private static DataMember createStoredAttribute(String name, hu.blackbelt.judo.meta.esm.type.Primitive dataType) {
+        return DataMemberBuilder.create()
+                                .withName(name)
+                                .withDataType(dataType)
+                                .withMemberType(MemberType.STORED)
+                                .build();
+    }
+
+    private static DataMember createDerivedAttribute(String name, hu.blackbelt.judo.meta.esm.type.Primitive dataType, String getterExpression) {
+        return DataMemberBuilder.create()
+                                .withName(name)
+                                .withDataType(dataType)
+                                .withMemberType(MemberType.DERIVED)
+                                .withGetterExpression(getterExpression)
+                                .build();
+    }
+
+    private static void assertContainsAndNull(Payload payload, Object key) {
+        assertTrue(payload.containsKey(key));
+        assertNull(payload.get(key));
     }
 
 }
