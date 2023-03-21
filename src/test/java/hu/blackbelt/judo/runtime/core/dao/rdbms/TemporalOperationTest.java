@@ -1034,9 +1034,9 @@ public class TemporalOperationTest {
 
     @Test
     public void testDateAndTimeOfTimestamp(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
-        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
 
         TransferObjectType testTransferObject = newTransferObjectTypeBuilder()
                 .withName("Tester")
@@ -1062,9 +1062,9 @@ public class TemporalOperationTest {
 
     @Test
     public void testTimestampPlus(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
-        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
 
         LocalDateTime dateTime = LocalDateTime.of(2022, 9, 19, 11, 11, 11, 111_000_000);
         long dateTimeEpochMilli = dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
@@ -1210,7 +1210,7 @@ public class TemporalOperationTest {
 
     @Test
     public void testTimeConversion(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withScale(0).withPrecision(15).build();
 
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity = EntityTypeBuilder.create()
@@ -1367,7 +1367,7 @@ public class TemporalOperationTest {
 
     @Test
     public void testDateAndTimeConstruction(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        hu.blackbelt.judo.meta.esm.type.TimeType timeType = TimeTypeBuilder.create().withName("Time").withBaseUnit(SECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType timeType = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType dateType = DateTypeBuilder.create().withName("Date").build();
 
         hu.blackbelt.judo.meta.esm.structure.EntityType testEntity =
