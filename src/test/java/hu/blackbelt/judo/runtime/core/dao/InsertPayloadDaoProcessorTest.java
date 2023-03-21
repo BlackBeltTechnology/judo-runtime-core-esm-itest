@@ -31,7 +31,7 @@ import sdk.demo.services.OrderInfo;
 import sdk.demo.services.OrderItem;
 import sdk.demo.services.ProductInfo;
 
-import java.time.OffsetDateTime;
+import java.time.LocalDateTime;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.Optional;
@@ -79,7 +79,7 @@ public class InsertPayloadDaoProcessorTest {
                 new EmptyMapIntstanceCollector<UUID>(),
                 (clazz) -> Payload.empty(),
                 Metadata.<UUID>buildMetadata()
-                        .timestamp(OffsetDateTime.now())
+                        .timestamp(LocalDateTime.now())
                         .build());
     }
 
@@ -103,7 +103,7 @@ public class InsertPayloadDaoProcessorTest {
                                 .build()
                         )
                 )
-                .withOrderDate(OffsetDateTime.now())
+                .withOrderDate(LocalDateTime.now())
                 .build();
 
         Collection<Statement<UUID>> statements = insertPayloadProcessor.insert(orderInfoClass.get(), asPayload(((MapHolder) orderInfo).toMap()), true);
