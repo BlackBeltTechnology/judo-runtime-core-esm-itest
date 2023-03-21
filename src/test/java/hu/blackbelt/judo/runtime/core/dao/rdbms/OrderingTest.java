@@ -26,8 +26,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
 import java.lang.Class;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -457,8 +456,8 @@ public class OrderingTest {
                                 .build());
 
         log.debug(watches.stream().map(p -> {
-            OffsetDateTime offsetDateTime = p.getAs(OffsetDateTime.class, "time");
-            return "[" + p.getAs(String.class, "name") + " - " + offsetDateTime + " (nano: " + offsetDateTime.getNano() + ")]";
+            LocalDateTime localDateTime = p.getAs(LocalDateTime.class, "time");
+            return "[" + p.getAs(String.class, "name") + " - " + localDateTime + " (nano: " + localDateTime.getNano() + ")]";
         }).collect(Collectors.joining(", ")));
 
         assertEquals(
@@ -525,8 +524,8 @@ public class OrderingTest {
                                               .build())
                                 .build());
         log.debug(watches1to2.stream().map(p -> {
-            OffsetDateTime offsetDateTime = p.getAs(OffsetDateTime.class, "time");
-            return "[" + p.getAs(String.class, "name") + " - " + offsetDateTime + " (nano: " + offsetDateTime.getNano() + ")]";
+            LocalDateTime localDateTime = p.getAs(LocalDateTime.class, "time");
+            return "[" + p.getAs(String.class, "name") + " - " + localDateTime + " (nano: " + localDateTime.getNano() + ")]";
         }).collect(Collectors.joining(", ")));
 
         List<Payload> watches3to4 = runtimeFixture.getDao()
@@ -542,8 +541,8 @@ public class OrderingTest {
                                               .build())
                                 .build());
         log.debug(watches3to4.stream().map(p -> {
-            OffsetDateTime offsetDateTime = p.getAs(OffsetDateTime.class, "time");
-            return "[" + p.getAs(String.class, "name") + " - " + offsetDateTime + " (nano: " + offsetDateTime.getNano() + ")]";
+            LocalDateTime localDateTime = p.getAs(LocalDateTime.class, "time");
+            return "[" + p.getAs(String.class, "name") + " - " + localDateTime + " (nano: " + localDateTime.getNano() + ")]";
         }).collect(Collectors.joining(", ")));
 
         assertEquals(Arrays.asList("hamilton", "bulgari"),
@@ -565,8 +564,8 @@ public class OrderingTest {
                                         .build())
                                 .build());
         log.debug(watches3to4WithOffset.stream().map(p -> {
-            OffsetDateTime offsetDateTime = p.getAs(OffsetDateTime.class, "time");
-            return "[" + p.getAs(String.class, "name") + " - " + offsetDateTime + " (nano: " + offsetDateTime.getNano() + ")]";
+            LocalDateTime localDateTime = p.getAs(LocalDateTime.class, "time");
+            return "[" + p.getAs(String.class, "name") + " - " + localDateTime + " (nano: " + localDateTime.getNano() + ")]";
         }).collect(Collectors.joining(", ")));
 
         assertEquals(Arrays.asList("omega", "rolex"),
