@@ -4,8 +4,7 @@ import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
 import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.DataMemberBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TransferObjectTypeBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
 import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.meta.esm.type.util.builder.*;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
@@ -15,7 +14,6 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -25,6 +23,9 @@ import java.time.*;
 import java.util.List;
 import java.util.UUID;
 
+import static hu.blackbelt.judo.dao.api.Payload.empty;
+import static hu.blackbelt.judo.dao.api.Payload.map;
+import static hu.blackbelt.judo.meta.esm.measure.DurationType.MILLISECOND;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
@@ -34,6 +35,7 @@ import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.ne
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -1050,14 +1052,14 @@ public class PrimitiveOperationTest {
         EntityType tester = newEntityTypeBuilder()
                 .withName("Tester")
                 .withAttributes(
-                        createDerivedAttribute(integer, "int35p2", "35 / 2"),
-                        createDerivedAttribute(decimal, "dec35p2", "35 / 2"),
-                        createDerivedAttribute(integer, "int35div2", "35 div 2"),
-                        createDerivedAttribute(decimal, "dec35div2", "35 div 2"),
-                        createDerivedAttribute(integer, "int35_0p2", "35.0 / 2"),
-                        createDerivedAttribute(decimal, "dec35_0p2", "35.0 / 2"),
-                        createDerivedAttribute(integer, "int35_0div2", "35.0 div 2"),
-                        createDerivedAttribute(decimal, "dec35_0div2", "35.0 div 2")
+                        createDerivedAttribute("int35p2", integer, "35 / 2"),
+                        createDerivedAttribute("dec35p2", decimal, "35 / 2"),
+                        createDerivedAttribute("int35div2", integer, "35 div 2"),
+                        createDerivedAttribute("dec35div2", decimal, "35 div 2"),
+                        createDerivedAttribute("int35_0p2", integer, "35.0 / 2"),
+                        createDerivedAttribute("dec35_0p2", decimal, "35.0 / 2"),
+                        createDerivedAttribute("int35_0div2", integer, "35.0 div 2"),
+                        createDerivedAttribute("dec35_0div2", decimal, "35.0 div 2")
                 )
                 .build();
         tester.setMappedEntity(tester);
@@ -1085,15 +1087,6 @@ public class PrimitiveOperationTest {
         assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35_0p2").stripTrailingZeros());
         assertEquals(17, result.getAs(Long.class, "int35_0div2"));
         assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35_0div2").stripTrailingZeros());
-    }
-
-    private static DataMember createDerivedAttribute(NumericType type, String name, String getterExpression) {
-        return newDataMemberBuilder()
-                .withName(name)
-                .withDataType(type)
-                .withMemberType(DERIVED)
-                .withGetterExpression(getterExpression)
-                .build();
     }
 
     @Test
@@ -1207,6 +1200,113 @@ public class PrimitiveOperationTest {
         String enumAsString1 = runtimeFixture.getDao().getStaticFeatures(testerEClass).getAs(String.class, "enumAsString1");
         assertEquals("Bombastic", enumAsString1);
 
+    }
+
+    @Test
+    public void testTimestampAsString(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
+        hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
+        hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
+        StringType string = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+        NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(10).withScale(0).build();
+
+        EntityType testEntity =
+                EntityTypeBuilder.create()
+                                 .withName("Tester")
+                                 .withAttributes(
+                                         // stored
+                                         createStoredAttribute("timestampUndefined", timestamp),
+                                         createStoredAttribute("numberUndefined", integer),
+                                         createStoredAttribute("timestampHM", timestamp),
+                                         createStoredAttribute("timestampHMS", timestamp),
+                                         createStoredAttribute("timestampHMSF", timestamp),
+
+                                         // undefined
+                                         createDerivedAttribute("timestampAsStringUndefined", string, "self.timestampUndefined!asString()"),
+                                         createDerivedAttribute("timestampAsStringUndefined1", string, "Timestamp!of(self.numberUndefined, 9, 9, 9, 9, 9, 9)!asString()"),
+
+                                         // self
+                                         createDerivedAttribute("timestampSelfHMAsString", string, "self.timestampHM!asString()"),
+                                         createDerivedAttribute("timestampSelfHMSAsString", string, "self.timestampHMS!asString()"),
+                                         createDerivedAttribute("timestampSelfHMSFAsString", string, "self.timestampHMSF!asString()"),
+
+                                         // constant
+                                         createDerivedAttribute("timestampConstantHMAsString", string, "`2023-03-21T11:11`!asString()"),
+                                         createDerivedAttribute("timestampConstantHMSAsString", string, "`2023-03-21T11:11:11`!asString()"),
+                                         createDerivedAttribute("timestampConstantHMSFAsString", string, "`2023-03-21T11:11:11.111`!asString()"),
+
+                                         // of
+                                         createDerivedAttribute("timestampConstructorHMAsString", string, "Timestamp!of(2023, 3, 21, 11, 11)!asString()"),
+                                         createDerivedAttribute("timestampConstructorHMAsString1", string, "Timestamp!of(`2023-03-21`, `11:11`)!asString()"),
+                                         createDerivedAttribute("timestampConstructorHMSAsString", string, "Timestamp!of(2023, 3, 21, 11, 11, 11)!asString()"),
+                                         createDerivedAttribute("timestampConstructorHMSAsString1", string, "Timestamp!of(`2023-03-21`, `11:11:11`)!asString()"),
+                                         createDerivedAttribute("timestampConstructorHMSFAsString", string, "Timestamp!of(2023, 3, 21, 11, 11, 11, 111)!asString()"),
+                                         createDerivedAttribute("timestampConstructorHMSFAsString1", string, "Timestamp!of(`2023-03-21`, `11:11:11.111`)!asString()")
+                                 )
+                                 .build();
+        testEntity.setMappedEntity(testEntity);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(time, date, timestamp, string, integer, testEntity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
+
+        String localDateTimeHM = "2023-03-21T11:11";
+        String localDateTimeHMS = "2023-03-21T11:11:11";
+        String localDateTimeHMSF = "2023-03-21T11:11:11.111";
+        Payload result = runtimeFixture.getDao().create(testerEClass, map(
+                "timestampHM", localDateTimeHM,
+                "timestampHMS", localDateTimeHMS,
+                "timestampHMSF", localDateTimeHMSF
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        // undefined
+        assertContainsAndNull(result, "timestampAsStringUndefined");
+        assertContainsAndNull(result, "timestampAsStringUndefined1");
+
+        // self
+        assertEquals(localDateTimeHM, result.get("timestampSelfHMAsString"));
+        assertEquals(localDateTimeHMS, result.get("timestampSelfHMSAsString"));
+        assertEquals(localDateTimeHMSF, result.get("timestampSelfHMSFAsString"));
+
+        // constant
+        assertEquals(localDateTimeHM, result.get("timestampConstantHMAsString"));
+        assertEquals(localDateTimeHMS, result.get("timestampConstantHMSAsString"));
+        assertEquals(localDateTimeHMSF, result.get("timestampConstantHMSFAsString"));
+
+        // of
+        assertEquals(localDateTimeHM, result.get("timestampConstructorHMAsString"));
+        assertEquals(localDateTimeHM, result.get("timestampConstructorHMAsString1"));
+
+        assertEquals(localDateTimeHMS, result.get("timestampConstructorHMSAsString"));
+        assertEquals(localDateTimeHMS, result.get("timestampConstructorHMSAsString1"));
+
+        assertEquals(localDateTimeHMSF, result.get("timestampConstructorHMSFAsString"));
+        assertEquals(localDateTimeHMSF, result.get("timestampConstructorHMSFAsString1"));
+    }
+
+    private static DataMember createStoredAttribute(String name, Primitive dataType) {
+        return newDataMemberBuilder()
+                .withName(name)
+                .withDataType(dataType)
+                .withMemberType(STORED)
+                .build();
+    }
+
+    private static DataMember createDerivedAttribute(String name, Primitive type, String getterExpression) {
+        return newDataMemberBuilder()
+                .withName(name)
+                .withDataType(type)
+                .withMemberType(DERIVED)
+                .withGetterExpression(getterExpression)
+                .build();
+    }
+
+    private static void assertContainsAndNull(Payload payload, Object key) {
+        assertTrue(payload.containsKey(key));
+        assertNull(payload.get(key));
     }
 
 }
