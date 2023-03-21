@@ -923,7 +923,7 @@ public class TemporalOperationTest {
     }
 
     @Test
-    public void testTimestampConstructionWithConstructor(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testTimestampConstructionWithListOfNumbers(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
