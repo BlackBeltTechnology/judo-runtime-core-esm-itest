@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
+/*-
+ * #%L
+ * JUDO Runtime Core :: ESM :: ITest
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
@@ -345,12 +365,12 @@ public class RecursiveCompositionTest {
 
         final long startTs = System.currentTimeMillis();
         @SuppressWarnings("rawtypes")
-		final InstanceCollector instanceCollector = runtimeFixture.getInstanceCollector();
+        final InstanceCollector instanceCollector = runtimeFixture.getInstanceCollector();
 
         final long modelCreated = System.currentTimeMillis();
         log.debug("Instance collector created in {} ms:", (modelCreated - startTs));
         @SuppressWarnings("unchecked")
-		final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(x, Collections.singleton(ids.get(X1)));
+        final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(x, Collections.singleton(ids.get(X1)));
         final long endTs = System.currentTimeMillis();
         log.debug("Graphs returned in {} ms:\n{}", (endTs - modelCreated), graphs);
 
@@ -532,13 +552,13 @@ public class RecursiveCompositionTest {
         assertEquals(ids.get(X1), resultX1.get(runtimeFixture.getIdProvider().getName()));
 
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultX2 = (Map<String, Object>) resultX1.get(pOfP.getName());
+        final Map<String, Object> resultX2 = (Map<String, Object>) resultX1.get(pOfP.getName());
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultY1 = (Map<String, Object>) resultX1.get(qOfP.getName());
+        final Map<String, Object> resultY1 = (Map<String, Object>) resultX1.get(qOfP.getName());
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> xsOfX1 = (Collection<Map<String, Object>>) resultX1.get(psOfP.getName());
+        final Collection<Map<String, Object>> xsOfX1 = (Collection<Map<String, Object>>) resultX1.get(psOfP.getName());
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> ysOfX1 = (Collection<Map<String, Object>>) resultX1.get(qsOfP.getName());
+        final Collection<Map<String, Object>> ysOfX1 = (Collection<Map<String, Object>>) resultX1.get(qsOfP.getName());
         assertEquals(1, xsOfX1.size());
         assertEquals(2, ysOfX1.size());
         final Map<String, Object> resultX6 = xsOfX1.stream().filter(x -> Objects.equals(x.get(runtimeFixture.getIdProvider().getName()), ids.get(X6))).findAny().orElse(null);
@@ -556,10 +576,10 @@ public class RecursiveCompositionTest {
 
         assertEquals(ids.get(X2), resultX2.get(runtimeFixture.getIdProvider().getName()));
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultX5 = (Map<String, Object>) resultX2.get(pOfP.getName());
+        final Map<String, Object> resultX5 = (Map<String, Object>) resultX2.get(pOfP.getName());
         assertNull(resultX2.get(qOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> xsOfX2 = (Collection<Map<String, Object>>) resultX2.get(psOfP.getName());
+        final Collection<Map<String, Object>> xsOfX2 = (Collection<Map<String, Object>>) resultX2.get(psOfP.getName());
         assertEquals(Collections.emptySet(), resultX2.get(qsOfP.getName()));
         assertEquals(2, xsOfX2.size());
         final Map<String, Object> resultX3 = xsOfX2.stream().filter(x -> Objects.equals(x.get(runtimeFixture.getIdProvider().getName()), ids.get(X3))).findAny().orElse(null);
@@ -581,7 +601,7 @@ public class RecursiveCompositionTest {
 
         assertNull(resultX4.get(pOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultY4 = (Map<String, Object>) resultX4.get(qOfP.getName());
+        final Map<String, Object> resultY4 = (Map<String, Object>) resultX4.get(qOfP.getName());
         assertEquals(Collections.emptySet(), resultX4.get(psOfP.getName()));
         assertEquals(Collections.emptySet(), resultX4.get(qsOfP.getName()));
         assertNotNull(resultY4);
@@ -591,7 +611,7 @@ public class RecursiveCompositionTest {
         assertEquals(Collections.emptySet(), resultY4.get(psOfQ.getName()));
 
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultX7 = (Map<String, Object>) resultX6.get(pOfP.getName());
+        final Map<String, Object> resultX7 = (Map<String, Object>) resultX6.get(pOfP.getName());
         assertNull(resultX6.get(qOfP.getName()));
         assertEquals(Collections.emptySet(), resultX6.get(psOfP.getName()));
         assertEquals(Collections.emptySet(), resultX6.get(qsOfP.getName()));
@@ -601,7 +621,7 @@ public class RecursiveCompositionTest {
         assertNull(resultX7.get(pOfP.getName()));
         assertNull(resultX7.get(qOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> xsOfX7 = (Collection<Map<String, Object>>) resultX7.get(psOfP.getName());
+        final Collection<Map<String, Object>> xsOfX7 = (Collection<Map<String, Object>>) resultX7.get(psOfP.getName());
         assertEquals(Collections.emptySet(), resultX7.get(qsOfP.getName()));
         assertEquals(2, xsOfX7.size());
         final Map<String, Object> resultX8 = xsOfX7.stream().filter(x -> Objects.equals(x.get(runtimeFixture.getIdProvider().getName()), ids.get(X8))).findAny().orElse(null);
@@ -618,7 +638,7 @@ public class RecursiveCompositionTest {
         assertNull(resultX9.get(qOfP.getName()));
         assertEquals(Collections.emptySet(), resultX9.get(psOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> ysOfX9 = (Collection<Map<String, Object>>) resultX9.get(qsOfP.getName());
+        final Collection<Map<String, Object>> ysOfX9 = (Collection<Map<String, Object>>) resultX9.get(qsOfP.getName());
         assertEquals(2, ysOfX9.size());
         final Map<String, Object> resultY5 = ysOfX9.stream().filter(y -> Objects.equals(y.get(runtimeFixture.getIdProvider().getName()), ids.get(Y5))).findAny().orElse(null);
         final Map<String, Object> resultY6 = ysOfX9.stream().filter(y -> Objects.equals(y.get(runtimeFixture.getIdProvider().getName()), ids.get(Y6))).findAny().orElse(null);
@@ -626,7 +646,7 @@ public class RecursiveCompositionTest {
         assertNotNull(resultY6);
 
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultX10 = (Map<String, Object>) resultY5.get(pOfQ.getName());
+        final Map<String, Object> resultX10 = (Map<String, Object>) resultY5.get(pOfQ.getName());
         assertEquals(Collections.emptySet(), resultY5.get(psOfQ.getName()));
         assertNotNull(resultX10);
 
@@ -635,7 +655,7 @@ public class RecursiveCompositionTest {
         assertNull(resultX10.get(qOfP.getName()));
         assertEquals(Collections.emptySet(), resultX10.get(psOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> ysOfX10 = (Collection<Map<String, Object>>) resultX10.get(qsOfP.getName());
+        final Collection<Map<String, Object>> ysOfX10 = (Collection<Map<String, Object>>) resultX10.get(qsOfP.getName());
         assertEquals(2, ysOfX10.size());
         final Map<String, Object> resultY7 = ysOfX10.stream().filter(y -> Objects.equals(y.get(runtimeFixture.getIdProvider().getName()), ids.get(Y7))).findAny().orElse(null);
         final Map<String, Object> resultY8 = ysOfX10.stream().filter(y -> Objects.equals(y.get(runtimeFixture.getIdProvider().getName()), ids.get(Y8))).findAny().orElse(null);
@@ -646,7 +666,7 @@ public class RecursiveCompositionTest {
         assertEquals(Collections.emptySet(), resultY7.get(psOfQ.getName()));
 
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultX13 = (Map<String, Object>) resultY8.get(pOfQ.getName());
+        final Map<String, Object> resultX13 = (Map<String, Object>) resultY8.get(pOfQ.getName());
         assertEquals(Collections.emptySet(), resultY8.get(psOfQ.getName()));
         assertNotNull(resultX13);
 
@@ -658,7 +678,7 @@ public class RecursiveCompositionTest {
 
         assertNull(resultY6.get(pOfQ.getName()));
         @SuppressWarnings("unchecked")
-		final Collection<Map<String, Object>> xsOfY6 = (Collection<Map<String, Object>>) resultY6.get(psOfP.getName());
+        final Collection<Map<String, Object>> xsOfY6 = (Collection<Map<String, Object>>) resultY6.get(psOfP.getName());
         assertEquals(2, xsOfY6.size());
         final Map<String, Object> resultX11 = xsOfY6.stream().filter(x -> Objects.equals(x.get(runtimeFixture.getIdProvider().getName()), ids.get(X11))).findAny().orElse(null);
         final Map<String, Object> resultX12 = xsOfY6.stream().filter(x -> Objects.equals(x.get(runtimeFixture.getIdProvider().getName()), ids.get(X12))).findAny().orElse(null);
@@ -672,7 +692,7 @@ public class RecursiveCompositionTest {
 
         assertNull(resultX12.get(pOfP.getName()));
         @SuppressWarnings("unchecked")
-		final Map<String, Object> resultY9 = (Map<String, Object>) resultX12.get(qOfP.getName());
+        final Map<String, Object> resultY9 = (Map<String, Object>) resultX12.get(qOfP.getName());
         assertEquals(Collections.emptySet(), resultX12.get(psOfP.getName()));
         assertEquals(Collections.emptySet(), resultX12.get(qsOfP.getName()));
 

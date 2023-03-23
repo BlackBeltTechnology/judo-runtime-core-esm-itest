@@ -1,5 +1,25 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms.script;
 
+/*-
+ * #%L
+ * JUDO Runtime Core :: ESM :: ITest
+ * %%
+ * Copyright (C) 2018 - 2023 BlackBelt Technology
+ * %%
+ * This program and the accompanying materials are made available under the
+ * terms of the Eclipse Public License 2.0 which is available at
+ * http://www.eclipse.org/legal/epl-2.0.
+ *
+ * This Source Code may also be made available under the following Secondary
+ * Licenses when the conditions for such availability set forth in the Eclipse
+ * Public License, v. 2.0 are satisfied: GNU General Public License, version 2
+ * with the GNU Classpath Exception which is
+ * available at https://www.gnu.org/software/classpath/license.html.
+ *
+ * SPDX-License-Identifier: EPL-2.0 OR GPL-2.0 WITH Classpath-exception-2.0
+ * #L%
+ */
+
 import com.google.common.collect.ImmutableSet;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.dispatcher.api.Dispatcher;
@@ -220,7 +240,7 @@ public class ScriptTest {
         assertTrue(fixture.isInitialized(), "DAO initialized");
         run(fixture);
         @SuppressWarnings("unused")
-		List<Payload> contents = fixture.getContents("demo.services.ProductInfo");
+        List<Payload> contents = fixture.getContents("demo.services.ProductInfo");
     }
 
     @Test
@@ -494,7 +514,7 @@ public class ScriptTest {
         assertThat(output.getAsCollectionPayload("relateds"), hasSize(4));
         assertThat(output.getAsCollectionPayload("relateds").stream().filter(p -> p.containsKey("__entityType")).count(), is(4L));
         @SuppressWarnings("unused")
-		Payload entity = fixture.getContents("demo._default_transferobjecttypes.entities.Entity").get(0);
+        Payload entity = fixture.getContents("demo._default_transferobjecttypes.entities.Entity").get(0);
     }
 
     @Test
@@ -657,9 +677,9 @@ public class ScriptTest {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity("Category").withAttribute("String", "categoryName");
         modelBuilder.addUnboundOperation("initializer")
-        	.withBody("return new demo::entities::Category('categoryName')")
-        	.withOutput("Category", cardinality(0, 1));
-                
+            .withBody("return new demo::entities::Category('categoryName')")
+            .withOutput("Category", cardinality(0, 1));
+
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         assertThat(run(fixture).getAsPayload(OUTPUT).get("categoryName"), is("categoryName"));
@@ -784,7 +804,7 @@ public class ScriptTest {
                 "e.value2 = e.derived!round() + 1\n" +
                 "e.value = e.value!round()\n" +
                 "return e").withOutput("Entity", cardinality(0, 1));
-        
+
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
@@ -805,7 +825,7 @@ public class ScriptTest {
                 .withAttribute("String", "productName")
                 .withAggregation("CategoryInfo", "category", cardinality(0, 1));
 
-        
+
         modelBuilder.addUnboundOperation("initializer").withBody(
                 "var demo::types::String categoryName = 'C'" +
                         "var demo::services::CategoryInfo category = new demo::services::CategoryInfo(categoryName = categoryName + categoryName)\n" +
@@ -814,7 +834,7 @@ public class ScriptTest {
                         "var demo::services::ProductInfo product2 = new demo::services::ProductInfo(productName = 'p2', category = category)\n" +
                         "product2.category = category2\n" +
                         "return category").withOutput("CategoryInfo", cardinality(0, 1));
-        
+
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
@@ -1013,7 +1033,7 @@ public class ScriptTest {
         fixture.init(builder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload result = run(fixture, "init", Payload.empty());
+        Payload result = run(fixture, "init", Payload.empty());
     }
 
     @Test
@@ -1027,7 +1047,7 @@ public class ScriptTest {
         fixture.init(builder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload result = run(fixture, "init", Payload.map("input", Collections.EMPTY_SET));
+        Payload result = run(fixture, "init", Payload.map("input", Collections.EMPTY_SET));
     }
 
     @Test
@@ -1041,7 +1061,7 @@ public class ScriptTest {
         fixture.init(builder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload result = run(fixture, "init", Payload.map("input", Collections.EMPTY_SET));
+        Payload result = run(fixture, "init", Payload.map("input", Collections.EMPTY_SET));
     }
 
     @Test
@@ -1095,13 +1115,13 @@ public class ScriptTest {
         modelBuilder.addEntity("E").withAttribute("String", "e");
         modelBuilder.addEntity("Entity")
                 .withProperty("Integer", "derived", "self.entities!count()")
-                .withRelation("E", "entities", cardinality(0, -1));        
+                .withRelation("E", "entities", cardinality(0, -1));
 
         modelBuilder.addUnboundOperation("init").withBody(
                 "var demo::entities::Entity e = new demo::entities::Entity()\n" +
                 "e.entities = new demo::entities::E[] { }\n" +
                 "return e.entities").withOutput("E", cardinality(1, -1));
-        
+
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         assertThat(run(fixture, "init", Payload.empty()).getAsCollectionPayload(OUTPUT), empty());
@@ -1468,9 +1488,9 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload head = run(fixture).getAsPayload(OUTPUT).getAsPayload("head");
+        Payload head = run(fixture).getAsPayload(OUTPUT).getAsPayload("head");
         @SuppressWarnings("unused")
-		Payload tail = run(fixture).getAsPayload(OUTPUT).getAsPayload("tail");
+        Payload tail = run(fixture).getAsPayload(OUTPUT).getAsPayload("tail");
     }
 
     @Test
@@ -1577,7 +1597,7 @@ public class ScriptTest {
                         "var demo::entities::Evaluation evaluation2 = new demo::entities::Evaluation(gradePoints = 1, attendance = attendance)\n" +
                         "var demo::types::Double averagePoints = attendance.gradePointsAverage\n" +
                         "return attendance").withOutput("Attendance", cardinality(0, 1));
-        
+
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
@@ -1775,7 +1795,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload output = run(fixture, "initializer", Payload.map("input", Payload.map("d", Payload.map("__identifier", UUID.randomUUID()))));
+        Payload output = run(fixture, "initializer", Payload.map("input", Payload.map("d", Payload.map("__identifier", UUID.randomUUID()))));
     }
 
     @Test
@@ -1799,7 +1819,7 @@ public class ScriptTest {
         Payload createDResult = run(fixture, "createD", Payload.empty());
         UUID dId = createDResult.getAsPayload("output").getAs(UUID.class, "__identifier");
         @SuppressWarnings("unused")
-		Payload output = run(fixture, "initializer", Payload.map("input", Payload.map("d", Payload.map("__identifier", dId))));
+        Payload output = run(fixture, "initializer", Payload.map("input", Payload.map("d", Payload.map("__identifier", dId))));
     }
 
     @Test
@@ -1928,7 +1948,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload output = run(fixture).getAsPayload(OUTPUT);
+        Payload output = run(fixture).getAsPayload(OUTPUT);
     }
 
     @Test
@@ -2068,7 +2088,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload output = run(fixture).getAsPayload(OUTPUT);
+        Payload output = run(fixture).getAsPayload(OUTPUT);
     }
 
     @Test
@@ -2194,13 +2214,13 @@ public class ScriptTest {
                         "var demo::entities::Product[] ps = demo::services::ProductInfo\n" +
                         "\n" +
                         "var demo::entities::Product p = new demo::entities::Product(\n" +
-                        "	productName = 'Laptop', unitPrice = 500000, \n" +
-                        "	category = new demo::entities::Category(categoryName = 'IT')\n" +
+                        "    productName = 'Laptop', unitPrice = 500000, \n" +
+                        "    category = new demo::entities::Category(categoryName = 'IT')\n" +
                         ")\n" +
                         "ps += p\n" +
                         "ps += new demo::entities::Product(\n" +
-                        "	productName = 'TV', unitPrice = 499000, \n" +
-                        "	category = new demo::services::CategoryInfo(categoryName = 'HOME')\n" +
+                        "    productName = 'TV', unitPrice = 499000, \n" +
+                        "    category = new demo::services::CategoryInfo(categoryName = 'HOME')\n" +
                         ")\n" +
                         "ps -= p\n" +
                         "\n" +
@@ -2703,7 +2723,7 @@ public class ScriptTest {
         fixture.init(model, datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         @SuppressWarnings("unused")
-		Payload output = run(fixture);
+        Payload output = run(fixture);
     }
 
     @Test
