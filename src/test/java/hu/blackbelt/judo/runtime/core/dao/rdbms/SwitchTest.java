@@ -40,9 +40,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.Arrays;
 
 import static hu.blackbelt.judo.meta.esm.measure.util.builder.MeasureBuilders.newDurationUnitBuilder;
@@ -236,7 +234,7 @@ public class SwitchTest {
         final Integer integerValue = 10;
         final Double doubleValue = 3.1415;
         final LocalDate dateValue = LocalDate.of(2020, 10, 20);
-        final OffsetDateTime timestampValue = OffsetDateTime.of(2020, 10, 20, 16, 30, 5, 0, ZoneOffset.UTC);
+        final LocalDateTime timestampValue = LocalDateTime.of(2020, 10, 20, 16, 30, 5, 0);
 
         final Payload tester1 = runtimeFixture.getDao().create(testerType, Payload.map(
                 "rString", stringValue,
@@ -254,7 +252,7 @@ public class SwitchTest {
         assertThat(tester1.getAs(Integer.class, "integer"), equalTo(integerValue));
         assertThat(tester1.getAs(Double.class, "double"), equalTo(doubleValue));
         assertThat(tester1.getAs(LocalDate.class, "date"), equalTo(dateValue));
-        assertThat(tester1.getAs(OffsetDateTime.class, "timestamp"), equalTo(timestampValue));
+        assertThat(tester1.getAs(LocalDateTime.class, "timestamp"), equalTo(timestampValue));
         assertThat(tester1.getAs(String.class, "unknownCondition"), equalTo(stringValue));
 
         final Payload tester2 = runtimeFixture.getDao().create(testerType, Payload.map(
@@ -275,7 +273,7 @@ public class SwitchTest {
         assertThat(tester2.getAs(Integer.class, "integer"), nullValue());
         assertThat(tester2.getAs(Double.class, "double"), nullValue());
         assertThat(tester2.getAs(LocalDate.class, "date"), nullValue());
-        assertThat(tester2.getAs(OffsetDateTime.class, "timestamp"), nullValue());
+        assertThat(tester2.getAs(LocalDateTime.class, "timestamp"), nullValue());
         assertThat(tester2.getAs(String.class, "unknownCondition"), equalTo(stringValue));
     }
 }

@@ -43,9 +43,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.math.BigDecimal;
 import java.math.BigInteger;
-import java.time.LocalDate;
-import java.time.OffsetDateTime;
-import java.time.ZoneOffset;
+import java.time.*;
 import java.util.*;
 import java.util.function.Function;
 
@@ -2397,18 +2395,10 @@ public class ScriptTest {
         fixture.init(model, datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(output.getAs(OffsetDateTime.class, "time").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 18, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time2").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 20, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time3").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 19, 9, 11, 12, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
-        assertThat(output.getAs(OffsetDateTime.class, "time4").atZoneSameInstant(ZoneOffset.systemDefault()),
-                is(OffsetDateTime.of(2019, 7, 18, 9, 10, 2, 0, ZoneOffset.ofTotalSeconds(0))
-                        .atZoneSameInstant(ZoneOffset.systemDefault())));
+        assertThat(output.getAs(LocalDateTime.class, "time"), is(LocalDateTime.of(2019, 7, 18, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time2"), is(LocalDateTime.of(2019, 7, 20, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time3"), is(LocalDateTime.of(2019, 7, 19, 9, 11, 12, 0)));
+        assertThat(output.getAs(LocalDateTime.class, "time4"), is(LocalDateTime.of(2019, 7, 18, 9, 10, 2, 0)));
         assertThat(output.getAs(Boolean.class, "comparison"), is(true));
         assertThat(output.getAs(BigInteger.class, "diff1"), is(BigInteger.valueOf(2)));
         assertThat(output.getAs(BigInteger.class, "diff2"), is(BigInteger.valueOf(-2881)));
@@ -2525,7 +2515,7 @@ public class ScriptTest {
         assertThat(output.getAs(String.class, "decimalAsString"), is("3.1415"));
         assertThat(output.getAs(String.class, "stringAsString"), is("apple"));
         assertThat(output.getAs(String.class, "dateAsString"), is("2021-02-26"));
-        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T03:04:05.678+01:00"));
+        assertThat(output.getAs(String.class, "timestampAsString"), is("2019-01-02T02:04:05.678"));
         assertThat(output.getAs(String.class, "booleanAsString"), is("true"));
         assertThat(output.getAs(String.class, "enumAsString"), is("RO"));
     }
@@ -2681,9 +2671,11 @@ public class ScriptTest {
                 .withAttribute("Country", "countryUndefined")
                 .withAttribute("Gps", "gps")
                 .withAttribute("Date", "date")
-                .withAttribute("Timestamp", "time")
+                .withAttribute("Timestamp", "timestamp")
+                .withAttribute("Time", "time")
                 .withAttribute("Date", "dateNow")
-                .withAttribute("Timestamp", "timeNow")
+                .withAttribute("Timestamp", "timestampNow")
+                .withAttribute("Time", "timeNow")
         ;
 
         System.setProperty("integer", "1");
@@ -2695,7 +2687,8 @@ public class ScriptTest {
         System.setProperty("country", "AT");
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
-        System.setProperty("time", "2020-11-19T16:38:00+00:00");
+        System.setProperty("timestamp", "2020-11-19T16:38:00+00:00");
+        System.setProperty("time", "16:38:00");
         System.setProperty("gps", "47.510746,19.0346693");
 
         modelBuilder.addUnboundOperation("initializer").withBody("" +
@@ -2714,9 +2707,11 @@ public class ScriptTest {
                 ", countryUndefined = demo::types::Countries!getVariable('ENVIRONMENT', 'countryUndefined') " +
 //                ", gps = demo::types::GPS!getVariable('ENVIRONMENT', 'gps') " +
                 ", date = demo::types::Date!getVariable('ENVIRONMENT', 'date') " +
-                ", time = demo::types::TimeStamp!getVariable('ENVIRONMENT', 'time')" +
+                ", timestamp = demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestamp')" +
+                ", time = demo::types::Time!getVariable('ENVIRONMENT', 'time')" +
                 ", dateNow = demo::types::Date!now()" +
-                ", timeNow = demo::types::TimeStamp!now()" +
+                ", timestampNow = demo::types::TimeStamp!now()" +
+                ", timeNow = demo::types::Time!now()" +
                 ")").withOutput("Result", cardinality(1, 1));
 
         Model model = modelBuilder.build();

@@ -41,9 +41,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
-import java.time.OffsetDateTime;
+import java.time.*;
 import java.util.Collections;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -67,7 +65,7 @@ public class EnvironmentVariableTest {
 
     @Test
     public void currentTimestamp(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        OffsetDateTime startTimestamp = OffsetDateTime.now();
+        LocalDateTime startTimestamp = LocalDateTime.now();
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addUnmappedTransferObject("TransferObject")
                 .withStaticData("Timestamp", "currentTimestamp", "demo::types::TimeStamp!getVariable('SYSTEM', 'current_timestamp')")
@@ -77,10 +75,10 @@ public class EnvironmentVariableTest {
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         EClass eClass = runtimeFixture.getAsmUtils().getClassByFQName("demo.services.TransferObject").orElseThrow();
         Payload payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "currentTimestamp"));
-        OffsetDateTime returnedTimestamp = payload.getAs(OffsetDateTime.class, "currentTimestamp");
+        LocalDateTime returnedTimestamp = payload.getAs(LocalDateTime.class, "currentTimestamp");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
-        OffsetDateTime returnedTimeNow = payload.getAs(OffsetDateTime.class, "timeNow");
-        OffsetDateTime endTimestamp = OffsetDateTime.now();
+        LocalDateTime returnedTimeNow = payload.getAs(LocalDateTime.class, "timeNow");
+        LocalDateTime endTimestamp = LocalDateTime.now();
         assertThat(returnedTimestamp, greaterThan(startTimestamp));
         assertThat(returnedTimestamp, lessThan(endTimestamp));
         assertThat(returnedTimeNow, greaterThan(startTimestamp));
@@ -149,6 +147,8 @@ public class EnvironmentVariableTest {
                 .withStaticData("Gps", "gps", "demo::types::GPS!getVariable('ENVIRONMENT', 'gps')")
                 .withStaticData("Date", "date", "demo::types::Date!getVariable('ENVIRONMENT', 'date')")
                 .withStaticData("Timestamp", "timestamp", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestamp')")
+                .withStaticData("Timestamp", "timestampWithOffset", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestampWithOffset')")
+                .withStaticData("Timestamp", "timestampWithoutOffset", "demo::types::TimeStamp!getVariable('ENVIRONMENT', 'timestampWithoutOffset')")
                 .withStaticData("Time", "time", "demo::types::Time!getVariable('ENVIRONMENT', 'time')")
         ;
 
@@ -162,6 +162,8 @@ public class EnvironmentVariableTest {
         System.setProperty("mass", "42");
         System.setProperty("date", "2020-11-19");
         System.setProperty("timestamp", "2020-11-19T16:38:00+00:00");
+        System.setProperty("timestampWithOffset", "2020-11-19T16:38:00+15:00");
+        System.setProperty("timestampWithoutOffset", "2020-11-19T16:38:00");
         System.setProperty("time", "16:38:01");
         System.setProperty("gps", "47.510746,19.0346693");
 
@@ -183,7 +185,9 @@ public class EnvironmentVariableTest {
         assertData(runtimeFixture, eClass, String.class, "stringUndefined", nullValue());
         assertData(runtimeFixture, eClass, Integer.class, "countryUndefined", nullValue());
         assertData(runtimeFixture, eClass, String.class, "gps", "47.510746,19.0346693");
-        assertData(runtimeFixture, eClass, OffsetDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-19T16:38:00+00:00"));
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestamp", OffsetDateTime.parse("2020-11-19T16:38:00+00:00").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestampWithOffset", OffsetDateTime.parse("2020-11-19T16:38:00+15:00").atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime());
+        assertData(runtimeFixture, eClass, LocalDateTime.class, "timestampWithoutOffset", LocalDateTime.parse("2020-11-19T16:38:00"));
         assertData(runtimeFixture, eClass, LocalDate.class, "date", LocalDate.of(2020, 11, 19));
         assertData(runtimeFixture, eClass, LocalTime.class, "time", LocalTime.of(16, 38, 1));
     }

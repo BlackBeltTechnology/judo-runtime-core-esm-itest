@@ -106,7 +106,7 @@ public class JudoRuntimeFixture {
     }
     private Script2JavaGenerator scriptGenerator = new Script2JavaGenerator();
     private Map<String, Function<Payload, Payload>> operationImplementations = new ConcurrentHashMap<>();
-    private boolean initialized;
+    private boolean initialized = false;
     private Module databaseModule;
     private MeasureModel measureModel;
     private RdbmsModel rdbmsModel;
@@ -212,6 +212,7 @@ public class JudoRuntimeFixture {
     }
 
     public void init(hu.blackbelt.judo.meta.esm.namespace.Model model, JudoDatasourceFixture datasourceFixture) {
+        initialized = false;
 
         try {
             final EsmModel esmModel = createEsmModel(model);
@@ -252,7 +253,8 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-    public void init(Model model, JudoDatasourceFixture datasourceFixture) {
+	public void init(Model model, JudoDatasourceFixture datasourceFixture) {
+        initialized = false;
 
         try {
             this.psmModel = createPsmModel(model);

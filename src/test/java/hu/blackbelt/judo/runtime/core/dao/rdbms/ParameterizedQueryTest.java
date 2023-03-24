@@ -662,13 +662,13 @@ public class ParameterizedQueryTest {
                                                             .build())
                                         .withBody("var Tester t = new Tester()\n" +
                                                   "var M::Boolean b = t.booleanQuery(new M::Helper(booleanAttribute = true))\n" +
-                                                  "var M::Date da = t.dateQuery(new M::Helper(dateAttribute = '2022-05-10'))\n" +
+                                                  "var M::Date da = t.dateQuery(new M::Helper(dateAttribute = `2022-05-10`))\n" +
                                                   "var M::Decimal de = t.decimalQuery(new M::Helper(decimalAttribute = 10.5))\n" +
                                                   "var M::Enum e = t.enumQuery(new M::Helper(enumAttribute = M::Enum#E2))\n" +
                                                   "var M::Integer i = t.integerQuery(new M::Helper(integerAttribute = 5))\n" +
                                                   "var M::String s = t.stringQuery(new M::Helper(stringAttribute = 'str'))\n" +
-                                                  "var M::Time ti = t.timeQuery(new M::Helper(timeAttribute = '10:30:00'))\n" +
-                                                  "var M::Timestamp tt = t.timestampQuery(new M::Helper(timestampAttribute = '2022-05-10T10:30Z'))\n" +
+                                                  "var M::Time ti = t.timeQuery(new M::Helper(timeAttribute = `10:30:00`))\n" +
+                                                  "var M::Timestamp tt = t.timestampQuery(new M::Helper(timestampAttribute = `2022-05-10T10:30Z`))\n" +
                                                   "var M::Gps g = t.gpsQuery(new M::Helper(gpsAttribute = '123,456'))\n" +
                                                   "\n" +
                                                   "var M::Helper h = new M::Helper(\n" +
@@ -742,8 +742,7 @@ public class ParameterizedQueryTest {
         assertEquals(new BigInteger("5"), result.getAs(BigInteger.class, "integerAttribute"));
         assertEquals("str", result.getAs(String.class, "stringAttribute"));
         assertEquals(LocalTime.of(10, 30, 0), result.getAs(LocalTime.class, "timeAttribute"));
-        assertEquals(OffsetDateTime.of(LocalDateTime.of(2022, 5, 10, 10, 30), ZoneOffset.UTC),
-                     result.getAs(OffsetDateTime.class, "timestampAttribute"));
+        assertEquals(LocalDateTime.of(2022, 5, 10, 10, 30), result.getAs(LocalDateTime.class, "timestampAttribute"));
         assertEquals(Gps.asString("123,456"), result.getAs(String.class, "gpsAttribute"));
 
         Payload result1 = runtimeFixture.getOperationImplementations().get("testOp1").apply(Payload.empty()).getAsPayload("output");
