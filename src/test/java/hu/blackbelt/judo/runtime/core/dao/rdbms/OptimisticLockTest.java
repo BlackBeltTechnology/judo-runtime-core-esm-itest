@@ -18,6 +18,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
@@ -80,16 +81,16 @@ public class OptimisticLockTest {
         final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
         final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final OffsetDateTime ts1 = OffsetDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        final LocalDateTime ts1 = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
 
         final Payload p1 = runtimeFixture.getDao().create(personType, Payload.map(
                 NAME, "Gipsz Jakab"
         ), null);
-        final OffsetDateTime ts2 = OffsetDateTime.now();
+        final LocalDateTime ts2 = LocalDateTime.now();
 
         log.debug("Person #1: {}", p1);
         final UUID p1Id = idExtractor.apply(p1);
-        final OffsetDateTime createdTs1 = p1.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_CREATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime createdTs1 = p1.getAs(LocalDateTime.class, StatementExecutor.ENTITY_CREATE_TIMESTAMP_MAP_KEY);
 
         assertThat(p1.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
         assertTrue((ts1.isBefore(createdTs1) || ts1.isEqual(createdTs1)) && (ts2.isAfter(createdTs1) || ts2.isEqual(createdTs1)));
@@ -99,10 +100,10 @@ public class OptimisticLockTest {
                 runtimeFixture.getIdProvider().getName(), p1Id,
                 NAME, "Teszt Elek"
         ), null);
-        final OffsetDateTime ts3 = OffsetDateTime.now();
+        final LocalDateTime ts3 = LocalDateTime.now();
 
         log.debug("Person #2: {}", p2);
-        final OffsetDateTime updatedTs2 = p2.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime updatedTs2 = p2.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
         assertThat(p2.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(2));
         assertThat(p2.getAs(String.class, NAME), equalTo("Teszt Elek"));
@@ -114,10 +115,10 @@ public class OptimisticLockTest {
                 NAME, "Gipsz Jakab",
                 StatementExecutor.ENTITY_VERSION_MAP_KEY, 2
         ), null);
-        final OffsetDateTime ts4 = OffsetDateTime.now();
+        final LocalDateTime ts4 = LocalDateTime.now();
 
         log.debug("Person #3: {}", p3);
-        final OffsetDateTime updatedTs3 = p3.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime updatedTs3 = p3.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
         assertThat(p3.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
         assertThat(p3.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
@@ -133,7 +134,7 @@ public class OptimisticLockTest {
         // ensure update is not executed
         final Payload p4 = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
         log.debug("Person #4: {}", p4);
-        final OffsetDateTime updatedTs4 = p4.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime updatedTs4 = p4.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
         assertThat(p4.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
         assertThat(p4.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
         assertTrue((ts3.isBefore(updatedTs4) || ts3.isEqual(updatedTs4)) && (ts4.isAfter(updatedTs4) || ts4.isEqual(updatedTs4)));
@@ -194,7 +195,7 @@ public class OptimisticLockTest {
         final UUID p2Id = idExtractor.apply(p2);
         assertThat(p2.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
 
-        final OffsetDateTime ts1 = OffsetDateTime.now();
+        final LocalDateTime ts1 = LocalDateTime.now();
 
         p1.put(NAME, "Jakab Gipsz");
         runtimeFixture.getDao().update(studentType, p1, null);
@@ -202,12 +203,12 @@ public class OptimisticLockTest {
         p2.put(NAME, "Elek Teszt");
         runtimeFixture.getDao().update(personType, p2, null);
 
-        final OffsetDateTime ts2 = OffsetDateTime.now();
+        final LocalDateTime ts2 = LocalDateTime.now();
 
         final Payload p1UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p1Id).orElseThrow();
         final Payload p1UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
-        final OffsetDateTime p1UpdatedAsStudentTs = p1UpdatedAsStudent.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
-        final OffsetDateTime p1UpdatedAsPersonTs = p1UpdatedAsPerson.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime p1UpdatedAsStudentTs = p1UpdatedAsStudent.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime p1UpdatedAsPersonTs = p1UpdatedAsPerson.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
         log.debug("P1 as student: {}", p1UpdatedAsStudent);
         log.debug("P1 as person: {}", p1UpdatedAsPerson);
@@ -218,8 +219,8 @@ public class OptimisticLockTest {
 
         final Payload p2UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p2Id).orElseThrow();
         final Payload p2UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p2Id).orElseThrow();
-        final OffsetDateTime p2UpdatedAsStudentTs = p2UpdatedAsStudent.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
-        final OffsetDateTime p2UpdatedAsPersonTs = p2UpdatedAsPerson.getAs(OffsetDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime p2UpdatedAsStudentTs = p2UpdatedAsStudent.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        final LocalDateTime p2UpdatedAsPersonTs = p2UpdatedAsPerson.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
 
         log.debug("P2 as student: {}", p2UpdatedAsStudent);
         log.debug("P2 as person: {}", p2UpdatedAsPerson);
