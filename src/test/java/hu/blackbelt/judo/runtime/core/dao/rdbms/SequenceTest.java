@@ -20,27 +20,29 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * #L%
  */
 
+import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import org.eclipse.emf.ecore.EAttribute;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
+import org.eclipse.emf.ecore.EClass;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.util.UUID;
+
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
@@ -90,5 +92,70 @@ public class SequenceTest {
 
         final Payload payload2 = runtimeFixture.getDao().getStaticData(nextOfTesterAttribute);
         assertThat(payload2, equalTo(Payload.map(NEXT_VALUE, 2)));
+    }
+
+    @Test
+    void testSequenceWithKeywordAsName(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+        final TransferObjectType tester = newTransferObjectTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                        .withName(NEXT_VALUE)
+                        .withDataType(integerType)
+                        .withMemberType(MemberType.DERIVED)
+                        .withGetterExpression("M::Integer!getVariable('SEQUENCE', 'ORDER')")
+                        .build())
+                .build();
+
+        final Model model = newModelBuilder()
+                .withName(getModelName())
+                .withElements(integerType, tester)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EAttribute nextOfTesterAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".Tester#" + NEXT_VALUE).orElseThrow();
+
+        final Payload payload1 = runtimeFixture.getDao().getStaticData(nextOfTesterAttribute);
+        assertThat(payload1, equalTo(Payload.map(NEXT_VALUE, 1)));
+
+        final Payload payload2 = runtimeFixture.getDao().getStaticData(nextOfTesterAttribute);
+        assertThat(payload2, equalTo(Payload.map(NEXT_VALUE, 2)));
+    }
+
+    @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4671")
+    void testSequenceInDefault(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("seq")
+                                        .withDataType(integerType)
+                                        .withMemberType(MemberType.STORED)
+                                        .withDefaultExpression("Integer!getVariable('SEQUENCE', 'DEFAULT')")
+                                        .build())
+                .build();
+        tester.setMappedEntity(tester);
+
+        final Model model = newModelBuilder()
+                .withName(getModelName())
+                .withElements(integerType, tester)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+
+        EClass testerEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Tester").orElseThrow();
+
+        Payload result = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(1, result.get("seq"));
+        Payload result1 = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(2, result1.get("seq"));
     }
 }
