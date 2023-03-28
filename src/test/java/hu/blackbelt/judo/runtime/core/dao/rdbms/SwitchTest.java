@@ -73,7 +73,7 @@ public class SwitchTest {
     }
 
     @Test
-    void testSimpleFilter(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+    void testSwitch(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
         final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
         final NumericType doubleType = newNumericTypeBuilder().withName("Double").withPrecision(15).withScale(4).build();
@@ -82,6 +82,12 @@ public class SwitchTest {
         final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
         final Unit day = newDurationUnitBuilder().withName("day").withRateDividend(1.0).withRateDivisor(1.0).withUnitType(DurationType.DAY).build();
         final Measure time = newMeasureBuilder().withName("Time").withUnits(Arrays.asList(day)).build();
+
+        EnumerationType enumerationType =
+                newEnumerationTypeBuilder().withName("Enum")
+                                           .withMembers(newEnumerationMemberBuilder().withName("Literal1").withOrdinal(1).build(),
+                                                        newEnumerationMemberBuilder().withName("Literal2").withOrdinal(2).build())
+                                           .build();
 
         final EntityType tester = newEntityTypeBuilder()
                 .withName("Tester")
@@ -166,6 +172,12 @@ public class SwitchTest {
                         .withMemberType(MemberType.STORED)
                         .build())
                 .withAttributes(newDataMemberBuilder()
+                        .withName("boolean")
+                        .withDataType(booleanType)
+                        .withMemberType(MemberType.DERIVED)
+                        .withGetterExpression("self.rBoolean ? self.rBoolean : false")
+                        .build())
+                .withAttributes(newDataMemberBuilder()
                         .withName("unknownCondition")
                         .withDataType(stringType)
                         .withMemberType(MemberType.DERIVED)
@@ -205,6 +217,23 @@ public class SwitchTest {
                         .withMemberType(MemberType.DERIVED)
                         .withGetterExpression("self.rBoolean ? self.rTimestamp : self.oTimestamp")
                         .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("rEnum")
+                        .withDataType(enumerationType)
+                        .withMemberType(MemberType.STORED)
+                        .withRequired(true)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("oEnum")
+                        .withDataType(enumerationType)
+                        .withMemberType(MemberType.STORED)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("enum")
+                        .withDataType(enumerationType)
+                        .withMemberType(MemberType.DERIVED)
+                        .withGetterExpression("self.rBoolean ? self.rEnum : self.oEnum")
+                        .build())
                 .build();
         useEntityType(tester)
                 .withMapping(newMappingBuilder().withTarget(tester).build())
@@ -214,7 +243,7 @@ public class SwitchTest {
                 .withName(getModelName())
                 .withElements(newPackageBuilder()
                         .withName("type")
-                        .withElements(Arrays.asList(stringType, integerType, doubleType, booleanType, dateType, timestampType, time))
+                        .withElements(Arrays.asList(stringType, integerType, doubleType, booleanType, dateType, timestampType, time, enumerationType))
                         .build())
                 .withElements(newPackageBuilder()
                         .withName("entity")
@@ -222,6 +251,7 @@ public class SwitchTest {
                         .build())
                 .build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -242,7 +272,8 @@ public class SwitchTest {
                 "rDouble", doubleValue,
                 "rBoolean", true,
                 "rDate", dateValue,
-                "rTimestamp", timestampValue
+                "rTimestamp", timestampValue,
+                "rEnum", 1
         ), null);
 
         log.debug("Tester #1: {}", tester1);
@@ -251,9 +282,11 @@ public class SwitchTest {
         assertThat(tester1.getAs(String.class, "string"), equalTo(stringValue));
         assertThat(tester1.getAs(Integer.class, "integer"), equalTo(integerValue));
         assertThat(tester1.getAs(Double.class, "double"), equalTo(doubleValue));
+        assertThat(tester1.getAs(Boolean.class, "boolean"), equalTo(true));
         assertThat(tester1.getAs(LocalDate.class, "date"), equalTo(dateValue));
         assertThat(tester1.getAs(LocalDateTime.class, "timestamp"), equalTo(timestampValue));
         assertThat(tester1.getAs(String.class, "unknownCondition"), equalTo(stringValue));
+        assertThat(tester1.getAs(Integer.class, "enum"), equalTo(1));
 
         final Payload tester2 = runtimeFixture.getDao().create(testerType, Payload.map(
                 "rString", stringValue,
@@ -261,7 +294,8 @@ public class SwitchTest {
                 "rDouble", doubleValue,
                 "rBoolean", false,
                 "rDate", dateValue,
-                "rTimestamp", timestampValue
+                "rTimestamp", timestampValue,
+                "rEnum", 2
         ), null);
 
         log.debug("Tester #2: {}", tester2);
@@ -272,8 +306,10 @@ public class SwitchTest {
         assertThat(tester2.getAs(String.class, "string"), nullValue());
         assertThat(tester2.getAs(Integer.class, "integer"), nullValue());
         assertThat(tester2.getAs(Double.class, "double"), nullValue());
+        assertThat(tester2.getAs(Boolean.class, "boolean"), equalTo(false));
         assertThat(tester2.getAs(LocalDate.class, "date"), nullValue());
         assertThat(tester2.getAs(LocalDateTime.class, "timestamp"), nullValue());
         assertThat(tester2.getAs(String.class, "unknownCondition"), equalTo(stringValue));
+        assertThat(tester2.getAs(Integer.class, "enum"), nullValue());
     }
 }
