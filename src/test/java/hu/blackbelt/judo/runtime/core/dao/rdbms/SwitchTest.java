@@ -251,6 +251,7 @@ public class SwitchTest {
                         .build())
                 .build();
 
+        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
