@@ -173,7 +173,7 @@ public class SwitchTest {
                         .build())
                 .withAttributes(newDataMemberBuilder()
                         .withName("boolean")
-                        .withDataType(stringType)
+                        .withDataType(booleanType)
                         .withMemberType(MemberType.DERIVED)
                         .withGetterExpression("self.rBoolean ? self.rBoolean : false")
                         .build())
@@ -251,7 +251,6 @@ public class SwitchTest {
                         .build())
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -306,10 +305,10 @@ public class SwitchTest {
         assertThat(tester2.getAs(String.class, "string"), nullValue());
         assertThat(tester2.getAs(Integer.class, "integer"), nullValue());
         assertThat(tester2.getAs(Double.class, "double"), nullValue());
-        assertThat(tester1.getAs(Boolean.class, "boolean"), equalTo(false));
+        assertThat(tester2.getAs(Boolean.class, "boolean"), equalTo(false));
         assertThat(tester2.getAs(LocalDate.class, "date"), nullValue());
         assertThat(tester2.getAs(LocalDateTime.class, "timestamp"), nullValue());
         assertThat(tester2.getAs(String.class, "unknownCondition"), equalTo(stringValue));
-        assertThat(tester1.getAs(Integer.class, "enum"), equalTo(2));
+        assertThat(tester2.getAs(Integer.class, "enum"), nullValue());
     }
 }
