@@ -348,6 +348,10 @@ public class PrimitiveOperationTest {
                 .withAttribute("Country", "enum1_2")
                 .withAttribute("Country", "enum2")
                 .withAttribute("Country", "enum3")
+                .withProperty("Boolean", "enumLess", "self.enum1 < self.enum2")
+                .withProperty("Boolean", "enumGreater", "self.enum1 > self.enum2")
+                .withProperty("Boolean", "enumLessOrEqual", "self.enum1 <= self.enum2")
+                .withProperty("Boolean", "enumGreaterOrEqual", "self.enum1 >= self.enum2")
                 .withProperty("Boolean", "enumEquals", "self.enum1 == self.enum1_2")
                 .withProperty("Boolean", "enumNotEquals", "self.enum2 != self.enum3")
         ;
@@ -365,8 +369,12 @@ public class PrimitiveOperationTest {
                 null
         );
 
-        assertTrue((Boolean) result.get("enumEquals"));
-        assertTrue((Boolean) result.get("enumNotEquals"));
+        assertTrue(result.getAs(Boolean.class, "enumLess"));
+        assertFalse(result.getAs(Boolean.class, "enumGreater"));
+        assertTrue(result.getAs(Boolean.class, "enumLessOrEqual"));
+        assertFalse(result.getAs(Boolean.class, "enumGreaterOrEqual"));
+        assertTrue(result.getAs(Boolean.class, "enumEquals"));
+        assertTrue(result.getAs(Boolean.class, "enumNotEquals"));
     }
 
     @Test
