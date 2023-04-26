@@ -55,7 +55,6 @@ import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.ne
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.comparesEqualTo;
 import static org.hamcrest.Matchers.is;
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -625,6 +624,27 @@ public class PrimitiveOperationTest {
         assertEquals("*****", result.get("rpad5"));
         assertNull(result.get("rpad6"));
         assertNull(result.get("rpad7"));
+    }
+
+    @Test
+    void testStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
+        modelBuilder.addEntity(ENTITY_NAME)
+                    .withProperty("Boolean", "t_1_aaltA", "'a' < 'A'")
+                    .withProperty("Boolean", "t_2_Altbb", "'A' < 'b'")
+                    .withProperty("Boolean", "t_3_bbltB", "'b' < 'B'")
+                    .withProperty("Boolean", "t_4_Bltcc", "'B' < 'c'")
+        ;
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(modelBuilder.build(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+        Payload result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
+
+        assertTrue(result.getAs(Boolean.class, "t_1_aaltA"));
+        assertTrue(result.getAs(Boolean.class, "t_2_Altbb"));
+        assertTrue(result.getAs(Boolean.class, "t_3_bbltB"));
+        assertTrue(result.getAs(Boolean.class, "t_4_Bltcc"));
     }
 
     @Test
