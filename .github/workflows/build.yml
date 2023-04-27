@@ -116,8 +116,8 @@ jobs:
         run: |-
           ./mvnw -B -Dstyle.color=always \
           -Drevision=${{ steps.version.outputs.version }} \
-          -Ddialect=postgresql
-          -DskipModules
+          -Ddialect=postgresql \
+          -DskipModules \
           compile
 
       - name: 🔥 Test with PostgreSQL
