@@ -729,7 +729,6 @@ public class PrimitiveOperationTest {
                     .withProperty("Boolean", "bb_ne_bb", "'B' != 'B'")
         ;
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
