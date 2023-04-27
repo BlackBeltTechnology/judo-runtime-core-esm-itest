@@ -35,7 +35,6 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
-import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -54,7 +53,6 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newMeasureBuilder;
 import static hu.blackbelt.judo.meta.psm.measure.util.builder.MeasureBuilders.newUnitBuilder;
-import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.psm.namespace.util.builder.NamespaceBuilders.useModel;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.is;
@@ -626,65 +624,6 @@ public class PrimitiveOperationTest {
         assertEquals("*****", result.get("rpad5"));
         assertNull(result.get("rpad6"));
         assertNull(result.get("rpad7"));
-    }
-
-    public static void main(String[] args) {
-        List<String> characters = List.of("a", "A", "b", "B");
-        List<String> operators = List.of("<", ">", ">=", "<=", "==", "!=");
-
-//        for (String left : characters) {
-//            for (String operator : operators) {
-//                for (String right : characters) {
-//                    System.out.printf(".withProperty(\"Boolean\", \"%s_%s_%s\", \"'%s' %s '%s'\")\n", toName(left), operatorToName(operator), toName(right), left, operator, right);
-//                }
-//            }
-//        }
-        for (String left : characters) {
-            for (String operator : operators) {
-                for (String right : characters) {
-                    System.out.printf("assert" + compare(left, operator, right) + "(result.getAs(Boolean.class, \"%s_%s_%s\"));\n", toName(left), operatorToName(operator), toName(right));
-                }
-            }
-        }
-    }
-
-    static String toName(String c) {
-        if (c.equals(c.toUpperCase())) { // is lower case
-            return (c + c).toLowerCase();
-        }
-        return c;
-    }
-
-    static String operatorToName(String op) {
-        switch (op) {
-            case "<": return "lt";
-            case ">": return "gt";
-            case "<=": return "le";
-            case ">=": return "ge";
-            case "==": return "eq";
-            case "!=": return "ne";
-        }
-        return null;
-    }
-
-    static String compare(String left, String op, String right) {
-        int res = left.compareTo(right);
-        switch (op) {
-            case "<": return booleanToString(res < 0);
-            case ">": return booleanToString(res > 0);
-            case "<=": return booleanToString(res < 0 || res == 0);
-            case ">=": return booleanToString(res > 0 || res == 0);
-            case "==": return booleanToString(res == 0);
-            case "!=": return booleanToString(res != 0);
-        }
-        return null;
-    }
-
-    static String booleanToString(Boolean b) {
-        if (b == null) {
-            return "null";
-        }
-        return b.toString().substring(0, 1).toUpperCase() + b.toString().substring(1);
     }
 
     @Test
