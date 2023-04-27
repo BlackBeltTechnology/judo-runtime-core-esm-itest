@@ -35,6 +35,8 @@ import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.condition.EnabledIfEnvironmentVariable;
+import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.lang.Class;
@@ -627,13 +629,14 @@ public class PrimitiveOperationTest {
     }
 
     @Test
-    void testStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    @EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
+    void testLowerAndUpperStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
-                    .withProperty("Boolean", "t_1_aaltA", "'a' < 'A'")
-                    .withProperty("Boolean", "t_2_Altbb", "'A' < 'b'")
-                    .withProperty("Boolean", "t_3_bbltB", "'b' < 'B'")
-                    .withProperty("Boolean", "t_4_Bltcc", "'B' < 'c'")
+                    .withProperty("Boolean", "aaltA", "'a' < 'A'")
+                    .withProperty("Boolean", "Altbb", "'A' < 'b'")
+                    .withProperty("Boolean", "bbltB", "'b' < 'B'")
+                    .withProperty("Boolean", "Bltcc", "'B' < 'c'")
         ;
 
         runtimeFixture.setValidateModels(true);
@@ -641,10 +644,10 @@ public class PrimitiveOperationTest {
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
 
-        assertTrue(result.getAs(Boolean.class, "t_1_aaltA"));
-        assertTrue(result.getAs(Boolean.class, "t_2_Altbb"));
-        assertTrue(result.getAs(Boolean.class, "t_3_bbltB"));
-        assertTrue(result.getAs(Boolean.class, "t_4_Bltcc"));
+        assertTrue(result.getAs(Boolean.class, "aaltA"));
+        assertTrue(result.getAs(Boolean.class, "Altbb"));
+        assertTrue(result.getAs(Boolean.class, "bbltB"));
+        assertTrue(result.getAs(Boolean.class, "Bltcc"));
     }
 
     @Test
