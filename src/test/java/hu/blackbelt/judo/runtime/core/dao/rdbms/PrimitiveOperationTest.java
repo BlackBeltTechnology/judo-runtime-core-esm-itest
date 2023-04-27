@@ -628,15 +628,166 @@ public class PrimitiveOperationTest {
         assertNull(result.get("rpad7"));
     }
 
+    public static void main(String[] args) {
+        List<String> characters = List.of("a", "A", "b", "B");
+        List<String> operators = List.of("<", ">", ">=", "<=", "==", "!=");
+
+//        for (String left : characters) {
+//            for (String operator : operators) {
+//                for (String right : characters) {
+//                    System.out.printf(".withProperty(\"Boolean\", \"%s_%s_%s\", \"'%s' %s '%s'\")\n", toName(left), operatorToName(operator), toName(right), left, operator, right);
+//                }
+//            }
+//        }
+        for (String left : characters) {
+            for (String operator : operators) {
+                for (String right : characters) {
+                    System.out.printf("assert" + compare(left, operator, right) + "(result.getAs(Boolean.class, \"%s_%s_%s\"));\n", toName(left), operatorToName(operator), toName(right));
+                }
+            }
+        }
+    }
+
+    static String toName(String c) {
+        if (c.equals(c.toUpperCase())) { // is lower case
+            return (c + c).toLowerCase();
+        }
+        return c;
+    }
+
+    static String operatorToName(String op) {
+        switch (op) {
+            case "<": return "lt";
+            case ">": return "gt";
+            case "<=": return "le";
+            case ">=": return "ge";
+            case "==": return "eq";
+            case "!=": return "ne";
+        }
+        return null;
+    }
+
+    static String compare(String left, String op, String right) {
+        int res = left.compareTo(right);
+        switch (op) {
+            case "<": return booleanToString(res < 0);
+            case ">": return booleanToString(res > 0);
+            case "<=": return booleanToString(res < 0 || res == 0);
+            case ">=": return booleanToString(res > 0 || res == 0);
+            case "==": return booleanToString(res == 0);
+            case "!=": return booleanToString(res != 0);
+        }
+        return null;
+    }
+
+    static String booleanToString(Boolean b) {
+        if (b == null) {
+            return "null";
+        }
+        return b.toString().substring(0, 1).toUpperCase() + b.toString().substring(1);
+    }
+
     @Test
     @EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
     void testLowerAndUpperStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity(ENTITY_NAME)
-                    .withProperty("Boolean", "aaltA", "'a' < 'A'")
-                    .withProperty("Boolean", "Altbb", "'A' < 'b'")
-                    .withProperty("Boolean", "bbltB", "'b' < 'B'")
-                    .withProperty("Boolean", "Bltcc", "'B' < 'c'")
+                    .withProperty("Boolean", "a_lt_a", "'a' < 'a'")
+                    .withProperty("Boolean", "a_lt_aa", "'a' < 'A'")
+                    .withProperty("Boolean", "a_lt_b", "'a' < 'b'")
+                    .withProperty("Boolean", "a_lt_bb", "'a' < 'B'")
+                    .withProperty("Boolean", "a_gt_a", "'a' > 'a'")
+                    .withProperty("Boolean", "a_gt_aa", "'a' > 'A'")
+                    .withProperty("Boolean", "a_gt_b", "'a' > 'b'")
+                    .withProperty("Boolean", "a_gt_bb", "'a' > 'B'")
+                    .withProperty("Boolean", "a_ge_a", "'a' >= 'a'")
+                    .withProperty("Boolean", "a_ge_aa", "'a' >= 'A'")
+                    .withProperty("Boolean", "a_ge_b", "'a' >= 'b'")
+                    .withProperty("Boolean", "a_ge_bb", "'a' >= 'B'")
+                    .withProperty("Boolean", "a_le_a", "'a' <= 'a'")
+                    .withProperty("Boolean", "a_le_aa", "'a' <= 'A'")
+                    .withProperty("Boolean", "a_le_b", "'a' <= 'b'")
+                    .withProperty("Boolean", "a_le_bb", "'a' <= 'B'")
+                    .withProperty("Boolean", "a_eq_a", "'a' == 'a'")
+                    .withProperty("Boolean", "a_eq_aa", "'a' == 'A'")
+                    .withProperty("Boolean", "a_eq_b", "'a' == 'b'")
+                    .withProperty("Boolean", "a_eq_bb", "'a' == 'B'")
+                    .withProperty("Boolean", "a_ne_a", "'a' != 'a'")
+                    .withProperty("Boolean", "a_ne_aa", "'a' != 'A'")
+                    .withProperty("Boolean", "a_ne_b", "'a' != 'b'")
+                    .withProperty("Boolean", "a_ne_bb", "'a' != 'B'")
+                    .withProperty("Boolean", "aa_lt_a", "'A' < 'a'")
+                    .withProperty("Boolean", "aa_lt_aa", "'A' < 'A'")
+                    .withProperty("Boolean", "aa_lt_b", "'A' < 'b'")
+                    .withProperty("Boolean", "aa_lt_bb", "'A' < 'B'")
+                    .withProperty("Boolean", "aa_gt_a", "'A' > 'a'")
+                    .withProperty("Boolean", "aa_gt_aa", "'A' > 'A'")
+                    .withProperty("Boolean", "aa_gt_b", "'A' > 'b'")
+                    .withProperty("Boolean", "aa_gt_bb", "'A' > 'B'")
+                    .withProperty("Boolean", "aa_ge_a", "'A' >= 'a'")
+                    .withProperty("Boolean", "aa_ge_aa", "'A' >= 'A'")
+                    .withProperty("Boolean", "aa_ge_b", "'A' >= 'b'")
+                    .withProperty("Boolean", "aa_ge_bb", "'A' >= 'B'")
+                    .withProperty("Boolean", "aa_le_a", "'A' <= 'a'")
+                    .withProperty("Boolean", "aa_le_aa", "'A' <= 'A'")
+                    .withProperty("Boolean", "aa_le_b", "'A' <= 'b'")
+                    .withProperty("Boolean", "aa_le_bb", "'A' <= 'B'")
+                    .withProperty("Boolean", "aa_eq_a", "'A' == 'a'")
+                    .withProperty("Boolean", "aa_eq_aa", "'A' == 'A'")
+                    .withProperty("Boolean", "aa_eq_b", "'A' == 'b'")
+                    .withProperty("Boolean", "aa_eq_bb", "'A' == 'B'")
+                    .withProperty("Boolean", "aa_ne_a", "'A' != 'a'")
+                    .withProperty("Boolean", "aa_ne_aa", "'A' != 'A'")
+                    .withProperty("Boolean", "aa_ne_b", "'A' != 'b'")
+                    .withProperty("Boolean", "aa_ne_bb", "'A' != 'B'")
+                    .withProperty("Boolean", "b_lt_a", "'b' < 'a'")
+                    .withProperty("Boolean", "b_lt_aa", "'b' < 'A'")
+                    .withProperty("Boolean", "b_lt_b", "'b' < 'b'")
+                    .withProperty("Boolean", "b_lt_bb", "'b' < 'B'")
+                    .withProperty("Boolean", "b_gt_a", "'b' > 'a'")
+                    .withProperty("Boolean", "b_gt_aa", "'b' > 'A'")
+                    .withProperty("Boolean", "b_gt_b", "'b' > 'b'")
+                    .withProperty("Boolean", "b_gt_bb", "'b' > 'B'")
+                    .withProperty("Boolean", "b_ge_a", "'b' >= 'a'")
+                    .withProperty("Boolean", "b_ge_aa", "'b' >= 'A'")
+                    .withProperty("Boolean", "b_ge_b", "'b' >= 'b'")
+                    .withProperty("Boolean", "b_ge_bb", "'b' >= 'B'")
+                    .withProperty("Boolean", "b_le_a", "'b' <= 'a'")
+                    .withProperty("Boolean", "b_le_aa", "'b' <= 'A'")
+                    .withProperty("Boolean", "b_le_b", "'b' <= 'b'")
+                    .withProperty("Boolean", "b_le_bb", "'b' <= 'B'")
+                    .withProperty("Boolean", "b_eq_a", "'b' == 'a'")
+                    .withProperty("Boolean", "b_eq_aa", "'b' == 'A'")
+                    .withProperty("Boolean", "b_eq_b", "'b' == 'b'")
+                    .withProperty("Boolean", "b_eq_bb", "'b' == 'B'")
+                    .withProperty("Boolean", "b_ne_a", "'b' != 'a'")
+                    .withProperty("Boolean", "b_ne_aa", "'b' != 'A'")
+                    .withProperty("Boolean", "b_ne_b", "'b' != 'b'")
+                    .withProperty("Boolean", "b_ne_bb", "'b' != 'B'")
+                    .withProperty("Boolean", "bb_lt_a", "'B' < 'a'")
+                    .withProperty("Boolean", "bb_lt_aa", "'B' < 'A'")
+                    .withProperty("Boolean", "bb_lt_b", "'B' < 'b'")
+                    .withProperty("Boolean", "bb_lt_bb", "'B' < 'B'")
+                    .withProperty("Boolean", "bb_gt_a", "'B' > 'a'")
+                    .withProperty("Boolean", "bb_gt_aa", "'B' > 'A'")
+                    .withProperty("Boolean", "bb_gt_b", "'B' > 'b'")
+                    .withProperty("Boolean", "bb_gt_bb", "'B' > 'B'")
+                    .withProperty("Boolean", "bb_ge_a", "'B' >= 'a'")
+                    .withProperty("Boolean", "bb_ge_aa", "'B' >= 'A'")
+                    .withProperty("Boolean", "bb_ge_b", "'B' >= 'b'")
+                    .withProperty("Boolean", "bb_ge_bb", "'B' >= 'B'")
+                    .withProperty("Boolean", "bb_le_a", "'B' <= 'a'")
+                    .withProperty("Boolean", "bb_le_aa", "'B' <= 'A'")
+                    .withProperty("Boolean", "bb_le_b", "'B' <= 'b'")
+                    .withProperty("Boolean", "bb_le_bb", "'B' <= 'B'")
+                    .withProperty("Boolean", "bb_eq_a", "'B' == 'a'")
+                    .withProperty("Boolean", "bb_eq_aa", "'B' == 'A'")
+                    .withProperty("Boolean", "bb_eq_b", "'B' == 'b'")
+                    .withProperty("Boolean", "bb_eq_bb", "'B' == 'B'")
+                    .withProperty("Boolean", "bb_ne_a", "'B' != 'a'")
+                    .withProperty("Boolean", "bb_ne_aa", "'B' != 'A'")
+                    .withProperty("Boolean", "bb_ne_b", "'B' != 'b'")
+                    .withProperty("Boolean", "bb_ne_bb", "'B' != 'B'")
         ;
 
         runtimeFixture.setValidateModels(true);
@@ -644,10 +795,102 @@ public class PrimitiveOperationTest {
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         Payload result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
 
-        assertTrue(result.getAs(Boolean.class, "aaltA"));
-        assertTrue(result.getAs(Boolean.class, "Altbb"));
-        assertTrue(result.getAs(Boolean.class, "bbltB"));
-        assertTrue(result.getAs(Boolean.class, "Bltcc"));
+        assertFalse(result.getAs(Boolean.class, "a_lt_a"));
+        assertTrue(result.getAs(Boolean.class, "a_lt_aa"));
+        assertTrue(result.getAs(Boolean.class, "a_lt_b"));
+        assertTrue(result.getAs(Boolean.class, "a_lt_bb"));
+        assertFalse(result.getAs(Boolean.class, "a_gt_a"));
+        assertTrue(result.getAs(Boolean.class, "a_gt_aa"));
+        assertFalse(result.getAs(Boolean.class, "a_gt_b"));
+        assertTrue(result.getAs(Boolean.class, "a_gt_bb"));
+        assertTrue(result.getAs(Boolean.class, "a_ge_a"));
+        assertTrue(result.getAs(Boolean.class, "a_ge_aa"));
+        assertFalse(result.getAs(Boolean.class, "a_ge_b"));
+        assertTrue(result.getAs(Boolean.class, "a_ge_bb"));
+        assertTrue(result.getAs(Boolean.class, "a_le_a"));
+        assertFalse(result.getAs(Boolean.class, "a_le_aa"));
+        assertTrue(result.getAs(Boolean.class, "a_le_b"));
+        assertFalse(result.getAs(Boolean.class, "a_le_bb"));
+        assertTrue(result.getAs(Boolean.class, "a_eq_a"));
+        assertFalse(result.getAs(Boolean.class, "a_eq_aa"));
+        assertFalse(result.getAs(Boolean.class, "a_eq_b"));
+        assertFalse(result.getAs(Boolean.class, "a_eq_bb"));
+        assertFalse(result.getAs(Boolean.class, "a_ne_a"));
+        assertTrue(result.getAs(Boolean.class, "a_ne_aa"));
+        assertTrue(result.getAs(Boolean.class, "a_ne_b"));
+        assertTrue(result.getAs(Boolean.class, "a_ne_bb"));
+        assertTrue(result.getAs(Boolean.class, "aa_lt_a"));
+        assertFalse(result.getAs(Boolean.class, "aa_lt_aa"));
+        assertTrue(result.getAs(Boolean.class, "aa_lt_b"));
+        assertTrue(result.getAs(Boolean.class, "aa_lt_bb"));
+        assertFalse(result.getAs(Boolean.class, "aa_gt_a"));
+        assertFalse(result.getAs(Boolean.class, "aa_gt_aa"));
+        assertFalse(result.getAs(Boolean.class, "aa_gt_b"));
+        assertFalse(result.getAs(Boolean.class, "aa_gt_bb"));
+        assertFalse(result.getAs(Boolean.class, "aa_ge_a"));
+        assertTrue(result.getAs(Boolean.class, "aa_ge_aa"));
+        assertFalse(result.getAs(Boolean.class, "aa_ge_b"));
+        assertFalse(result.getAs(Boolean.class, "aa_ge_bb"));
+        assertTrue(result.getAs(Boolean.class, "aa_le_a"));
+        assertTrue(result.getAs(Boolean.class, "aa_le_aa"));
+        assertTrue(result.getAs(Boolean.class, "aa_le_b"));
+        assertTrue(result.getAs(Boolean.class, "aa_le_bb"));
+        assertFalse(result.getAs(Boolean.class, "aa_eq_a"));
+        assertTrue(result.getAs(Boolean.class, "aa_eq_aa"));
+        assertFalse(result.getAs(Boolean.class, "aa_eq_b"));
+        assertFalse(result.getAs(Boolean.class, "aa_eq_bb"));
+        assertTrue(result.getAs(Boolean.class, "aa_ne_a"));
+        assertFalse(result.getAs(Boolean.class, "aa_ne_aa"));
+        assertTrue(result.getAs(Boolean.class, "aa_ne_b"));
+        assertTrue(result.getAs(Boolean.class, "aa_ne_bb"));
+        assertFalse(result.getAs(Boolean.class, "b_lt_a"));
+        assertFalse(result.getAs(Boolean.class, "b_lt_aa"));
+        assertFalse(result.getAs(Boolean.class, "b_lt_b"));
+        assertFalse(result.getAs(Boolean.class, "b_lt_bb"));
+        assertTrue(result.getAs(Boolean.class, "b_gt_a"));
+        assertTrue(result.getAs(Boolean.class, "b_gt_aa"));
+        assertFalse(result.getAs(Boolean.class, "b_gt_b"));
+        assertTrue(result.getAs(Boolean.class, "b_gt_bb"));
+        assertTrue(result.getAs(Boolean.class, "b_ge_a"));
+        assertTrue(result.getAs(Boolean.class, "b_ge_aa"));
+        assertTrue(result.getAs(Boolean.class, "b_ge_b"));
+        assertTrue(result.getAs(Boolean.class, "b_ge_bb"));
+        assertFalse(result.getAs(Boolean.class, "b_le_a"));
+        assertFalse(result.getAs(Boolean.class, "b_le_aa"));
+        assertTrue(result.getAs(Boolean.class, "b_le_b"));
+        assertFalse(result.getAs(Boolean.class, "b_le_bb"));
+        assertFalse(result.getAs(Boolean.class, "b_eq_a"));
+        assertFalse(result.getAs(Boolean.class, "b_eq_aa"));
+        assertTrue(result.getAs(Boolean.class, "b_eq_b"));
+        assertFalse(result.getAs(Boolean.class, "b_eq_bb"));
+        assertTrue(result.getAs(Boolean.class, "b_ne_a"));
+        assertTrue(result.getAs(Boolean.class, "b_ne_aa"));
+        assertFalse(result.getAs(Boolean.class, "b_ne_b"));
+        assertTrue(result.getAs(Boolean.class, "b_ne_bb"));
+        assertTrue(result.getAs(Boolean.class, "bb_lt_a"));
+        assertFalse(result.getAs(Boolean.class, "bb_lt_aa"));
+        assertTrue(result.getAs(Boolean.class, "bb_lt_b"));
+        assertFalse(result.getAs(Boolean.class, "bb_lt_bb"));
+        assertFalse(result.getAs(Boolean.class, "bb_gt_a"));
+        assertTrue(result.getAs(Boolean.class, "bb_gt_aa"));
+        assertFalse(result.getAs(Boolean.class, "bb_gt_b"));
+        assertFalse(result.getAs(Boolean.class, "bb_gt_bb"));
+        assertFalse(result.getAs(Boolean.class, "bb_ge_a"));
+        assertTrue(result.getAs(Boolean.class, "bb_ge_aa"));
+        assertFalse(result.getAs(Boolean.class, "bb_ge_b"));
+        assertTrue(result.getAs(Boolean.class, "bb_ge_bb"));
+        assertTrue(result.getAs(Boolean.class, "bb_le_a"));
+        assertFalse(result.getAs(Boolean.class, "bb_le_aa"));
+        assertTrue(result.getAs(Boolean.class, "bb_le_b"));
+        assertTrue(result.getAs(Boolean.class, "bb_le_bb"));
+        assertFalse(result.getAs(Boolean.class, "bb_eq_a"));
+        assertFalse(result.getAs(Boolean.class, "bb_eq_aa"));
+        assertFalse(result.getAs(Boolean.class, "bb_eq_b"));
+        assertTrue(result.getAs(Boolean.class, "bb_eq_bb"));
+        assertTrue(result.getAs(Boolean.class, "bb_ne_a"));
+        assertTrue(result.getAs(Boolean.class, "bb_ne_aa"));
+        assertTrue(result.getAs(Boolean.class, "bb_ne_b"));
+        assertFalse(result.getAs(Boolean.class, "bb_ne_bb"));
     }
 
     @Test
