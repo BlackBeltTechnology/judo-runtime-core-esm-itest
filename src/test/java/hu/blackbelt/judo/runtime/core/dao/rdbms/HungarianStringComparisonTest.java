@@ -96,7 +96,7 @@ public class HungarianStringComparisonTest {
         List<String> operators = List.of("<", ">", "<=", ">=", "==", "!=");
 
         testParameterHolders = new ArrayList<>();
-        int c = 0;
+        int counter = 1;
         for (int i = 0; i < letters.size() - 1; i++) {
             String left = letters.get(i);
             String right = letters.get(i + 1);
@@ -125,7 +125,7 @@ public class HungarianStringComparisonTest {
                     default:
                         throw new IllegalArgumentException();
                 }
-                String name = "expr" + (++c);
+                String name = "expr" + (counter++);
 
                 testParameterHolders.add(new TestParameterHolder(expression, name, expectedResult));
             }
