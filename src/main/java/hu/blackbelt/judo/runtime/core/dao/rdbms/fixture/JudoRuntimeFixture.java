@@ -493,18 +493,12 @@ public class JudoRuntimeFixture {
         return asmUtils.getClassByFQName(fqName);
     }
 
-    public Optional<EReference> getAsmReferenceOf(EClass container, String name) {
-        return getAsmReferenceOf(container, name, false);
+    public Optional<EAttribute> getAsmAttributeOf(EClass container, String name) {
+        return container.getEAllAttributes().stream().filter(a -> name.equals(a.getName())).findFirst();
     }
 
-    public Optional<EReference> getAsmReferenceOf(EClass container, String name, boolean searchInAll) {
-        final EList<EReference> references;
-        if (searchInAll) {
-            references = container.getEAllReferences();
-        } else {
-            references = container.getEReferences();
-        }
-        return references.stream().filter(r -> r.getName().equals(name)).findFirst();
+    public Optional<EReference> getAsmReferenceOf(EClass container, String name) {
+        return container.getEAllReferences().stream().filter(r -> r.getName().equals(name)).findFirst();
     }
 
     public Map<String, Function<Payload, Payload>> getOperationImplementations() {
