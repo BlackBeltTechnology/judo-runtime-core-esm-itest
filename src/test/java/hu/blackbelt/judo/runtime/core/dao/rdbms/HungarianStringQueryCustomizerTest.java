@@ -41,7 +41,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
-public class HungarianStringOrderTest {
+public class HungarianStringQueryCustomizerTest {
 
     public static final String MODEL_NAME = "demo";
 
