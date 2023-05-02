@@ -24,7 +24,8 @@ import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterAll;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -39,14 +40,17 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS) @ExtendWith(JudoDatasourceSingletonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
+@EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
 public class HungarianStringComparisonTest {
 
-    public static final String ENTITY_NAME = "Entity";
     public static final String MODEL_NAME = "demo";
+
     public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
-    public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
+    public static final String TESTER_NAME = "Tester";
+    public static final String TESTER_FQNAME = DTO_PACKAGE + ".entities." + TESTER_NAME;
+
     private static List<TestParameterHolder> testParameterHolders;
     private Payload result;
 
@@ -130,7 +134,7 @@ public class HungarianStringComparisonTest {
     @BeforeAll
     void setupModel(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) throws ParseException {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
-        PsmTestModelBuilder.ScriptTestEntityBuilder entity = modelBuilder.addEntity(ENTITY_NAME);
+        PsmTestModelBuilder.ScriptTestEntityBuilder entity = modelBuilder.addEntity(TESTER_NAME);
         collectParameters();
         for (TestParameterHolder parameter : testParameterHolders) {
             entity.withProperty("Boolean", parameter.name, parameter.expression);
@@ -139,12 +143,11 @@ public class HungarianStringComparisonTest {
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
     }
 
     @ParameterizedTest
     @MethodSource("parameterSource")
-    @EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
     void testLowerAndUpperStringComparison(TestParameterHolder testParameterHolder) {
         assertThat(result.getAs(Boolean.class, testParameterHolder.name), equalTo(testParameterHolder.expectedResult));
     }

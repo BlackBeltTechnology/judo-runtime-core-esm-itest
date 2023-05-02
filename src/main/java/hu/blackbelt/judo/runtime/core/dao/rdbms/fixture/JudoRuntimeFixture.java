@@ -494,7 +494,7 @@ public class JudoRuntimeFixture {
     }
 
     public Optional<EAttribute> getAsmAttributeOf(EClass container, String name) {
-        return container.getEAllAttributes().stream().filter(a -> name.equals(a.getName())).findFirst();
+        return container.getEAllAttributes().stream().filter(a -> a.getName().equals(name)).findFirst();
     }
 
     public Optional<EReference> getAsmReferenceOf(EClass container, String name) {

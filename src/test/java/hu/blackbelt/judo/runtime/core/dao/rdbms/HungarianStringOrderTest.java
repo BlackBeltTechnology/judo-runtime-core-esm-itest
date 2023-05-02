@@ -25,7 +25,8 @@ import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import org.eclipse.emf.ecore.*;
-import org.junit.jupiter.api.*;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 
@@ -37,15 +38,24 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-@TestInstance(TestInstance.Lifecycle.PER_CLASS) @ExtendWith(JudoDatasourceSingletonExtension.class)
+@ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
+@EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
 public class HungarianStringOrderTest {
 
-    public static final String ENTITY_NAME = "Entity";
     public static final String MODEL_NAME = "demo";
+
     public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
-    public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
+
+    public static final String TESTER_NAME = "Tester";
+    public static final String TESTER_FQNAME = DTO_PACKAGE + ".entities." + TESTER_NAME;
+
+    public static final String RELATION_TARGET_NAME = "RelationTarget";
+    public static final String RELATION_TARGET_FQNAME = DTO_PACKAGE + ".entities." + RELATION_TARGET_NAME;
+
+    public static final String RELATION_TARGET_REFERENCE_NAME = "relationTargets";
     public static final String PREFIX = "List_";
+    public static final String ATTRIBUTE_NAME = "name";
 
     @AfterEach
     void purgeDatabase(JudoRuntimeFixture runtimeFixture) {
@@ -57,16 +67,16 @@ public class HungarianStringOrderTest {
     void testLowerAndUpperStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
 
-        modelBuilder.addEntity("RelationTarget")
-                    .withAttribute("String", "name");
-        modelBuilder.addEntity(ENTITY_NAME)
-                    .withRelation("RelationTarget", "relationTargets", PsmTestModelBuilder.Cardinality.cardinality(0, -1));
+        modelBuilder.addEntity(RELATION_TARGET_NAME)
+                    .withAttribute("String", ATTRIBUTE_NAME);
+        modelBuilder.addEntity(TESTER_NAME)
+                    .withRelation(RELATION_TARGET_NAME, RELATION_TARGET_REFERENCE_NAME, PsmTestModelBuilder.Cardinality.cardinality(0, -1));
 
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        EClass entityEClass = runtimeFixture.getAsmClassOpt(FQNAME).orElseThrow();
-        EClass relationTargetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".entities.RelationTarget").orElseThrow();
+        EClass entityEClass = runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow();
+        EClass relationTargetEClass = runtimeFixture.getAsmClassOpt(RELATION_TARGET_FQNAME).orElseThrow();
 
         List<String> names = List.of("a", "A", "á", "Á", "b", "B", "c", "C", "cs", "cS", "Cs", "CS", "d", "D", "dz", "dZ", "Dz", "DZ", "dzs",
                                      "dzS", "dZs", "Dzs", "DzS", "DZs", "DZS", "e", "E", "é", "É", "f", "F", "g", "G", "gy", "gY", "Gy", "GY",
@@ -78,29 +88,29 @@ public class HungarianStringOrderTest {
 
         DAO<UUID> dao = runtimeFixture.getDao();
         Payload entityPayload = dao.create(entityEClass, map(
-                "relationTargets", names.stream().map(n -> map("name", n)).collect(Collectors.toList())
+                RELATION_TARGET_REFERENCE_NAME, names.stream().map(n -> map(ATTRIBUTE_NAME, n)).collect(Collectors.toList())
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         UUID entityID = entityPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(entityEClass, "relationTargets").orElseThrow();
-        EAttribute nameEAttribute = runtimeFixture.getAsmAttributeOf(relationTargetEClass, "name").orElseThrow();
+        EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(entityEClass, RELATION_TARGET_REFERENCE_NAME).orElseThrow();
+        EAttribute nameEAttribute = runtimeFixture.getAsmAttributeOf(relationTargetEClass, ATTRIBUTE_NAME).orElseThrow();
 
         List<String> relationTargetNames = dao.searchNavigationResultAt(entityID,
                                                                         relationTargetsEReference,
                                                                         DAO.QueryCustomizer.<UUID>builder()
                                                                                            .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
                                                                                            .build()).stream()
-                                              .map(p -> p.getAs(String.class, "name"))
+                                              .map(p -> p.getAs(String.class, ATTRIBUTE_NAME))
                                               .collect(Collectors.toList());
         assertThat(relationTargetNames, equalTo(names));
 
         List<String> relationTargetNamesDescending = dao.searchNavigationResultAt(entityID,
-                                                                        relationTargetsEReference,
-                                                                        DAO.QueryCustomizer.<UUID>builder()
-                                                                                           .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).descending(true).build())
-                                                                                           .build()).stream()
-                                              .map(p -> p.getAs(String.class, "name"))
-                                              .collect(Collectors.toList());
+                                                                                  relationTargetsEReference,
+                                                                                  DAO.QueryCustomizer.<UUID>builder()
+                                                                                                     .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).descending(true).build())
+                                                                                                     .build()).stream()
+                                                        .map(p -> p.getAs(String.class, ATTRIBUTE_NAME))
+                                                        .collect(Collectors.toList());
         List<String> namesReversed = new ArrayList<>(names);
         Collections.reverse(namesReversed);
 
