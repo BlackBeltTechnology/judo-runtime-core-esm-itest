@@ -47,6 +47,7 @@ public class HungarianStringComparisonTest {
     public static final String MODEL_NAME = "demo";
     public static final String DTO_PACKAGE = MODEL_NAME + "." + "_default_transferobjecttypes";
     public static final String FQNAME = DTO_PACKAGE + ".entities." + ENTITY_NAME;
+    private static List<TestParameterHolder> testParameterHolders;
     private Payload result;
 
     private static class TestParameterHolder {
@@ -69,11 +70,13 @@ public class HungarianStringComparisonTest {
     }
 
     static Stream<TestParameterHolder> parameterSource() throws ParseException {
-        List<TestParameterHolder> testParameterHolders = collectParameters();
+        if (testParameterHolders == null || testParameterHolders.isEmpty()) {
+            collectParameters();
+        }
         return testParameterHolders.stream();
     }
 
-    private static List<TestParameterHolder> collectParameters() throws ParseException {
+    private static void collectParameters() throws ParseException {
         String rules = "< a < A < á < Á < b < B < c < C < cs < cS < Cs < CS < d < D < dz < dZ < Dz < DZ < dzs < dzS < dZs < Dzs " +
                        "< DzS < DZs < DZS < e < E < é < É < f < F < g < G < gy < gY < Gy < GY < h < H < i < I < í < Í < j < J < k " +
                        "< K < l < L < ly < lY < Ly < LY < m < M < n < N < ny < nY < Ny < NY < o < O < ó < Ó < ö < Ö < ő < Ő < p " +
@@ -87,7 +90,7 @@ public class HungarianStringComparisonTest {
         List<String> letters = List.of(rules.replaceAll(" ", "").replaceFirst("<", "").split("<"));
         List<String> operators = List.of("<", ">", "<=", ">=", "==", "!=");
 
-        List<TestParameterHolder> testParameterHolders = new ArrayList<>();
+        testParameterHolders = new ArrayList<>();
         int c = 0;
         for (int i = 0; i < letters.size() - 1; i++) {
             String left = letters.get(i);
@@ -122,14 +125,14 @@ public class HungarianStringComparisonTest {
                 testParameterHolders.add(new TestParameterHolder(expression, name, expectedResult));
             }
         }
-        return testParameterHolders;
     }
 
     @BeforeAll
     void setupModel(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) throws ParseException {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         PsmTestModelBuilder.ScriptTestEntityBuilder entity = modelBuilder.addEntity(ENTITY_NAME);
-        for (TestParameterHolder parameter : collectParameters()) {
+        collectParameters();
+        for (TestParameterHolder parameter : testParameterHolders) {
             entity.withProperty("Boolean", parameter.name, parameter.expression);
         }
 
