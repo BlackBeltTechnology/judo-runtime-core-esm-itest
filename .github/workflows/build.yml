@@ -112,6 +112,14 @@ jobs:
           -Ddialect=hsqldb \
           clean install
 
+      - name: 🐳 Build PostgreSQL image
+        run: |-
+          ./mvnw -B -Dstyle.color=always \
+          -Drevision=${{ steps.version.outputs.version }} \
+          -Ddialect=postgresql \
+          -DskipModules \
+          compile
+
       - name: 🔥 Test with PostgreSQL
         run: |-
           ./mvnw -B -Dstyle.color=always \
