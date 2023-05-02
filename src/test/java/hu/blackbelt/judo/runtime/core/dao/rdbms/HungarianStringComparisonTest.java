@@ -135,10 +135,10 @@ public class HungarianStringComparisonTest {
     @BeforeAll
     void setupModel(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) throws ParseException {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
-        PsmTestModelBuilder.ScriptTestEntityBuilder entity = modelBuilder.addEntity(TESTER_NAME);
+        PsmTestModelBuilder.ScriptTestEntityBuilder tester = modelBuilder.addEntity(TESTER_NAME);
         collectParameters();
         for (TestParameterHolder parameter : testParameterHolders) {
-            entity.withProperty("Boolean", parameter.name, parameter.expression);
+            tester.withProperty("Boolean", parameter.name, parameter.expression);
         }
 
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);

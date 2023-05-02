@@ -62,9 +62,8 @@ public class HungarianStringOrderTest {
         runtimeFixture.dropDatabase();
     }
 
-    @EnabledIfSystemProperty(named = "dialect", matches = "postgresql")
     @Test
-    void testLowerAndUpperStringComparison(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    void testHungarianStringOrder(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
 
         modelBuilder.addEntity(RELATION_TARGET_NAME)
@@ -75,7 +74,7 @@ public class HungarianStringOrderTest {
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        EClass entityEClass = runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow();
         EClass relationTargetEClass = runtimeFixture.getAsmClassOpt(RELATION_TARGET_FQNAME).orElseThrow();
 
         List<String> names = List.of("a", "A", "á", "Á", "b", "B", "c", "C", "cs", "cS", "Cs", "CS", "d", "D", "dz", "dZ", "Dz", "DZ", "dzs",
@@ -87,15 +86,15 @@ public class HungarianStringOrderTest {
         names = names.stream().map(n -> PREFIX + n).collect(Collectors.toList());
 
         DAO<UUID> dao = runtimeFixture.getDao();
-        Payload entityPayload = dao.create(entityEClass, map(
+        Payload testerPayload = dao.create(testerEClass, map(
                 RELATION_TARGET_REFERENCE_NAME, names.stream().map(n -> map(ATTRIBUTE_NAME, n)).collect(Collectors.toList())
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        UUID entityID = entityPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(entityEClass, RELATION_TARGET_REFERENCE_NAME).orElseThrow();
+        UUID testerID = testerPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(testerEClass, RELATION_TARGET_REFERENCE_NAME).orElseThrow();
         EAttribute nameEAttribute = runtimeFixture.getAsmAttributeOf(relationTargetEClass, ATTRIBUTE_NAME).orElseThrow();
 
-        List<String> relationTargetNames = dao.searchNavigationResultAt(entityID,
+        List<String> relationTargetNames = dao.searchNavigationResultAt(testerID,
                                                                         relationTargetsEReference,
                                                                         DAO.QueryCustomizer.<UUID>builder()
                                                                                            .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
@@ -104,7 +103,7 @@ public class HungarianStringOrderTest {
                                               .collect(Collectors.toList());
         assertThat(relationTargetNames, equalTo(names));
 
-        List<String> relationTargetNamesDescending = dao.searchNavigationResultAt(entityID,
+        List<String> relationTargetNamesDescending = dao.searchNavigationResultAt(testerID,
                                                                                   relationTargetsEReference,
                                                                                   DAO.QueryCustomizer.<UUID>builder()
                                                                                                      .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).descending(true).build())
