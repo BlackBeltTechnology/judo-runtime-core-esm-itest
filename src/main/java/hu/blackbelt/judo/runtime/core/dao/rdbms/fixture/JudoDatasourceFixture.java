@@ -35,6 +35,7 @@ import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
 import org.testcontainers.containers.JdbcDatabaseContainer;
 import org.testcontainers.containers.PostgreSQLContainer;
+import org.testcontainers.utility.DockerImageName;
 
 import javax.sql.DataSource;
 import javax.transaction.*;
@@ -83,8 +84,9 @@ public class JudoDatasourceFixture {
     public void setupDatabase() {
         if (dialect.equals(DIALECT_POSTGRESQL)) {
             if (container.equals(CONTAINER_NONE) || container.equals(CONTAINER_POSTGRESQL)) {
+                DockerImageName customImage = DockerImageName.parse("blackbelt-hu-postgresql:latest").asCompatibleSubstituteFor("postgres");
                 sqlContainer =
-                        (PostgreSQLContainer) new PostgreSQLContainer("postgres:latest").withStartupTimeout(Duration.ofSeconds(600))
+                        (PostgreSQLContainer) new PostgreSQLContainer(customImage).withStartupTimeout(Duration.ofSeconds(600))
                                 .withEnv("TZ", timezone)
                                 .withEnv("PGTZ", timezone);
             } else if (container.equals(CONTAINER_YUGABYTEDB)) {
