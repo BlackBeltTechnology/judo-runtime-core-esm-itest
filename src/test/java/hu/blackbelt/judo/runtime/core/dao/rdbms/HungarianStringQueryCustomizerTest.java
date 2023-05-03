@@ -118,27 +118,27 @@ public class HungarianStringQueryCustomizerTest {
 
         // filter
         List<String> relationTargetNamesFiltered = dao.searchNavigationResultAt(testerID,
-                                                                        relationTargetsEReference,
-                                                                        DAO.QueryCustomizer.<UUID>builder()
-                                                                                           .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
-                                                                                           .filter(String.format("'%sa' <= this.%s and this.%s <= '%sÁ'", PREFIX, RELATION_TARGET_ATTRIBUTE_NAME, RELATION_TARGET_ATTRIBUTE_NAME, PREFIX))
-                                                                                           .build()).stream()
-                                              .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
-                                              .collect(Collectors.toList());
+                                                                                relationTargetsEReference,
+                                                                                DAO.QueryCustomizer.<UUID>builder()
+                                                                                                   .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
+                                                                                                   .filter(String.format("'%sa' <= this.%s and this.%s <= '%sÁ'", PREFIX, RELATION_TARGET_ATTRIBUTE_NAME, RELATION_TARGET_ATTRIBUTE_NAME, PREFIX))
+                                                                                                   .build()).stream()
+                                                      .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
+                                                      .collect(Collectors.toList());
         assertThat(relationTargetNamesFiltered, equalTo(names.subList(0, 4)));
 
         // page
         List<String> relationTargetNamesPaged = dao.searchNavigationResultAt(testerID,
-                                                                        relationTargetsEReference,
-                                                                        DAO.QueryCustomizer.<UUID>builder()
-                                                                                           .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
-                                                                                     .seek(DAO.Seek.builder()
-                                                                                                   .limit(10)
-                                                                                                   .offset(10)
-                                                                                                   .build())
-                                                                                           .build()).stream()
-                                              .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
-                                              .collect(Collectors.toList());
+                                                                             relationTargetsEReference,
+                                                                             DAO.QueryCustomizer.<UUID>builder()
+                                                                                                .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
+                                                                                                .seek(DAO.Seek.builder()
+                                                                                                              .limit(10)
+                                                                                                              .offset(10)
+                                                                                                              .build())
+                                                                                                .build()).stream()
+                                                   .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
+                                                   .collect(Collectors.toList());
         assertThat(relationTargetNamesPaged, equalTo(names.subList(10, 20)));
     }
 
