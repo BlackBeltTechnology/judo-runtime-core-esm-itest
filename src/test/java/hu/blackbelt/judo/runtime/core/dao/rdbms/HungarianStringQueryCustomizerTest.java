@@ -127,6 +127,18 @@ public class HungarianStringQueryCustomizerTest {
                                                       .collect(Collectors.toList());
         assertThat(relationTargetNamesFiltered, equalTo(names.subList(0, 4)));
 
+        // ilike
+        List<String> relationTargetNamesIlike = dao.searchNavigationResultAt(testerID,
+                                                                             relationTargetsEReference,
+                                                                             DAO.QueryCustomizer.<UUID>builder()
+                                                                                                .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
+                                                                                                .filter("this." + RELATION_TARGET_ATTRIBUTE_NAME + "!ilike('%ű')")
+                                                                                                .build()).stream()
+                                                   .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
+                                                   .collect(Collectors.toList());
+        int indexOfuuu = names.indexOf(PREFIX + "ű");
+        assertThat(relationTargetNamesIlike, equalTo(names.subList(indexOfuuu, indexOfuuu + 2)));
+
         // page
         List<String> relationTargetNamesPaged = dao.searchNavigationResultAt(testerID,
                                                                              relationTargetsEReference,
