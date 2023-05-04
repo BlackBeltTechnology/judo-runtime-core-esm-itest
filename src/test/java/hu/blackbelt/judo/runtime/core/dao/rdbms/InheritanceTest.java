@@ -365,8 +365,6 @@ public class InheritanceTest {
 
     @Test
     public void testDelete(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
-        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
-
         EntityType entityA = newEntityTypeBuilder()
                 .withName("A")
                 .withAbstract_(true)
@@ -379,9 +377,15 @@ public class InheritanceTest {
                 .build();
         entityB.setMappedEntity(entityB);
 
+        EntityType entityC = newEntityTypeBuilder()
+                .withName("C")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(entityB).build())
+                .build();
+        entityC.setMappedEntity(entityC);
+
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(stringType, entityA, entityB)
+                .withElements(entityA, entityB, entityC)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
@@ -394,16 +398,72 @@ public class InheritanceTest {
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
         EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
 
+        // create b, delete as a
         UUID bID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, bID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, bID).isEmpty());
 
         dao.delete(aEClass, bID);
 
         assertTrue(dao.getByIdentifier(aEClass, bID).isEmpty());
         assertTrue(dao.getByIdentifier(bEClass, bID).isEmpty());
+        assertTrue(dao.getByIdentifier(cEClass, bID).isEmpty());
+
+        // create b, delete as b
+        UUID b1ID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, b1ID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, b1ID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, b1ID).isEmpty());
+
+        dao.delete(bEClass, b1ID);
+
+        assertTrue(dao.getByIdentifier(aEClass, b1ID).isEmpty());
+        assertTrue(dao.getByIdentifier(bEClass, b1ID).isEmpty());
+        assertTrue(dao.getByIdentifier(cEClass, b1ID).isEmpty());
+
+        // create c, delete as a
+        UUID cID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, cID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, cID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
+
+        dao.delete(aEClass, cID);
+
+        assertTrue(dao.getByIdentifier(aEClass, cID).isEmpty());
+        assertTrue(dao.getByIdentifier(bEClass, cID).isEmpty());
+        assertTrue(dao.getByIdentifier(cEClass, cID).isEmpty());
+
+        // create c, delete as b
+        UUID c1ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, c1ID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, c1ID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, c1ID).isPresent());
+
+        dao.delete(bEClass, c1ID);
+
+        assertTrue(dao.getByIdentifier(aEClass, c1ID).isEmpty());
+        assertTrue(dao.getByIdentifier(bEClass, c1ID).isEmpty());
+        assertTrue(dao.getByIdentifier(cEClass, c1ID).isEmpty());
+
+        // create c, delete as c
+        UUID c2ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, c2ID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, c2ID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, c2ID).isPresent());
+
+        dao.delete(cEClass, c2ID);
+
+        assertTrue(dao.getByIdentifier(aEClass, c2ID).isEmpty());
+        assertTrue(dao.getByIdentifier(bEClass, c2ID).isEmpty());
+        assertTrue(dao.getByIdentifier(cEClass, c2ID).isEmpty());
     }
 
 }
