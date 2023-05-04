@@ -363,4 +363,47 @@ public class InheritanceTest {
                 .build();
     }
 
+    @Test
+    public void testDelete(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        EntityType entityA = newEntityTypeBuilder()
+                .withName("A")
+                .withAbstract_(true)
+                .build();
+        entityA.setMappedEntity(entityA);
+
+        EntityType entityB = newEntityTypeBuilder()
+                .withName("B")
+                .withGeneralizations(newGeneralizationBuilder().withTarget(entityA).build())
+                .build();
+        entityB.setMappedEntity(entityB);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, entityA, entityB)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+
+        UUID bID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, bID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
+
+        dao.delete(aEClass, bID);
+
+        assertTrue(dao.getByIdentifier(aEClass, bID).isEmpty());
+        assertTrue(dao.getByIdentifier(bEClass, bID).isEmpty());
+    }
+
 }
