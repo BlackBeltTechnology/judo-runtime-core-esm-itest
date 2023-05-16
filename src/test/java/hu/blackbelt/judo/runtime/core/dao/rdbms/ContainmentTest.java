@@ -203,7 +203,7 @@ public class ContainmentTest {
     }
 
     @Test
-    public void testContainmentCreatedBeforeContainer(JudoRuntimeFixture runtimeFixture) {
+    public void testContainmentCreatedBeforeContainer() {
         DAO<UUID> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
@@ -252,7 +252,7 @@ public class ContainmentTest {
     }
 
     @Test
-    public void testContainmentInRelation(JudoRuntimeFixture runtimeFixture) {
+    public void testContainmentInRelation() {
         EClass c1Type = getClass("C1");
         EClass d1Type = getClass("D1");
         EClass relatedType = getClass("Related");
@@ -325,7 +325,7 @@ public class ContainmentTest {
     }
 
     @Test
-    public void testContainment(JudoRuntimeFixture runtimeFixture) {
+    public void testContainment() {
         EClass container1Type = getClass("Container1");
         EClass container3Type = getClass("Container3");
         EClass containmentTargetType = getClass("ContainmentTarget");
@@ -427,7 +427,7 @@ public class ContainmentTest {
 
     @Test
     @Disabled("https://blackbelt.atlassian.net/browse/JNG-4286, https://blackbelt.atlassian.net/browse/JNG-4285")
-    public void testOptionalContainment(JudoRuntimeFixture runtimeFixture) {
+    public void testOptionalContainment() {
         EClass container1Type = getClass("Container1");
         EClass containmentType = getClass("ContainmentTarget");
         EReference containmentOptional = getReference(container1Type, "containmentOptional");
@@ -494,7 +494,7 @@ public class ContainmentTest {
 
     @Test
     @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4286, https://blackbelt.atlassian.net/browse/JNG-4287")
-    public void testRequiredContainment(JudoRuntimeFixture runtimeFixture) {
+    public void testRequiredContainment() {
 
         EClass container2Type = getClass("Container2");
         EClass containmentType = getClass("ContainmentTarget");
@@ -581,7 +581,7 @@ public class ContainmentTest {
 
     @Test
     @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4288")
-    public void testMultiContainment(JudoRuntimeFixture runtimeFixture) {
+    public void testMultiContainment() {
 
         EClass container3Type = getClass("Container3");
         EClass containmentType = getClass("ContainmentTarget");
@@ -698,7 +698,7 @@ public class ContainmentTest {
 
     @Test
     @Disabled("https://blackbelt.atlassian.net/browse/JNG-4317")
-    public void testCopyOnCompositionAttribute(JudoRuntimeFixture runtimeFixture) {
+    public void testCopyOnCompositionAttribute() {
 
         EClass container1Type = getClass("Container1");
         EClass containmentType = getClass("ContainmentTarget");
@@ -725,6 +725,30 @@ public class ContainmentTest {
 
     }
 
+    @Test
+    public void testDeleteInstanceOfRequiredComposition() {
+        EClass container2 = getClass("Container2");
+        EClass containmentTarget = getClass("ContainmentTarget");
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        Payload containerPayload = dao.create(container2, map(
+                "container2Name", "c2",
+                "containmentRequired", map("containmentTargetName", "cr")
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        UUID containmentID = containerPayload.getAsPayload("containmentRequired").getAs(idType, idName);
+
+        Optional<Payload> containmentTargetInstance = dao.getByIdentifier(containmentTarget, containmentID);
+        assertTrue(containmentTargetInstance.isPresent());
+        assertEquals("cr", containmentTargetInstance.get().getAs(String.class, "containmentTargetName"));
+
+        assertThrows(Exception.class, () -> dao.delete(containmentTarget, containmentID));
+    }
+
 
     private EClass getClass(String entityName) {
         return runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + entityName).orElseThrow();
@@ -733,4 +757,5 @@ public class ContainmentTest {
     private EReference getReference(EClass type, String referenceName) {
         return type.getEAllReferences().stream().filter(r -> referenceName.equals(r.getName())).findAny().orElseThrow();
     }
+
 }
