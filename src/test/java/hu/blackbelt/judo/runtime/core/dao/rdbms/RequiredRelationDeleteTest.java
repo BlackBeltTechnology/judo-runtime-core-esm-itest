@@ -51,13 +51,9 @@ public class RequiredRelationDeleteTest {
     }
 
     @Test
-    public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testComposition(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         EntityType b = newEntityTypeBuilder().withName("B").build();
         b.setMappedEntity(b);
-        EntityType c = newEntityTypeBuilder().withName("C").build();
-        c.setMappedEntity(c);
-        EntityType d = newEntityTypeBuilder().withName("D").build();
-        d.setMappedEntity(d);
 
         EntityType a = newEntityTypeBuilder()
                 .withName("A")
@@ -68,7 +64,53 @@ public class RequiredRelationDeleteTest {
                                 .withLower(1).withUpper(1)
                                 .withMemberType(MemberType.STORED)
                                 .withRelationKind(RelationKind.COMPOSITION)
-                                .build(),
+                                .build()
+                )
+                .build();
+        a.setMappedEntity(a);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(a, b)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+
+        Payload aPayload = dao.create(aEClass, Payload.map(
+                "b", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        UUID aID = aPayload.getAs(idType, idName);
+        UUID bID = aPayload.getAsPayload("b").getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(bEClass, bID));
+        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+
+        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
+    }
+
+    @Test
+    public void testAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EntityType c = newEntityTypeBuilder().withName("C").build();
+        c.setMappedEntity(c);
+
+        EntityType a = newEntityTypeBuilder()
+                .withName("A")
+                .withRelations(
                         newOneWayRelationMemberBuilder()
                                 .withName("c")
                                 .withTarget(c)
@@ -78,6 +120,49 @@ public class RequiredRelationDeleteTest {
                                 .build()
                 )
                 .build();
+        a.setMappedEntity(a);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(a, c)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EReference cEReference = runtimeFixture.getAsmReferenceOf(aEClass, "c").orElseThrow();
+        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
+
+        Payload aPayload = dao.create(aEClass, Payload.map(
+                "c", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        UUID aID = aPayload.getAs(idType, idName);
+        UUID cID = dao.getNavigationResultAt(aID, cEReference).get(0).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
+
+        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> dao.delete(cEClass, cID));
+        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+
+        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
+        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
+    }
+
+    @Test
+    public void testBidirectionalAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EntityType d = newEntityTypeBuilder().withName("D").build();
+        d.setMappedEntity(d);
+
+        EntityType a = newEntityTypeBuilder().withName("A").build();
         a.setMappedEntity(a);
 
         TwoWayRelationMember toD = newTwoWayRelationMemberBuilder()
@@ -103,7 +188,7 @@ public class RequiredRelationDeleteTest {
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(a, b, c, d)
+                .withElements(a, d)
                 .build();
 
         runtimeFixture.setValidateModels(true);
@@ -116,38 +201,23 @@ public class RequiredRelationDeleteTest {
         String idName = idProvider.getName();
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
-        EReference cEReference = runtimeFixture.getAsmReferenceOf(aEClass, "c").orElseThrow();
         EReference dEReference = runtimeFixture.getAsmReferenceOf(aEClass, "d").orElseThrow();
-        EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
-        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
         EClass dEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".D").orElseThrow();
 
         Payload aPayload = dao.create(aEClass, Payload.map(
-                "b", Payload.empty(),
-                "c", Payload.empty(),
                 "d", Payload.empty()
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         UUID aID = aPayload.getAs(idType, idName);
-        UUID bID = aPayload.getAsPayload("b").getAs(idType, idName);
-        UUID cID = dao.getNavigationResultAt(aID, cEReference).get(0).getAs(idType, idName);
         UUID dID = dao.getNavigationResultAt(aID, dEReference).get(0).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
-        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
         assertTrue(dao.getByIdentifier(dEClass, dID).isPresent());
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(bEClass, bID));
-        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
-        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> dao.delete(cEClass, cID));
-        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
         IllegalStateException exception2 = assertThrows(IllegalStateException.class, () -> dao.delete(dEClass, dID));
         MatcherAssert.assertThat(exception2.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
-        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
         assertTrue(dao.getByIdentifier(dEClass, dID).isPresent());
     }
 
