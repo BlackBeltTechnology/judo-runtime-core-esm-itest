@@ -46,10 +46,10 @@ import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
-import sdk.demo.services.CategoryInfo;
-import sdk.demo.services.OrderInfo;
-import sdk.demo.services.OrderItem;
-import sdk.demo.services.ProductInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.categoryinfo.CategoryInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.orderinfo.OrderInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.orderitem.OrderItem;
+import hu.blackbelt.judo.runtime.api.demo.services.productinfo.ProductInfo;
 
 import java.time.LocalDateTime;
 import java.util.Collection;
@@ -81,7 +81,6 @@ public class InsertPayloadDaoProcessorTest {
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                         .psmModel(psmModel)
                         .ignoreAsm2Rdbms(true)
-                        .ignoreAsm2sdk(true)
                         .ignoreAsm2jaxrsapi(true)
                         .ignoreAsm2Openapi(true)
                         .ignoreAsm2Keycloak(true)

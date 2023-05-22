@@ -54,6 +54,7 @@
         <judo-meta-openapi-version>1.0.1.20230310_041545_f017c0ac_develop</judo-meta-openapi-version>
 
         <judo-tatami-version>1.1.0.20230522_122536_f1174c42_develop</judo-tatami-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20230522_110648_ba11c441_develop</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
@@ -243,6 +244,19 @@
                             </sources>
                         </configuration>
                     </execution>
+
+                    <execution>
+                        <id>add-test-source</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>add-test-source</goal>
+                        </goals>
+                        <configuration>
+                            <sources>
+                                <source>${basedir}/target/generated-test-sources</source>
+                            </sources>
+                        </configuration>
+                    </execution>
                 </executions>
             </plugin>
 
@@ -362,6 +376,84 @@
                 </executions>
             </plugin>
 
+
+            <!-- 1. Generate PSM model -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>3.0.0</version>
+                <executions>
+                    <!-- 3. Write PSM model -->
+                    <execution>
+                        <id>generate-full-demo</id>
+                        <phase>generate-sources</phase>
+                        <goals>
+                            <goal>java</goal>
+                        </goals>
+                        <configuration>
+                            <mainClass>hu.blackbelt.model.northwind.Demo</mainClass>
+                            <arguments>
+                                <argument>${basedir}/target/classes/model/northwind-psm.model</argument>
+                            </arguments>
+                            <includeProjectDependencies>true</includeProjectDependencies>
+                            <includePluginDependencies>true</includePluginDependencies>
+                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
+                        </configuration>
+                    </execution>
+                </executions>
+                <dependencies>
+                    <dependency>
+                        <groupId>hu.blackbelt.judo.meta</groupId>
+                        <artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>
+                        <version>${judo-meta-psm-version}</version>
+                    </dependency>
+
+                    <dependency>
+                        <groupId>ch.qos.logback</groupId>
+                        <artifactId>logback-classic</artifactId>
+                        <version>1.2.11</version>
+                    </dependency>
+
+                </dependencies>
+            </plugin>
+
+            <plugin>
+                <groupId>hu.blackbelt.judo.meta</groupId>
+                <artifactId>judo-psm-generator-maven-plugin</artifactId>
+                <version>${judo-meta-psm-version}</version>
+                <configuration>
+                    <psm>mvn:hu.blackbelt.judo.meta:hu.blackbelt.judo.meta.psm.model.northwind:${judo-meta-psm-version}!northwind-psm.model</psm>
+                    <destination>${basedir}/target/generated-test-sources</destination>
+                    <uris>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-common:${judo-psm-generator-sdk-core-version}</uri>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-api:${judo-psm-generator-sdk-core-version}</uri>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-operation:${judo-psm-generator-sdk-core-version}</uri>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-impl:${judo-psm-generator-sdk-core-version}</uri>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-osgi:${judo-psm-generator-sdk-core-version}</uri>
+                        <uri>mvn:hu.blackbelt.judo.generator:judo-psm-generator-sdk-core-internal-wrapper:${judo-psm-generator-sdk-core-version}</uri>
+                    </uris>
+                    <type>psm-sdk-core</type>
+                    <templateParameters>
+                        <apiPrefix>${project.groupId}.api</apiPrefix>
+                        <operationPrefix>${project.groupId}.operation</operationPrefix>
+                        <implPrefix>${project.groupId}.impl</implPrefix>
+                        <operationPrefix>${project.groupId}.operation</operationPrefix>
+                        <internalWrapperPrefix>${project.groupId}.internal</internalWrapperPrefix>
+                        <osgiPrefix>${project.groupId}.osgi</osgiPrefix>
+                        <generateOptionalTypes>true</generateOptionalTypes>
+                        <generatePayloadValidator>true</generatePayloadValidator>
+                    </templateParameters>
+                </configuration>
+                <executions>
+                    <execution>
+                        <id>execute-psm-sdk-generation</id>
+                        <phase>generate-test-sources</phase>
+                        <goals>
+                            <goal>generate</goal>
+                        </goals>
+                    </execution>
+                </executions>
+            </plugin>
         </plugins>
     </build>
 	<dependencyManagement>
@@ -557,6 +649,20 @@
         </dependency>
 
         <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>
+            <version>${judo-meta-psm-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.meta</groupId>
+            <artifactId>hu.blackbelt.judo.meta.psm.model.test</artifactId>
+            <version>${judo-meta-psm-version}</version>
+            <scope>test</scope>
+        </dependency>
+
+        <!--
+        <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-northwind-psm</artifactId>
             <version>${judo-tatami-version}</version>
@@ -577,6 +683,42 @@
             <artifactId>judo-tatami-northwind-esm</artifactId>
             <version>${judo-tatami-version}</version>
             <classifier>sdk</classifier>
+        </dependency>
+        -->
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-common</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-api</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-impl</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-osgi</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
+        </dependency>
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-operation</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
+        </dependency>
+
+        <dependency>
+            <groupId>hu.blackbelt.judo.generator</groupId>
+            <artifactId>judo-psm-generator-sdk-core-internal-wrapper</artifactId>
+            <version>${judo-psm-generator-sdk-core-version}</version>
         </dependency>
 
         <dependency>

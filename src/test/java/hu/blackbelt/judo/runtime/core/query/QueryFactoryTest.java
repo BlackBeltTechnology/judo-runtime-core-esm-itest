@@ -67,7 +67,6 @@ public class QueryFactoryTest {
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                         .psmModel(psmModel)
                         .ignoreAsm2Rdbms(true)
-                        .ignoreAsm2sdk(true)
                         .ignoreAsm2jaxrsapi(true)
                         .ignoreAsm2Openapi(true)
                         .ignoreAsm2Keycloak(true)

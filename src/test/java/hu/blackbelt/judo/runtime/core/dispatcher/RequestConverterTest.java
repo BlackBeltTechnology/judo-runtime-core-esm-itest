@@ -400,7 +400,6 @@ public class RequestConverterTest {
                         .ignoreAsm2Expression(true)
                         .ignoreAsm2jaxrsapi(true)
                         .ignoreAsm2Openapi(true)
-                        .ignoreAsm2sdk(true)
                         .ignoreAsm2Keycloak(true)
                         .ignoreScript2Operation(true)
                         .validateModels(false)
