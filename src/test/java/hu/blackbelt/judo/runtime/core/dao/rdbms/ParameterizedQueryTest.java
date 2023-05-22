@@ -90,7 +90,6 @@ public class ParameterizedQueryTest {
 
     @Test
     public void testParameterizedQuery(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        runtimeFixture.setIgnoreSdk(false);
         final Measure time = newMeasureBuilder().withName("Time").withSymbol("t").build();
         final DurationUnit day = newDurationUnitBuilder().withName("day").withSymbol("d").withRateDividend(86400).withRateDivisor(1).withUnitType(DurationType.DAY).build();
         useMeasure(time).withUnits(Arrays.asList(day)).build();
