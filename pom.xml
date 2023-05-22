@@ -375,7 +375,7 @@
                     </execution>
                 </executions>
             </plugin>
-            
+
             <plugin>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>judo-psm-generator-maven-plugin</artifactId>
@@ -619,32 +619,7 @@
             <version>${judo-meta-psm-version}</version>
             <scope>test</scope>
         </dependency>
-
-        <!--
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-northwind-psm</artifactId>
-            <version>${judo-tatami-version}</version>
-            <scope>test</scope>
-            <classifier>sdk</classifier>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-northwind-psm</artifactId>
-            <version>${judo-tatami-version}</version>
-            <scope>test</scope>
-            <classifier>sdk-internal</classifier>
-        </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.tatami</groupId>
-            <artifactId>judo-tatami-northwind-esm</artifactId>
-            <version>${judo-tatami-version}</version>
-            <classifier>sdk</classifier>
-        </dependency>
-        -->
-
+        
         <dependency>
             <groupId>hu.blackbelt.judo.generator</groupId>
             <artifactId>judo-psm-generator-sdk-core-common</artifactId>
