@@ -375,48 +375,7 @@
                     </execution>
                 </executions>
             </plugin>
-
-
-            <!-- 1. Generate PSM model -->
-            <plugin>
-                <groupId>org.codehaus.mojo</groupId>
-                <artifactId>exec-maven-plugin</artifactId>
-                <version>3.0.0</version>
-                <executions>
-                    <!-- 3. Write PSM model -->
-                    <execution>
-                        <id>generate-full-demo</id>
-                        <phase>generate-sources</phase>
-                        <goals>
-                            <goal>java</goal>
-                        </goals>
-                        <configuration>
-                            <mainClass>hu.blackbelt.model.northwind.Demo</mainClass>
-                            <arguments>
-                                <argument>${basedir}/target/classes/model/northwind-psm.model</argument>
-                            </arguments>
-                            <includeProjectDependencies>true</includeProjectDependencies>
-                            <includePluginDependencies>true</includePluginDependencies>
-                            <cleanupDaemonThreads>false</cleanupDaemonThreads>
-                        </configuration>
-                    </execution>
-                </executions>
-                <dependencies>
-                    <dependency>
-                        <groupId>hu.blackbelt.judo.meta</groupId>
-                        <artifactId>hu.blackbelt.judo.meta.psm.model.northwind</artifactId>
-                        <version>${judo-meta-psm-version}</version>
-                    </dependency>
-
-                    <dependency>
-                        <groupId>ch.qos.logback</groupId>
-                        <artifactId>logback-classic</artifactId>
-                        <version>1.2.11</version>
-                    </dependency>
-
-                </dependencies>
-            </plugin>
-
+            
             <plugin>
                 <groupId>hu.blackbelt.judo.meta</groupId>
                 <artifactId>judo-psm-generator-maven-plugin</artifactId>
