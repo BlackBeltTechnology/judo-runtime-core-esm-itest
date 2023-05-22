@@ -51,7 +51,6 @@
         <judo-runtime-core-version>1.0.6.20230522_122538_179bfad3_develop</judo-runtime-core-version>
         <judo-meta-esm-version>1.2.0.20230516_100400_5445a921_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20230516_100351_2fb48f5a_develop</judo-meta-psm-version>
-        <judo-meta-openapi-version>1.0.1.20230310_041545_f017c0ac_develop</judo-meta-openapi-version>
 
         <judo-tatami-version>1.1.0.20230522_122536_f1174c42_develop</judo-tatami-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20230522_110648_ba11c441_develop</judo-psm-generator-sdk-core-version>
@@ -661,13 +660,7 @@
             <version>${judo-meta-psm-version}</version>
             <scope>test</scope>
         </dependency>
-
-        <dependency>
-            <groupId>hu.blackbelt.judo.meta</groupId>
-            <artifactId>hu.blackbelt.judo.meta.openapi.model</artifactId>
-            <version>${judo-meta-openapi-version}</version>
-        </dependency>
-
+        
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2script</artifactId>
