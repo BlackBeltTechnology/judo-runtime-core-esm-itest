@@ -25,14 +25,27 @@ import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.psm.namespace.Model;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
 import hu.blackbelt.judo.meta.psm.support.PsmModelResourceSupport;
+import hu.blackbelt.judo.runtime.api.demo.services.categoryinfo.CategoryInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.categoryinfo.CategoryInfoAttribute;
+import hu.blackbelt.judo.runtime.api.demo.services.categoryinfo.CategoryInfoIdentifier;
+import hu.blackbelt.judo.runtime.api.demo.services.categoryinfo.CategoryInfoMask;
+import hu.blackbelt.judo.runtime.api.demo.services.internationalorderinfo.InternationalOrderInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.orderinfo.OrderInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.orderinfo.OrderInfoAttribute;
+import hu.blackbelt.judo.runtime.api.demo.services.orderitem.OrderItem;
+import hu.blackbelt.judo.runtime.api.demo.services.productinfo.ProductInfo;
+import hu.blackbelt.judo.runtime.api.demo.services.productinfo.ProductInfoIdentifier;
+import hu.blackbelt.judo.runtime.api.demo.services.shipperinfo.ShipperInfo;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.Gps;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.custom.StringToGpsConverter;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.impl.demo.services.orderinfo.OrderInfoDaoImpl;
 import hu.blackbelt.model.northwind.Demo;
 import hu.blackbelt.structured.map.proxy.MapHolder;
+import hu.blackbelt.structured.map.proxy.MapProxy;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EDataType;
@@ -41,8 +54,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import sdk.demo.services.*;
-import sdk.demo.types.Priority;
+import hu.blackbelt.judo.runtime.api.demo.types.priority.Priority;
 
 import java.math.BigDecimal;
 import java.time.*;
@@ -81,7 +93,6 @@ public class StatementExecutorTest {
 
     @BeforeEach
     public void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        runtimeFixture.setIgnoreSdk(false);
         runtimeFixture.init(getPsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
         final EDataType gpsType = runtimeFixture.getAsmUtils().resolve(DEMO_GPS_TYPE).map(dataType -> (EDataType) dataType).orElseThrow();
@@ -96,26 +107,42 @@ public class StatementExecutorTest {
     private UUID init(JudoRuntimeFixture runtimeFixture) {
         final EClass categoryInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_CATEGORY_INFO).orElseThrow();
 
-        final Payload category1 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory1()).toMap()), null);
+        final Payload category1 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(buildCategory1().adaptTo(Map.class)), null);
         @SuppressWarnings("unused")
-        final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory2()).toMap()), null);
-        final Payload category3 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(((MapHolder) buildCategory3()).toMap()), null);
+        final Payload category2 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(buildCategory2().adaptTo(Map.class)), null);
+        final Payload category3 = runtimeFixture.getDao().create(categoryInfoClass, asPayload(buildCategory3().adaptTo(Map.class)), null);
 
         final EClass shipperInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_SHIPPER_INFO).orElseThrow();
-        final Payload shipper = runtimeFixture.getDao().create(shipperInfoClass, asPayload(((MapHolder) buildShipper()).toMap()), null);
+        final Payload shipper = runtimeFixture.getDao().create(shipperInfoClass, asPayload(buildShipper().adaptTo(Map.class)), null);
 
         final EClass productInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_PRODUCT_INFO).orElseThrow();
-        final Payload product1 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct1(CategoryInfo.builder().with__identifier(category1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
-        final Payload product2 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct2(CategoryInfo.builder().with__identifier(category3.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
-        final Payload product3 = runtimeFixture.getDao().create(productInfoClass, asPayload(((MapHolder) buildProduct3(CategoryInfo.builder().with__identifier(category1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
+        final Payload product1 = runtimeFixture.getDao().create(
+                productInfoClass, asPayload(
+                        buildProduct1(getIdentifierInstance(category1, CategoryInfo.class, CategoryInfoIdentifier.class)).adaptTo(Map.class)), null);
+        final Payload product2 = runtimeFixture.getDao().create(
+                productInfoClass, asPayload(
+                        buildProduct2(getIdentifierInstance(category3, CategoryInfo.class, CategoryInfoIdentifier.class)).adaptTo(Map.class)), null);
+        final Payload product3 = runtimeFixture.getDao().create(
+                productInfoClass, asPayload(
+                        buildProduct3(getIdentifierInstance(category1, CategoryInfo.class, CategoryInfoIdentifier.class)).adaptTo(Map.class)), null);
 
         final EClass orderInfoClass = runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow();
-        final Payload order = runtimeFixture.getDao().create(orderInfoClass, asPayload(((MapHolder) buildInternationalOrder(ShipperInfo.builder().with__identifier(shipper.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
-                ProductInfo.builder().with__identifier(product1.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
-                ProductInfo.builder().with__identifier(product2.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build(),
-                ProductInfo.builder().with__identifier(product3.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).build())).toMap()), null);
+
+        final Payload order = runtimeFixture.getDao().create(orderInfoClass, asPayload(buildInternationalOrder(
+                getIdentifierInstance(product1, ProductInfo.class, ProductInfoIdentifier.class),
+                getIdentifierInstance(product2, ProductInfo.class, ProductInfoIdentifier.class),
+                getIdentifierInstance(product3, ProductInfo.class, ProductInfoIdentifier.class)).adaptTo(Map.class)), null);
+
+        runtimeFixture.getDao().setReference(
+                runtimeFixture.getAsmReferenceOf(runtimeFixture.getAsmUtils().getClassByFQName(DEMO_SERVICE_INTERNATIONAL_ORDER_INFO).orElseThrow(), "shipper").orElseThrow(),
+                order.getAs(UUID.class, runtimeFixture.getIdProvider().getName()),
+                ImmutableList.of(shipper.getAs(UUID.class, runtimeFixture.getIdProvider().getName())));
 
         return order.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+    }
+
+    private static <T, I>  T getIdentifierInstance(Payload payload, Class<T> type, Class<I> idType) {
+        return ((MapHolder) MapProxy.builder(idType).withMap(payload).newInstance()).adaptTo(type);
     }
 
     private void cleanup(JudoRuntimeFixture runtimeFixture, final Collection<UUID> ids) {
@@ -267,29 +294,29 @@ public class StatementExecutorTest {
         assertEquals(buildCategory1().getCategoryName(), results4.iterator().next().get("categoryName"));
         assertEquals(category1Id, results4.iterator().next().get(runtimeFixture.getIdProvider().getName()));
 
-        OrderInfo.OrderInfoDao orderInfoDao = new internal.demo.services.OrderInfoDaoImpl();
-        ((internal.demo.services.OrderInfoDaoImpl) orderInfoDao).setAsmModel(runtimeFixture.getAsmModel());
-        ((internal.demo.services.OrderInfoDaoImpl) orderInfoDao).setDao(runtimeFixture.getDao());
+        OrderInfoDaoImpl orderInfoDao = new OrderInfoDaoImpl();
+        orderInfoDao.setAsmModel(runtimeFixture.getAsmModel());
+        orderInfoDao.setDao(runtimeFixture.getDao());
 
-        List<sdk.demo.services.OrderInfo> daoResult = orderInfoDao.query()
-                .orderBy(sdk.demo.services.OrderInfo.Attribute.ORDER_DATE)
-                .orderBy(sdk.demo.services.OrderInfo.Attribute.TOTAL_WEIGHT)
+        List<OrderInfo> daoResult = orderInfoDao.query()
+                .orderBy(OrderInfoAttribute.ORDER_DATE)
+                .orderBy(OrderInfoAttribute.TOTAL_WEIGHT)
                 .limit(10)
                 .execute();
         assertEquals(daoResult.size(), 1);
-        assertEquals(daoResult.get(0).get__identifier(), id);
+        assertEquals(daoResult.get(0).identifier().getIdentifier(), id);
 
-        final List<sdk.demo.services.CategoryInfo> daoCategories1 = orderInfoDao.queryCategories(daoResult.get(0).get__identifier())
+        final List<CategoryInfo> daoCategories1 = orderInfoDao.queryCategories(daoResult.get(0).identifier())
                 .filterByCategoryName(matches("[Cc]ategory-[0-9]+"))
-                .orderByDescending(sdk.demo.services.CategoryInfo.Attribute.CATEGORY_NAME)
+                .orderByDescending(CategoryInfoAttribute.CATEGORY_NAME)
                 .limit(1)
                 .execute();
         assertEquals(1, daoCategories1.size());
         assertEquals(buildCategory3().getCategoryName(), daoCategories1.get(0).getCategoryName());
-        final List<sdk.demo.services.CategoryInfo> daoCategories2 = orderInfoDao.queryCategories(daoResult.get(0).get__identifier())
+        final List<CategoryInfo> daoCategories2 = orderInfoDao.queryCategories(daoResult.get(0).identifier())
                 .filterBy(THIS_NAME + ".categoryName!like('Cat%')")
-                .orderBy(sdk.demo.services.CategoryInfo.Attribute.CATEGORY_NAME)
-                .maskedBy(sdk.demo.services.CategoryInfo.CategoryInfoDao.Mask.categoryInfoMask()
+                .orderBy(CategoryInfoAttribute.CATEGORY_NAME)
+                .maskedBy(CategoryInfoMask.categoryInfoMask()
                         .withCategoryName())
                 .limit(1)
                 .execute();
@@ -348,12 +375,11 @@ public class StatementExecutorTest {
     }
 
     private static InternationalOrderInfo buildInternationalOrder() {
-        return buildInternationalOrder(null, null, null, null);
+        return buildInternationalOrder(null, null, null);
     }
 
-    private static InternationalOrderInfo buildInternationalOrder(final ShipperInfo shipperInfo, final ProductInfo product1, final ProductInfo product2, final ProductInfo product3) {
-        return InternationalOrderInfo.builder()
-                .withShipper(shipperInfo)
+    private static InternationalOrderInfo buildInternationalOrder(final ProductInfo product1, final ProductInfo product2, final ProductInfo product3) {
+        InternationalOrderInfo internationalOrderInfo = InternationalOrderInfo.builder()
                 .withCustomsDescription("customs")
                 .withExciseTax(0.05)
                 .withItems(ImmutableList.of(
@@ -386,5 +412,8 @@ public class StatementExecutorTest {
                 .withOrderDate(LocalDateTime.from(DateTimeFormatter.ISO_LOCAL_DATE_TIME.parse("2019-10-04T20:55:12.123")))
                 .withPriority(Priority.URGENT)
                 .build();
+
+        
+        return internationalOrderInfo;
     }
 }
