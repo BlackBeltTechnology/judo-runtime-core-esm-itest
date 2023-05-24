@@ -96,7 +96,7 @@ public class RequiredRelationDeleteTest {
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(targetEClass, targetID));
-        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There are mandatory references that cannot be removed"));
 
         assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
@@ -149,7 +149,7 @@ public class RequiredRelationDeleteTest {
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
 
         IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> dao.delete(targetEClass, targetID));
-        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There are mandatory references that cannot be removed"));
 
         assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
@@ -212,7 +212,7 @@ public class RequiredRelationDeleteTest {
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
 
         IllegalStateException exception2 = assertThrows(IllegalStateException.class, () -> dao.delete(bEClass, bID));
-        MatcherAssert.assertThat(exception2.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+        MatcherAssert.assertThat(exception2.getMessage(), CoreMatchers.startsWith("There are mandatory references that cannot be removed"));
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());

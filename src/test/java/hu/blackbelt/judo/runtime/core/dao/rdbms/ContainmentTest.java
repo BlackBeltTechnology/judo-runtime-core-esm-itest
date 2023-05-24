@@ -747,7 +747,7 @@ public class ContainmentTest {
         assertEquals("cr", containmentTargetInstance.get().getAs(String.class, "containmentTargetName"));
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(containmentTarget, containmentID));
-        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There are mandatory references that cannot be removed"));
     }
 
 
