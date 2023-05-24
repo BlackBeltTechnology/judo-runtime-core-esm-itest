@@ -52,22 +52,139 @@ public class RequiredRelationDeleteTest {
 
     @Test
     public void testComposition(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        EntityType b = newEntityTypeBuilder().withName("B").build();
-        b.setMappedEntity(b);
+        EntityType target = newEntityTypeBuilder().withName("Target").build();
+        target.setMappedEntity(target);
 
-        EntityType a = newEntityTypeBuilder()
-                .withName("A")
+        EntityType source = newEntityTypeBuilder()
+                .withName("Source")
                 .withRelations(
                         newOneWayRelationMemberBuilder()
-                                .withName("b")
-                                .withTarget(b)
+                                .withName("t")
+                                .withTarget(target)
                                 .withLower(1).withUpper(1)
                                 .withMemberType(MemberType.STORED)
                                 .withRelationKind(RelationKind.COMPOSITION)
                                 .build()
                 )
                 .build();
+        source.setMappedEntity(source);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(source, target)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass sourceEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Source").orElseThrow();
+        EClass targetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Target").orElseThrow();
+
+        Payload aPayload = dao.create(sourceEClass, Payload.map(
+                "t", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        UUID sourceID = aPayload.getAs(idType, idName);
+        UUID targetID = aPayload.getAsPayload("t").getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
+        assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
+
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(targetEClass, targetID));
+        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+
+        assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
+        assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
+    }
+
+    @Test
+    public void testAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EntityType target = newEntityTypeBuilder().withName("Target").build();
+        target.setMappedEntity(target);
+
+        EntityType source = newEntityTypeBuilder()
+                .withName("Source")
+                .withRelations(
+                        newOneWayRelationMemberBuilder()
+                                .withName("t")
+                                .withTarget(target)
+                                .withLower(1).withUpper(1)
+                                .withMemberType(MemberType.STORED)
+                                .withRelationKind(RelationKind.ASSOCIATION)
+                                .build()
+                )
+                .build();
+        source.setMappedEntity(source);
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(source, target)
+                .build();
+
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass sourceEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Source").orElseThrow();
+        EReference tEReference = runtimeFixture.getAsmReferenceOf(sourceEClass, "t").orElseThrow();
+        EClass targetEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Target").orElseThrow();
+
+        Payload aPayload = dao.create(sourceEClass, Payload.map(
+                "t", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        UUID sourceID = aPayload.getAs(idType, idName);
+        UUID targetID = dao.getNavigationResultAt(sourceID, tEReference).get(0).getAs(idType, idName);
+
+        assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
+        assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
+
+        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> dao.delete(targetEClass, targetID));
+        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
+
+        assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
+        assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
+    }
+
+    @Test
+    public void testBidirectionalAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        EntityType b = newEntityTypeBuilder().withName("B").build();
+        b.setMappedEntity(b);
+
+        EntityType a = newEntityTypeBuilder().withName("A").build();
         a.setMappedEntity(a);
+
+        TwoWayRelationMember toB = newTwoWayRelationMemberBuilder()
+                .withName("b")
+                .withTarget(b)
+                .withLower(1).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+        TwoWayRelationMember toA = newTwoWayRelationMemberBuilder()
+                .withName("a")
+                .withTarget(a)
+                .withLower(0).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+
+        toA.setPartner(toB);
+        toB.setPartner(toA);
+
+        a.getRelations().add(toB);
+        b.getRelations().add(toA);
 
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
@@ -84,6 +201,7 @@ public class RequiredRelationDeleteTest {
         String idName = idProvider.getName();
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EReference bEReference = runtimeFixture.getAsmReferenceOf(aEClass, "b").orElseThrow();
         EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
 
         Payload aPayload = dao.create(aEClass, Payload.map(
@@ -91,134 +209,16 @@ public class RequiredRelationDeleteTest {
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         UUID aID = aPayload.getAs(idType, idName);
-        UUID bID = aPayload.getAsPayload("b").getAs(idType, idName);
+        UUID bID = dao.getNavigationResultAt(aID, bEReference).get(0).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(bEClass, bID));
-        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
-
-        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
-    }
-
-    @Test
-    public void testAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        EntityType c = newEntityTypeBuilder().withName("C").build();
-        c.setMappedEntity(c);
-
-        EntityType a = newEntityTypeBuilder()
-                .withName("A")
-                .withRelations(
-                        newOneWayRelationMemberBuilder()
-                                .withName("c")
-                                .withTarget(c)
-                                .withLower(1).withUpper(1)
-                                .withMemberType(MemberType.STORED)
-                                .withRelationKind(RelationKind.ASSOCIATION)
-                                .build()
-                )
-                .build();
-        a.setMappedEntity(a);
-
-        Model model = newModelBuilder()
-                .withName(MODEL_NAME)
-                .withElements(a, c)
-                .build();
-
-        runtimeFixture.setValidateModels(true);
-        runtimeFixture.init(model, datasourceFixture);
-        assertTrue(runtimeFixture.isInitialized());
-
-        DAO<UUID> dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
-        String idName = idProvider.getName();
-
-        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
-        EReference cEReference = runtimeFixture.getAsmReferenceOf(aEClass, "c").orElseThrow();
-        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
-
-        Payload aPayload = dao.create(aEClass, Payload.map(
-                "c", Payload.empty()
-        ), DAO.QueryCustomizer.<UUID>builder().build());
-
-        UUID aID = aPayload.getAs(idType, idName);
-        UUID cID = dao.getNavigationResultAt(aID, cEReference).get(0).getAs(idType, idName);
-
-        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
-
-        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> dao.delete(cEClass, cID));
-        MatcherAssert.assertThat(exception1.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
-
-        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(cEClass, cID).isPresent());
-    }
-
-    @Test
-    public void testBidirectionalAssociation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        EntityType d = newEntityTypeBuilder().withName("D").build();
-        d.setMappedEntity(d);
-
-        EntityType a = newEntityTypeBuilder().withName("A").build();
-        a.setMappedEntity(a);
-
-        TwoWayRelationMember toD = newTwoWayRelationMemberBuilder()
-                .withName("d")
-                .withTarget(d)
-                .withLower(1).withUpper(1)
-                .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.ASSOCIATION)
-                .build();
-        TwoWayRelationMember toA = newTwoWayRelationMemberBuilder()
-                .withName("a")
-                .withTarget(a)
-                .withLower(0).withUpper(1)
-                .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.ASSOCIATION)
-                .build();
-
-        toA.setPartner(toD);
-        toD.setPartner(toA);
-
-        a.getRelations().add(toD);
-        d.getRelations().add(toA);
-
-        Model model = newModelBuilder()
-                .withName(MODEL_NAME)
-                .withElements(a, d)
-                .build();
-
-        runtimeFixture.setValidateModels(true);
-        runtimeFixture.init(model, datasourceFixture);
-        assertTrue(runtimeFixture.isInitialized());
-
-        DAO<UUID> dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
-        String idName = idProvider.getName();
-
-        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
-        EReference dEReference = runtimeFixture.getAsmReferenceOf(aEClass, "d").orElseThrow();
-        EClass dEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".D").orElseThrow();
-
-        Payload aPayload = dao.create(aEClass, Payload.map(
-                "d", Payload.empty()
-        ), DAO.QueryCustomizer.<UUID>builder().build());
-
-        UUID aID = aPayload.getAs(idType, idName);
-        UUID dID = dao.getNavigationResultAt(aID, dEReference).get(0).getAs(idType, idName);
-
-        assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(dEClass, dID).isPresent());
-
-        IllegalStateException exception2 = assertThrows(IllegalStateException.class, () -> dao.delete(dEClass, dID));
+        IllegalStateException exception2 = assertThrows(IllegalStateException.class, () -> dao.delete(bEClass, bID));
         MatcherAssert.assertThat(exception2.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
-        assertTrue(dao.getByIdentifier(dEClass, dID).isPresent());
+        assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
     }
 
 }
