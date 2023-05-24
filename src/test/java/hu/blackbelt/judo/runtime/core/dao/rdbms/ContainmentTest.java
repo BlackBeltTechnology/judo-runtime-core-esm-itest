@@ -31,7 +31,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
-import org.hamcrest.CoreMatchers;
+import org.hamcrest.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -746,7 +746,8 @@ public class ContainmentTest {
         assertTrue(containmentTargetInstance.isPresent());
         assertEquals("cr", containmentTargetInstance.get().getAs(String.class, "containmentTargetName"));
 
-        assertThrows(Exception.class, () -> dao.delete(containmentTarget, containmentID));
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.delete(containmentTarget, containmentID));
+        MatcherAssert.assertThat(exception.getMessage(), CoreMatchers.startsWith("There is mandatory references which is not removable"));
     }
 
 
