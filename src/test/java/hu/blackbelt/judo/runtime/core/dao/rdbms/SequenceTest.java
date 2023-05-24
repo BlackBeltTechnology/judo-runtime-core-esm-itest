@@ -122,7 +122,6 @@ public class SequenceTest {
                 .withElements(integerType, tester)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 

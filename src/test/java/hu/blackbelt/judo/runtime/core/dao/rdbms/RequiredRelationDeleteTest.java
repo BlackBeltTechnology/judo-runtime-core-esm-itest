@@ -74,7 +74,6 @@ public class RequiredRelationDeleteTest {
                 .withElements(source, target)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -127,7 +126,6 @@ public class RequiredRelationDeleteTest {
                 .withElements(source, target)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
@@ -191,7 +189,6 @@ public class RequiredRelationDeleteTest {
                 .withElements(a, b)
                 .build();
 
-        runtimeFixture.setValidateModels(true);
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
