@@ -301,16 +301,14 @@ public class StatementExecutorTest {
         List<OrderInfo> daoResult = orderInfoDao.query()
                 .orderBy(OrderInfoAttribute.ORDER_DATE)
                 .orderBy(OrderInfoAttribute.TOTAL_WEIGHT)
-                .limit(10)
-                .execute();
+                .execute(10, null);
         assertEquals(daoResult.size(), 1);
         assertEquals(daoResult.get(0).identifier().getIdentifier(), id);
 
         final List<CategoryInfo> daoCategories1 = orderInfoDao.queryCategories(daoResult.get(0).identifier())
                 .filterByCategoryName(matches("[Cc]ategory-[0-9]+"))
                 .orderByDescending(CategoryInfoAttribute.CATEGORY_NAME)
-                .limit(1)
-                .execute();
+                .execute(1, null);
         assertEquals(1, daoCategories1.size());
         assertEquals(buildCategory3().getCategoryName(), daoCategories1.get(0).getCategoryName());
         final List<CategoryInfo> daoCategories2 = orderInfoDao.queryCategories(daoResult.get(0).identifier())
@@ -318,8 +316,7 @@ public class StatementExecutorTest {
                 .orderBy(CategoryInfoAttribute.CATEGORY_NAME)
                 .maskedBy(CategoryInfoMask.categoryInfoMask()
                         .withCategoryName())
-                .limit(1)
-                .execute();
+                .execute(1, null);
         assertEquals(1, daoCategories2.size());
         assertEquals(buildCategory1().getCategoryName(), daoCategories2.get(0).getCategoryName());
 
