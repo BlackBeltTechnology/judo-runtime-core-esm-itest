@@ -31,10 +31,7 @@ import hu.blackbelt.judo.meta.esm.namespace.util.builder.ModelBuilder;
 import hu.blackbelt.judo.meta.esm.operation.OperationType;
 import hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders;
 import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.MappingBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.OneWayRelationMemberBuilder;
-import hu.blackbelt.judo.meta.esm.structure.util.builder.TwoWayRelationMemberBuilder;
+import hu.blackbelt.judo.meta.esm.structure.util.builder.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
@@ -61,15 +58,13 @@ import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBui
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
-import static hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION;
-import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
+import static hu.blackbelt.judo.meta.esm.structure.RelationKind.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
-import static org.junit.jupiter.api.Assertions.assertTrue;
-import static org.junit.jupiter.api.Assertions.fail;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -542,6 +537,134 @@ public class RangeTest {
         assertThat(selectableCreatures.stream().map(w -> w.get("name")).collect(Collectors.toSet()), equalTo(ImmutableSet.of("Visitor")));
         assertThat(availableCreatures.stream().map(w -> w.get("name")).collect(Collectors.toSet()), equalTo(ImmutableSet.of("Alien")));
 
+    }
+
+    @Test
+    public void testRangeWithContainerMethod(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        final Set<NamespaceElement> namespaceElements = new HashSet<>();
+
+        final EntityType servicePrice = EntityTypeBuilder.create()
+                .withName("ServicePrice")
+                .build();
+        servicePrice.setMapping(MappingBuilder.create().withTarget(servicePrice).build());
+        namespaceElements.add(servicePrice);
+
+        final EntityType partner = EntityTypeBuilder.create()
+                .withName("Partner")
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("servicePrices")
+                        .withTarget(servicePrice)
+                        .withLower(0).withUpper(-1)
+                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(RelationKind.COMPOSITION)
+                        .build())
+                .build();
+        partner.setMapping(MappingBuilder.create().withTarget(partner).build());
+        namespaceElements.add(partner);
+
+        final EntityType additionalService = EntityTypeBuilder.create()
+                .withName("AdditionalService")
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("servicePrice")
+                        .withTarget(servicePrice)
+                        .withLower(0).withUpper(1)
+                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(ASSOCIATION)
+                        .withRangeType(RangeType.DERIVED)
+                        .withRangeExpression("self!container(M::StockTransaction).client.servicePrices")
+                        .build())
+                .build();
+        additionalService.setMapping(MappingBuilder.create().withTarget(additionalService).build());
+        namespaceElements.add(additionalService);
+
+        final EntityType stockTransaction = EntityTypeBuilder.create()
+                .withName("StockTransaction")
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("client")
+                        .withTarget(partner)
+                        .withLower(1).withUpper(1)
+                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(RelationKind.ASSOCIATION)
+                        .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("additionalServices")
+                        .withTarget(additionalService)
+                        .withLower(0).withUpper(-1)
+                        .withMemberType(MemberType.STORED)
+                        .withRelationKind(RelationKind.COMPOSITION)
+                        .build())
+                .build();
+        stockTransaction.setMapping(MappingBuilder.create().withTarget(stockTransaction).build());
+        namespaceElements.add(stockTransaction);
+
+        final EntityType inBoundedStockTransaction = EntityTypeBuilder.create()
+                .withName("InBoundedStockTransaction")
+                .withGeneralizations(GeneralizationBuilder.create().withTarget(stockTransaction).build())
+                .build();
+        inBoundedStockTransaction.setMapping(MappingBuilder.create().withTarget(inBoundedStockTransaction).build());
+        namespaceElements.add(inBoundedStockTransaction);
+
+        final ActorType actor = newActorTypeBuilder()
+                .withName("Actor")
+                .withAccesses(newAccessBuilder()
+                        .withName("additionalService")
+                        .withLower(0).withUpper(-1)
+                        .withTarget(additionalService)
+                        .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                        .build())
+                .build();
+        namespaceElements.add(actor);
+
+        final Model model = ModelBuilder.create()
+                .withName(MODEL_NAME)
+                .withElements(namespaceElements)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
+
+        final EClass servicePriceType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".ServicePrice").orElseThrow();
+        final EClass partnerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Partner").orElseThrow();
+        final EClass additionalServiceType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".AdditionalService").orElseThrow();
+        final EClass inBoundedStockTransactionType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".InBoundedStockTransaction").orElseThrow();
+
+        final EReference referenceToServicePrices = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Partner#servicePrices").orElseThrow();
+        final EReference referenceToServicePrice = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".AdditionalService#servicePrice").orElseThrow();
+        final EReference referenceToClient = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".InBoundedStockTransaction#client").orElseThrow();
+        final EReference referenceToAdditionalServices = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".InBoundedStockTransaction#additionalServices").orElseThrow();
+
+
+        final Payload partnerPayload1 = runtimeFixture.getDao().create(
+                partnerType, Payload.map("servicePrices", List.of(Payload.empty())), null);
+
+        final Payload partnerPayload2 = runtimeFixture.getDao().create(
+                partnerType, Payload.map("servicePrices", List.of(Payload.empty())), null);
+
+        List<Payload> servicePricesPayload = runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, partnerPayload1), referenceToServicePrices);
+
+        assertEquals(1, servicePricesPayload.size());
+
+        final Payload stockTransactionPayload = runtimeFixture.getDao().create(
+                inBoundedStockTransactionType, Payload.map("client", partnerPayload1, "additionalServices", List.of(Payload.empty())), null);
+
+        Payload servicePricesOutOfPayload = runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, partnerPayload2), referenceToServicePrices).get(0);
+
+        Payload additionalServicePayload = runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, stockTransactionPayload), referenceToAdditionalServices).get(0);
+
+        Collection<Payload> rangeOf = runtimeFixture.getDao().getRangeOf(referenceToServicePrice, additionalServicePayload, null);
+
+        assertThat(rangeOf.stream().map(l -> getAsID(runtimeFixture, l)).toList(), equalTo(servicePricesPayload.stream().map(l -> getAsID(runtimeFixture, l)).toList()));
+
+        //try to add out of range
+
+        runtimeFixture.getDao().setReference(referenceToServicePrice, getAsID(runtimeFixture, additionalServicePayload), List.of(getAsID(runtimeFixture, servicePricesOutOfPayload)));
+
+        assertEquals(1, runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, additionalServicePayload), referenceToServicePrice).size());
+
+    }
+
+    private static UUID getAsID(JudoRuntimeFixture runtimeFixture, Payload stockTransactionPayload) {
+        return stockTransactionPayload.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
     }
 
 }
