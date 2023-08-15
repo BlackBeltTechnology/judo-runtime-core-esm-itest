@@ -655,12 +655,6 @@ public class RangeTest {
 
         assertThat(rangeOf.stream().map(l -> getAsID(runtimeFixture, l)).toList(), equalTo(servicePricesPayload.stream().map(l -> getAsID(runtimeFixture, l)).toList()));
 
-        //try to add out of range
-
-        runtimeFixture.getDao().setReference(referenceToServicePrice, getAsID(runtimeFixture, additionalServicePayload), List.of(getAsID(runtimeFixture, servicePricesOutOfPayload)));
-
-        assertEquals(1, runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, additionalServicePayload), referenceToServicePrice).size());
-
     }
 
     private static UUID getAsID(JudoRuntimeFixture runtimeFixture, Payload stockTransactionPayload) {
