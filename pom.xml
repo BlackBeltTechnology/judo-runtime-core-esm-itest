@@ -38,7 +38,7 @@
             javax.resource;version="[1.6,2)"
         </osgi-transaction-import>
 
-        <jackson-version>2.11.4</jackson-version>
+        <jackson-version>2.15.2</jackson-version>
         <jose4j-version>0.7.2</jose4j-version>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
@@ -528,7 +528,7 @@
         <dependency>
             <groupId>com.google.guava</groupId>
             <artifactId>guava</artifactId>
-            <version>27.1-jre</version>
+            <version>30.0-jre</version>
         </dependency>
 
         <dependency>
