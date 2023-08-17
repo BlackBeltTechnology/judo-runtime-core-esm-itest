@@ -655,6 +655,13 @@ public class RangeTest {
 
         assertThat(rangeOf.stream().map(l -> getAsID(runtimeFixture, l)).toList(), equalTo(servicePricesPayload.stream().map(l -> getAsID(runtimeFixture, l)).toList()));
 
+        // add payload with not existed id
+
+        runtimeFixture.getDao().createNavigationInstanceAt(getAsID(runtimeFixture, additionalServicePayload), referenceToServicePrice, Payload.empty(),null);
+        assertEquals(1, runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, additionalServicePayload), referenceToServicePrice).size());
+
+
+
     }
 
     private static UUID getAsID(JudoRuntimeFixture runtimeFixture, Payload stockTransactionPayload) {
