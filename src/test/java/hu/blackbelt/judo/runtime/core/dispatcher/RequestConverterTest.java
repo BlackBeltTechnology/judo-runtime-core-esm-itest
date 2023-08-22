@@ -198,7 +198,7 @@ public class RequestConverterTest {
 
         final RequestConverter requestConverter = RequestConverter.builder()
                 .transferObjectType(testerType)
-                .asmUtils(asmUtils)
+                .asmModel(asmModel)
                 .coercer(COERCER)
                 .payloadValidator(payloadValidator)
                 .trimString(false)
@@ -280,7 +280,7 @@ public class RequestConverterTest {
 
         final RequestConverter requestConverterMissing = RequestConverter.builder()
                 .transferObjectType(testerType)
-                .asmUtils(asmUtils)
+                .asmModel(asmModel)
                 .coercer(COERCER)
                 .payloadValidator(DefaultPayloadValidator.builder()
                         .coercer(COERCER)
@@ -296,7 +296,7 @@ public class RequestConverterTest {
 
         final RequestConverter requestConverterEmpty = RequestConverter.builder()
                 .transferObjectType(testerType)
-                .asmUtils(asmUtils)
+                .asmModel(asmModel)
                 .coercer(COERCER)
                 .payloadValidator(DefaultPayloadValidator.builder()
                         .coercer(COERCER)
@@ -312,7 +312,7 @@ public class RequestConverterTest {
 
         final RequestConverter requestConverterTrimmedEmpty = RequestConverter.builder()
                 .transferObjectType(testerType)
-                .asmUtils(asmUtils)
+                .asmModel(asmModel)
                 .coercer(COERCER)
                 .payloadValidator(DefaultPayloadValidator.builder()
                         .coercer(COERCER)
