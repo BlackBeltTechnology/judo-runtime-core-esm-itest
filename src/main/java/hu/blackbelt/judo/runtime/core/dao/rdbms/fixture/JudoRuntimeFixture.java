@@ -24,7 +24,7 @@ import com.google.common.collect.Maps;
 import com.google.inject.Module;
 import com.google.inject.*;
 import com.google.inject.util.Modules;
-import hu.blackbelt.epsilon.runtime.execution.api.Log;
+import org.slf4j.Logger;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.dispatcher.api.*;
@@ -219,7 +219,7 @@ public class JudoRuntimeFixture {
                     throw new IllegalStateException("Esm model is invalid:\n" + esmModel.getDiagnosticsAsString());
                 }
 
-                try (Log bufferedLog = new BufferedSlf4jLogger(log)) {
+                try (BufferedSlf4jLogger bufferedLog = new BufferedSlf4jLogger(log)) {
                     EsmEpsilonValidator.validateEsm(bufferedLog, esmModel, calculateEsmValidationScriptURI());
                 }
             }
