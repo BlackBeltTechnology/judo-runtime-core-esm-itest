@@ -31,7 +31,7 @@
             org.osgi.framework;version="[1.8,2.0)",
             !lombok,
             javax.annotation;version="[1.0,2)",
-            org.slf4j;version="(1.6,3]"
+            org.slf4j;version="[1.6,3)"
         </osgi-default-import>
         <osgi-transaction-import>
             javax.transaction.xa;version=!,
