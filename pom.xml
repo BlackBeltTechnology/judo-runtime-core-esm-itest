@@ -23,15 +23,15 @@
         <maven.compiler.source>17</maven.compiler.source>
         <maven.compiler.target>17</maven.compiler.target>
         <surefire-version>3.0.0-M5</surefire-version>
-        <slf4j-version>1.7.36</slf4j-version>
+        <slf4j-version>2.0.7</slf4j-version>
         <!--suppress UnresolvedMavenProperty -->
         <logback-test-config>${maven.multiModuleProjectDirectory}/logback-test.xml</logback-test-config>
 
         <osgi-default-import>
             org.osgi.framework;version="[1.8,2.0)",
             !lombok,
-            org.slf4j;version="[1.6,2)",
-            javax.annotation;version="[1.0,2)"
+            javax.annotation;version="[1.0,2)",
+            org.slf4j;version="[1.6,3)"
         </osgi-default-import>
         <osgi-transaction-import>
             javax.transaction.xa;version=!,
@@ -43,18 +43,18 @@
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
 
-        <epsilon-runtime-version>1.5.1.20230817_040936_9d1bfb69_develop</epsilon-runtime-version>
+        <epsilon-runtime-version>1.5.1.20230826_194510_c3f1e0d5_feature_JNG_5144_ReplaceLogger</epsilon-runtime-version>
         <judo-framework-version>2.0.0.20220616_142338_b5c75a39_develop</judo-framework-version>
-        <judo-tatami-core-version>1.1.4.20230817_041234_9c9d18e5_develop</judo-tatami-core-version>
+        <judo-tatami-core-version>1.1.4.20230826_202348_f54ba8e7_feature_JNG_5144_ReplaceLogger</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.6.20230824_041623_e4426618_develop</judo-runtime-core-version>
+        <judo-runtime-core-version>1.0.6.20230826_215054_f80a9866_feature_JNG_5144_ReplaceLogger</judo-runtime-core-version>
 
-        <judo-meta-esm-version>1.2.0.20230824_094524_d0fafe0d_develop</judo-meta-esm-version>
-        <judo-meta-psm-version>1.3.0.20230817_041451_c7d94464_develop</judo-meta-psm-version>
+        <judo-meta-esm-version>1.2.0.20230826_204147_6df0bb78_feature_JNG_5144_ReplaceLogger</judo-meta-esm-version>
+        <judo-meta-psm-version>1.3.0.20230826_204140_0b871a9f_feature_JNG_5144_ReplaceLogger</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20230825_041631_7408d4b9_develop</judo-tatami-version>
-        <judo-psm-generator-sdk-core-version>1.0.0.20230818_054940_535764f1_develop</judo-psm-generator-sdk-core-version>
+        <judo-tatami-version>1.1.0.20230826_205623_d2776f1f_feature_JNG_5144_ReplaceLogger</judo-tatami-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20230826_204806_b8a79aad_feature_JNG_5144_ReplaceLogger</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
