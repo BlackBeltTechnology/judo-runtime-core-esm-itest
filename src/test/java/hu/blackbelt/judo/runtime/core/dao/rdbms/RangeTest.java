@@ -226,7 +226,8 @@ public class RangeTest {
 
         final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<UUID>builder()
                 .withoutFeatures(true)
-                .build());
+                .build(),
+                true);
         log.debug("Range of breakfast: {}", rangeOfBreakfast);
         final Set<UUID> rangeOfBreakfastIds = rangeOfBreakfast.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfBreakfastIds, equalTo(ImmutableSet.of(galaAppleId, pinkLadyAppleId)));
@@ -246,7 +247,7 @@ public class RangeTest {
         final Set<UUID> rangeIds = range.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeIds, equalTo(ImmutableSet.of(galaAppleId)));
 
-        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fruitsOnShelf, null, null);
+        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fruitsOnShelf, null, null, true);
         log.debug("Range of fruits: {}", rangeOfFruits);
         final Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
@@ -372,7 +373,7 @@ public class RangeTest {
         log.debug("Saved car ABC-123: {}", car1);
 
         car1.put("color", "green");
-        final Collection<Payload> rangeOfShapeWheel1 = runtimeFixture.getDao().getRangeOf(spareWheelOfCarType, car1, null);
+        final Collection<Payload> rangeOfShapeWheel1 = runtimeFixture.getDao().getRangeOf(spareWheelOfCarType, car1, null, true);
         log.debug("Range of spare wheel for car ABC-123: {}", rangeOfShapeWheel1);
         assertThat(rangeOfShapeWheel1.stream().map(w -> w.get("produced")).collect(Collectors.toSet()), equalTo(ImmutableSet.of(2018, 2019, 2020, 2021, 2015)));
 
@@ -385,7 +386,7 @@ public class RangeTest {
                         map("produced", 2008),
                         map("produced", 1995)
                 )
-        ), null);
+        ), null, true);
         log.debug("Range of spare wheel for new car: {}", rangeOfShapeWheel2);
         assertThat(rangeOfShapeWheel2.stream().map(w -> w.get("produced")).collect(Collectors.toSet()), equalTo(ImmutableSet.of(2005, 2006, 2007, 2008, 1995)));
     }
@@ -531,7 +532,7 @@ public class RangeTest {
                 planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow().getAs(Collection.class, "availableVisitors");
 
         Collection<Payload> selectableCreatures = runtimeFixture.getDao().getRangeOf(referenceSelectableCreature, creaturePayload,
-                null);
+                null, true);
 
 
         assertThat(selectableCreatures.stream().map(w -> w.get("name")).collect(Collectors.toSet()), equalTo(ImmutableSet.of("Visitor")));
@@ -651,7 +652,7 @@ public class RangeTest {
 
         Payload additionalServicePayload = runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, stockTransactionPayload), referenceToAdditionalServices).get(0);
 
-        Collection<Payload> rangeOf = runtimeFixture.getDao().getRangeOf(referenceToServicePrice, additionalServicePayload, null);
+        Collection<Payload> rangeOf = runtimeFixture.getDao().getRangeOf(referenceToServicePrice, additionalServicePayload, null, true);
 
         assertThat(rangeOf.stream().map(l -> getAsID(runtimeFixture, l)).toList(), equalTo(servicePricesPayload.stream().map(l -> getAsID(runtimeFixture, l)).toList()));
 
