@@ -53,7 +53,10 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.runtime.core.validator.DefaultPayloadValidator.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.hamcrest.Matchers.*;
+import static org.hamcrest.Matchers.equalTo;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -102,13 +105,22 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .withMemberType(MemberType.STORED)
                 .build();
 
+
+        final DataMember subIssueCategoryTitle = newDataMemberBuilder()
+                .withName("title")
+                .withDataType(stringType)
+                .withRequired(true)
+                .withMemberType(MemberType.STORED)
+                .build();
+
         final EntityType subIssueCategory = newEntityTypeBuilder()
                 .withName("SubIssueCategory")
+                .withAttributes(subIssueCategoryTitle)
                 .build();
-        useEntityType(subIssueCategory).withMapping(newMappingBuilder().withTarget(subIssueCategory).build()).build();
+        subIssueCategory.setMappedEntity(subIssueCategory);
 
         OneWayRelationMember subIssueCategoryRel = newOneWayRelationMemberBuilder()
-                .withName("subIssueCategoryRel")
+                .withName("subIssueCategory")
                 .withLower(1).withUpper(1)
                 .withTarget(subIssueCategory)
                 .withMemberType(MemberType.STORED)
@@ -123,9 +135,17 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .build();
         useEntityType(issueCategory).withMapping(newMappingBuilder().withTarget(issueCategory).build()).build();
 
-        OneWayRelationMember issueCategories = newOneWayRelationMemberBuilder()
-                .withName("issueCategories")
-                .withLower(0).withUpper(-1)
+        OneWayRelationMember issueCategoryForAgg = newOneWayRelationMemberBuilder()
+                .withName("issueCategoryForAgg")
+                .withLower(1).withUpper(1)
+                .withTarget(issueCategory)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .build();
+
+        OneWayRelationMember issueCategoryForAss = newOneWayRelationMemberBuilder()
+                .withName("issueCategoryForAss")
+                .withLower(1).withUpper(1)
                 .withTarget(issueCategory)
                 .withMemberType(MemberType.STORED)
                 .withRelationKind(RelationKind.ASSOCIATION)
@@ -135,13 +155,21 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .withName("Issue")
                 .withAttributes(issueTitle)
                 .withAttributes(issueDescription)
-                .withRelations(issueCategories)
+                .withRelations(issueCategoryForAgg)
+                .withRelations(issueCategoryForAss)
                 .build();
-        useEntityType(issue).withMapping(newMappingBuilder().withTarget(issue).build()).build();
+        issue.setMappedEntity(issue);
 
         final TransferObjectType subIssueCategory_TO = newTransferObjectTypeBuilder()
                 .withName("SubIssueCategory_TO")
                 .withMapping(newMappingBuilder().withTarget(subIssueCategory).build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("title")
+                        .withDataType(stringType)
+                        .withRequired(true)
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(subIssueCategoryTitle)
+                        .build())
                 .build();
 
         final TransferObjectType issueCategory_TO = newTransferObjectTypeBuilder()
@@ -162,12 +190,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         .withBinding(issueCategoryDescription)
                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
-                        .withName("subIssueCategories")
+                        .withName("subIssueCategory")
                         .withLower(1).withUpper(1)
                         .withBinding(subIssueCategoryRel)
                         .withTarget(subIssueCategory_TO)
                         .withMemberType(MemberType.MAPPED)
-                        .withRelationKind(RelationKind.AGGREGATION)
+                        .withRelationKind(RelationKind.ASSOCIATION)
                         .build())
                 .build();
 
@@ -186,8 +214,8 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         .withMemberType(MemberType.TRANSIENT)
                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
-                        .withName("issueCategories")
-                        .withLower(0).withUpper(-1)
+                        .withName("issueCategoryAgg")
+                        .withLower(1).withUpper(1)
                         .withTarget(issueCategory_TO)
                         .withMemberType(MemberType.TRANSIENT)
                         .withRelationKind(RelationKind.AGGREGATION)
@@ -212,12 +240,20 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         .withBinding(issueDescription)
                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
-                        .withName("issueCategories")
-                        .withLower(0).withUpper(-1)
-                        .withBinding(issueCategories)
+                        .withName("issueCategoryAgg")
+                        .withLower(1).withUpper(1)
+                        .withBinding(issueCategoryForAgg)
                         .withTarget(issueCategory_TO)
                         .withMemberType(MemberType.MAPPED)
                         .withRelationKind(RelationKind.AGGREGATION)
+                        .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("issueCategoryAss")
+                        .withLower(1).withUpper(1)
+                        .withBinding(issueCategoryForAss)
+                        .withTarget(issueCategory_TO)
+                        .withMemberType(MemberType.MAPPED)
+                        .withRelationKind(RelationKind.ASSOCIATION)
                         .build())
                 .build();
 
@@ -249,7 +285,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     public void beforeEach(){
         validationContext = new java.util.TreeMap<>();
         validationContext.put(LOCATION_KEY, "");
-        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
         validationContext.put(VALIDATE_MISSING_FEATURES_KEY, true);
     }
 
@@ -273,24 +309,55 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass issueCategory_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IssueCategory_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
+        EClass subIssueCategory_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".SubIssueCategory_TO").orElseThrow();
+
+        //issueCategory must contains subIssueCategories
 
         Payload issueCategory = runtimeFixture.getDao().create(issueCategory_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "subIssueCategories", Payload.empty()
-        ), DAO.QueryCustomizer.<UUID>builder().mask(ImmutableMap.of("title", true)).build());
+                "subIssueCategory", Payload.map("title", "Title") // create new subIssueCategories
+        ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        Payload validePayload = Payload.map(
+        Payload subIssueCategory = runtimeFixture.getDao().getAllOf(subIssueCategory_TOType).get(0);
+
+        // Manipulate payload
+        subIssueCategory.remove("title");
+        issueCategory.put("subIssueCategory", subIssueCategory);
+        issueCategory.remove("title");
+
+        Payload validatePayload = Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategories", List.of(issueCategory)
+                "issueCategoryAgg", issueCategory
         );
 
-        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, validePayload, validationContext, false);
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
+
+        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, validatePayload, validationContext, false);
         assertTrue(validationResults.isEmpty());
 
-        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validePayload, validationContext, false);
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
+
+        validatePayload.put("issueCategoryAss", issueCategory);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validatePayload, validationContext, true);
         assertTrue(validationResults.isEmpty());
+
+        // Payload doesn't contain the required issueCategoryAgg
+        validatePayload.remove("issueCategoryAgg", issueCategory);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validatePayload, validationContext, false);
+        assertEquals(1, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+
+        // Payload doesn't contain the required issueCategoryAss
+        validatePayload.put("issueCategoryAgg", issueCategory);
+        validatePayload.remove("issueCategoryAss", issueCategory);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validatePayload, validationContext, false);
+        assertEquals(1, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss");
 
     }
 
@@ -301,19 +368,38 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
 
-        Payload validePayload = Payload.map(
+        Payload validatePayload = Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategories", List.of(
-                        Payload.map("title", "Title")
-                )
+                "issueCategoryAgg", Payload.map("title", "Title")
         );
 
-        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, validePayload, validationContext, false);
-        checkResults(validationResults);
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
 
-        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validePayload, validationContext, false);
-        checkResults(validationResults);
+        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, validatePayload, validationContext, false);
+        assertEquals(2, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAgg.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg.subIssueCategory");
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
+
+        validatePayload.put("issueCategoryAss", Payload.map("title", "Title"));
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validatePayload, validationContext, false);
+        assertEquals(4, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAgg.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg.subIssueCategory");
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAss.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss.subIssueCategory");
+
+        // Payload doesn't contain the required issueCategoryAss and issueCategoryAgg
+        validatePayload.remove("issueCategoryAgg");
+        validatePayload.remove("issueCategoryAss");
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, validatePayload, validationContext, false);
+        assertEquals(2, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss");
 
     }
 
@@ -327,17 +413,43 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         Payload issuePayload = runtimeFixture.getDao().create(issue_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategory", Payload.empty()
+                "issueCategoryAgg", Payload.map( "title", "Title",
+                                                    "description", "Description",
+                                                    "subIssueCategory", Payload.map("title", "Title")
+                ),
+                "issueCategoryAss", Payload.map("title", "Title",
+                                                    "description", "Description",
+                                                    "subIssueCategory", Payload.map("title", "Title")
+                )
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        issuePayload.put("issueCategories",List.of(Payload.map("title", "Title")));
-        issuePayload.remove("title");
+        issuePayload.put("issueCategoryAgg", Payload.map( "title", "Title"));
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
 
         Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, issuePayload, validationContext, false);
-        checkResults(validationResults);
+        assertEquals(2, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAgg.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg.subIssueCategory");
+
+        issuePayload.put("issueCategoryAss", Payload.map( "title", "Title"));
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
 
         validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
-        checkResults(validationResults);
+        assertEquals(4, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAgg.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg.subIssueCategory");
+        checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAss.description");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss.subIssueCategory");
+
+        // Check payload is okey without relations
+
+        issuePayload.remove("issueCategoryAss");
+        issuePayload.remove("issueCategoryAgg");
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
+        assertTrue(validationResults.isEmpty());
 
     }
 
@@ -352,31 +464,51 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         Payload issuePayload = runtimeFixture.getDao().create(issue_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategory", Payload.empty()
+                "issueCategoryAgg", Payload.map( "title", "Title",
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
+                ),
+                "issueCategoryAss", Payload.map("title", "Title",
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
+                )
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         Payload issueCategoryPayload = runtimeFixture.getDao().create(issueCategory_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "subIssueCategories", Payload.empty()
+                "subIssueCategory", Payload.map("title", "Title")
         ), DAO.QueryCustomizer.<UUID>builder().mask(ImmutableMap.of("title", true)).build());
 
-        issuePayload.put("issueCategories", List.of(issueCategoryPayload));
+        issueCategoryPayload.remove("title");
+        issuePayload.put("issueCategoryAgg", issueCategoryPayload);
         issuePayload.remove("title");
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
 
         Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, issuePayload, validationContext, false);
         assertTrue(validationResults.isEmpty());
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
+
+        issuePayload.put("issueCategoryAss", issueCategoryPayload);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
+        assertTrue(validationResults.isEmpty());
+
+        // Check payload is okey without relations
+
+        issuePayload.remove("issueCategoryAss");
+        issuePayload.remove("issueCategoryAgg");
 
         validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
         assertTrue(validationResults.isEmpty());
 
     }
 
-    private static void checkResults(Collection<ValidationResult> validationResults) {
-        assertThat(validationResults, hasSize(2));
-        assertTrue(validationResults.stream().anyMatch(f -> "MISSING_REQUIRED_ATTRIBUTE".equals(f.getCode())
-                && ValidationResult.Level.ERROR.equals(f.getLevel())));
-        assertTrue(validationResults.stream().anyMatch(f -> "MISSING_REQUIRED_RELATION".equals(f.getCode())
-                && ValidationResult.Level.ERROR.equals(f.getLevel())));
+    private static void checkResultsError(Collection<ValidationResult> validationResults, String code, String location) {
+        assertTrue(validationResults.stream().anyMatch(f -> code.equals(f.getCode())
+                && location.equals(f.getLocation())));
     }
+
 }
