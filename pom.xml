@@ -38,7 +38,7 @@
             javax.resource;version="[1.6,2)"
         </osgi-transaction-import>
 
-        <jackson-version>2.14.2</jackson-version>
+        <jackson-version>2.15.2</jackson-version>
         <jose4j-version>0.7.2</jose4j-version>
         <sonar-maven-plugin-version>3.7.0.1746</sonar-maven-plugin-version>
         <jacoco.version>0.8.6</jacoco.version>
