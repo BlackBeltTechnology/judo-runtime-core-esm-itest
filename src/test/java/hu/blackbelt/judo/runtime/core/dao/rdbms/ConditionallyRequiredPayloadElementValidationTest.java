@@ -40,22 +40,16 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
-import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
 import java.util.Arrays;
 import java.util.Collection;
-import java.util.List;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static hu.blackbelt.judo.runtime.core.validator.DefaultPayloadValidator.*;
-import static org.hamcrest.MatcherAssert.assertThat;
-import static org.hamcrest.Matchers.*;
-import static org.hamcrest.Matchers.equalTo;
-import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -282,7 +276,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     }
 
     @BeforeEach
-    public void beforeEach(){
+    public void beforeEach() {
         validationContext = new java.util.TreeMap<>();
         validationContext.put(LOCATION_KEY, "");
         validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
@@ -296,15 +290,16 @@ public class ConditionallyRequiredPayloadElementValidationTest {
 
     // Cases
     //
-    //  Issue_TO/CreateIssueInput has no id, IssueCategory_TO has id
-    //  Issue_TO/CreateIssueInput has no id, IssueCategory_TO has no id
-    //  Issue_TO/CreateIssueInput has id, IssueCategory_TO has no id
+    //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO has id
+    //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO doesn't have id
+    //  Issue_TO/CreateIssueInput has id, IssueCategory_TO doesn't have id
     //  Issue_TO/CreateIssueInput has id, IssueCategory_TO has id
+    //  Issue_TO/CreateIssueInput has id and required elements value is null
+    //  Issue_TO/CreateIssueInput doesn't have id and required elements value is null
 
-
-    //  Issue_TO/CreateIssueInput has no id, IssueCategory_TO has id
+    //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO has id
     @Test
-    public void testPayloadFirstLevelHasIdSubLevelHasNotID(JudoRuntimeFixture runtimeFixture) {
+    public void testPayloadFirstLevelDoesNotHaveIdSubLevelHasID(JudoRuntimeFixture runtimeFixture) {
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass issueCategory_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IssueCategory_TO").orElseThrow();
@@ -361,9 +356,9 @@ public class ConditionallyRequiredPayloadElementValidationTest {
 
     }
 
-    //  Issue_TO/CreateIssueInput has no id, IssueCategory_TO has no id
+    //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO doesn't have id
     @Test
-    public void testPayloadFirstLevelHasNoIdSubLevelHasNoID(JudoRuntimeFixture runtimeFixture) {
+    public void testPayloadFirstLevelDoesNotHaveIdSubLevelDoesNotHaveID(JudoRuntimeFixture runtimeFixture) {
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
@@ -403,9 +398,9 @@ public class ConditionallyRequiredPayloadElementValidationTest {
 
     }
 
-    //  Issue_TO/CreateIssueInput has id, IssueCategory_TO has no id
+    //  Issue_TO/CreateIssueInput has id, IssueCategory_TO doesn't have id
     @Test
-    public void testPayloadFirstLevelHasIdSubLevelHasNoID(JudoRuntimeFixture runtimeFixture) {
+    public void testPayloadFirstLevelHasIdSubLevelDoesNotHaveID(JudoRuntimeFixture runtimeFixture) {
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
@@ -413,17 +408,18 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         Payload issuePayload = runtimeFixture.getDao().create(issue_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategoryAgg", Payload.map( "title", "Title",
-                                                    "description", "Description",
-                                                    "subIssueCategory", Payload.map("title", "Title")
+                "issueCategoryAgg", Payload.map(
+                        "title", "Title",
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
                 ),
                 "issueCategoryAss", Payload.map("title", "Title",
-                                                    "description", "Description",
-                                                    "subIssueCategory", Payload.map("title", "Title")
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
                 )
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
-        issuePayload.put("issueCategoryAgg", Payload.map( "title", "Title"));
+        issuePayload.put("issueCategoryAgg", Payload.map("title", "Title"));
 
         validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
 
@@ -432,7 +428,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAgg.description");
         checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg.subIssueCategory");
 
-        issuePayload.put("issueCategoryAss", Payload.map( "title", "Title"));
+        issuePayload.put("issueCategoryAss", Payload.map("title", "Title"));
 
         validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
 
@@ -443,7 +439,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         checkResultsError(validationResults, "MISSING_REQUIRED_ATTRIBUTE", "issueCategoryAss.description");
         checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss.subIssueCategory");
 
-        // Check payload is okey without relations
+        // Check payload is okay without relations
 
         issuePayload.remove("issueCategoryAss");
         issuePayload.remove("issueCategoryAgg");
@@ -464,7 +460,8 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         Payload issuePayload = runtimeFixture.getDao().create(issue_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
-                "issueCategoryAgg", Payload.map( "title", "Title",
+                "issueCategoryAgg", Payload.map(
+                        "title", "Title",
                         "description", "Description",
                         "subIssueCategory", Payload.map("title", "Title")
                 ),
@@ -503,6 +500,76 @@ public class ConditionallyRequiredPayloadElementValidationTest {
 
         validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
         assertTrue(validationResults.isEmpty());
+
+    }
+
+
+    @Test
+    public void testPayloadFirstLevelHasIdAndContainsRequiredElementWithNull(JudoRuntimeFixture runtimeFixture) {
+
+        EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
+        EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
+
+        Payload issuePayload = runtimeFixture.getDao().create(issue_TOType, Payload.map(
+                "title", "Title",
+                "description", "Description",
+                "issueCategoryAgg", Payload.map(
+                        "title", "Title",
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
+                ),
+                "issueCategoryAss", Payload.map(
+                        "title", "Title",
+                        "description", "Description",
+                        "subIssueCategory", Payload.map("title", "Title")
+                )
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        issuePayload.put("issueCategoryAgg", null);
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
+
+        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, issuePayload, validationContext, false);
+        assertEquals(1, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+
+        issuePayload.put("issueCategoryAss", null);
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
+        assertEquals(2, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss");
+
+    }
+
+    @Test
+    public void testPayloadFirstLevelDoesNotHaveIdAndContainsRequiredElementWithNull(JudoRuntimeFixture runtimeFixture) {
+
+        EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
+        EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
+
+        Payload issuePayload =  Payload.map(
+                "title", "Title",
+                "description", "Description",
+                "issueCategoryAgg", null
+        );
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, false);
+
+        Collection<ValidationResult> validationResults = runtimeFixture.getPayloadValidator().validatePayload(createIssueInputType, issuePayload, validationContext, false);
+        assertEquals(1, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+
+        issuePayload.put("issueCategoryAss", null);
+
+        validationContext.put(VALIDATE_FOR_CREATE_OR_UPDATE_KEY, true);
+
+        validationResults = runtimeFixture.getPayloadValidator().validatePayload(issue_TOType, issuePayload, validationContext, false);
+        assertEquals(2, validationResults.size());
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAgg");
+        checkResultsError(validationResults, "MISSING_REQUIRED_RELATION", "issueCategoryAss");
 
     }
 
