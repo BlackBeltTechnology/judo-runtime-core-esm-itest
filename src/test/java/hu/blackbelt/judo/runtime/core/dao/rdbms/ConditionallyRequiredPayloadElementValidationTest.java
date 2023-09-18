@@ -35,11 +35,11 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
-import org.junit.jupiter.api.AfterAll;
-import org.junit.jupiter.api.BeforeAll;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.EnumSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
 import java.util.Arrays;
@@ -67,7 +67,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         return MODEL_NAME;
     }
 
-    protected static Model getEsmModel() {
+    protected static Model getEsmModel(RelationKind relationType) {
 
         final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
@@ -113,12 +113,13 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .build();
         subIssueCategory.setMappedEntity(subIssueCategory);
 
+
         OneWayRelationMember subIssueCategoryRel = newOneWayRelationMemberBuilder()
                 .withName("subIssueCategory")
                 .withLower(1).withUpper(1)
                 .withTarget(subIssueCategory)
                 .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(relationType)
                 .build();
 
         final EntityType issueCategory = newEntityTypeBuilder()
@@ -134,7 +135,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .withLower(1).withUpper(1)
                 .withTarget(issueCategory)
                 .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(relationType)
                 .build();
 
         OneWayRelationMember issueCategoryForAss = newOneWayRelationMemberBuilder()
@@ -142,7 +143,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 .withLower(1).withUpper(1)
                 .withTarget(issueCategory)
                 .withMemberType(MemberType.STORED)
-                .withRelationKind(RelationKind.ASSOCIATION)
+                .withRelationKind(relationType)
                 .build();
 
         final EntityType issue = newEntityTypeBuilder()
@@ -268,13 +269,6 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         return model;
     }
 
-    @BeforeAll
-    public static void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        runtimeFixture.setValidateModels(true);
-        runtimeFixture.init(getEsmModel(), datasourceFixture);
-        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
-    }
-
     @BeforeEach
     public void beforeEach() {
         validationContext = new java.util.TreeMap<>();
@@ -283,8 +277,8 @@ public class ConditionallyRequiredPayloadElementValidationTest {
         validationContext.put(VALIDATE_MISSING_FEATURES_KEY, true);
     }
 
-    @AfterAll
-    public static void teardown(JudoRuntimeFixture runtimeFixture) {
+    @AfterEach
+    public void teardown(JudoRuntimeFixture runtimeFixture) {
         runtimeFixture.dropDatabase();
     }
 
@@ -298,8 +292,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     //  Issue_TO/CreateIssueInput doesn't have id and required elements value is null
 
     //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO has id
-    @Test
-    public void testPayloadFirstLevelDoesNotHaveIdSubLevelHasID(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelDoesNotHaveIdSubLevelHasID(RelationKind relationKind, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass issueCategory_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IssueCategory_TO").orElseThrow();
@@ -357,8 +355,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     }
 
     //  Issue_TO/CreateIssueInput doesn't have id, IssueCategory_TO doesn't have id
-    @Test
-    public void testPayloadFirstLevelDoesNotHaveIdSubLevelDoesNotHaveID(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelDoesNotHaveIdSubLevelDoesNotHaveID(RelationKind relationKind,JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
@@ -399,8 +401,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     }
 
     //  Issue_TO/CreateIssueInput has id, IssueCategory_TO doesn't have id
-    @Test
-    public void testPayloadFirstLevelHasIdSubLevelDoesNotHaveID(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelHasIdSubLevelDoesNotHaveID(RelationKind relationKind, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
@@ -450,8 +456,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     }
 
     //  Issue_TO/CreateIssueInput has id, IssueCategory_TO has id
-    @Test
-    public void testPayloadFirstLevelHasIdSubLevelHasID(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelHasIdSubLevelHasID(RelationKind relationKind, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass issueCategory_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".IssueCategory_TO").orElseThrow();
@@ -504,8 +514,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
     }
 
 
-    @Test
-    public void testPayloadFirstLevelHasIdAndContainsRequiredElementWithNull(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelHasIdAndContainsRequiredElementWithNull(RelationKind relationKind, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
@@ -544,8 +558,12 @@ public class ConditionallyRequiredPayloadElementValidationTest {
 
     }
 
-    @Test
-    public void testPayloadFirstLevelDoesNotHaveIdAndContainsRequiredElementWithNull(JudoRuntimeFixture runtimeFixture) {
+    @ParameterizedTest
+    @EnumSource(value = RelationKind.class, names = {"ASSOCIATION", "COMPOSITION"})
+    public void testPayloadFirstLevelDoesNotHaveIdAndContainsRequiredElementWithNull(RelationKind relationKind, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getEsmModel(relationKind), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         EClass issue_TOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Issue_TO").orElseThrow();
         EClass createIssueInputType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CreateIssueInput").orElseThrow();
