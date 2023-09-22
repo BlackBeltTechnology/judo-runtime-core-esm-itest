@@ -155,7 +155,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(fixture.getContents(DTO + "ProductDetails").size(), is(1));
+        assertThat(fixture.getContents(DTO + "ProductDetails").size(), is(2));
         assertThat(fixture.getContents(DTO + "Product").size(), is(1));
         assertThat(output.get("__entityType"), is("demo.entities.Product"));
         assertThat(output.getAsPayload("details").get("__entityType"), is("demo.entities.ProductDetails"));
