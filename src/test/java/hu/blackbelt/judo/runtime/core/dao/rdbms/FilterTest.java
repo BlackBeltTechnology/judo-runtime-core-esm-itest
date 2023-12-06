@@ -471,7 +471,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e4Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final UUID e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #4 ({}): {}", e2Id, example2);
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
