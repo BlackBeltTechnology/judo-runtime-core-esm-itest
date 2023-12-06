@@ -423,7 +423,7 @@ public class FilterTest {
                 .orElseThrow(() -> new IllegalStateException("Default transfer object type of Example not found in ASM model"));
 
         final Payload example1 = runtimeFixture.getDao().create(exampleType, Payload.map(
-                "stringAttr", "\\napple"
+                "stringAttr", "\\apple"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
@@ -433,7 +433,7 @@ public class FilterTest {
 
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
-                        .filter("this.stringAttr!like('%\\\\napple%')")
+                        .filter("this.stringAttr!like('%\\\\apple%')")
                         .build()),
                 equalTo(1L)
         );
@@ -465,6 +465,21 @@ public class FilterTest {
                         .build()),
                 equalTo(1L)
         );
+
+        final Payload example4 = runtimeFixture.getDao().create(exampleType, Payload.map(
+                "stringAttr", "\\t\\r\\n\\b\\f"
+        ), DAO.QueryCustomizer.<UUID>builder()
+                .mask(Collections.emptyMap())
+                .build());
+        final UUID e4Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        log.debug("Created example entity #4 ({}): {}", e2Id, example2);
+        assertThat(
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
+                        .filter("this.stringAttr!like('%\\\\t\\\\r\\\\n\\\\b%')")
+                        .build()),
+                equalTo(1L)
+        );
+
     }
 
     @Test
