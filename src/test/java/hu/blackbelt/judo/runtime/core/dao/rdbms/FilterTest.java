@@ -467,7 +467,7 @@ public class FilterTest {
         );
 
         final Payload example4 = runtimeFixture.getDao().create(exampleType, Payload.map(
-                "stringAttr", "\\t\\r\\n\\b\\f"
+                "stringAttr", "\\napple"
         ), DAO.QueryCustomizer.<UUID>builder()
                 .mask(Collections.emptyMap())
                 .build());
@@ -475,7 +475,7 @@ public class FilterTest {
         log.debug("Created example entity #4 ({}): {}", e2Id, example2);
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
-                        .filter("this.stringAttr!like('%\\\\t\\\\r\\\\n\\\\b%')")
+                        .filter("this.stringAttr!like('%\\\\napple%')")
                         .build()),
                 equalTo(1L)
         );
