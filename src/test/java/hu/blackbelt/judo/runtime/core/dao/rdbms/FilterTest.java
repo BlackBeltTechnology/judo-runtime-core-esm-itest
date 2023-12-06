@@ -387,6 +387,102 @@ public class FilterTest {
     }
 
     @Test
+    public void testEscapeCharacterInString(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        final DataFeature stringAttr = newDataMemberBuilder()
+                .withName("stringAttr")
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        final EntityType exampleEntity = newEntityTypeBuilder()
+                .withName("Example")
+                .withAttributes(stringAttr)
+                .build();
+
+
+        final Model model = newModelBuilder()
+                .withName(getModelName())
+                .withElements(newPackageBuilder()
+                        .withName("type")
+                        .withElements(Arrays.asList(stringType))
+                        .build())
+                .withElements(newPackageBuilder()
+                        .withName("entity")
+                        .withElements(exampleEntity)
+                        .build())
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass exampleType = runtimeFixture.getAsmUtils().all(EClass.class)
+                .filter(c -> (DTO_PACKAGE + ".entity.Example").equals(AsmUtils.getClassifierFQName(c)))
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("Default transfer object type of Example not found in ASM model"));
+
+        final Payload example1 = runtimeFixture.getDao().create(exampleType, Payload.map(
+                "stringAttr", "\\apple"
+        ), DAO.QueryCustomizer.<UUID>builder()
+                .mask(Collections.emptyMap())
+                .build());
+        final UUID e1Id = example1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+
+        log.debug("Created example entity #1 ({}): {}", e1Id, example1);
+
+        assertThat(
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
+                        .filter("this.stringAttr!like('%\\\\apple%')")
+                        .build()),
+                equalTo(1L)
+        );
+
+        final Payload example2 = runtimeFixture.getDao().create(exampleType, Payload.map(
+                "stringAttr", "\\a\n"
+        ), DAO.QueryCustomizer.<UUID>builder()
+                .mask(Collections.emptyMap())
+                .build());
+        final UUID e2Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        log.debug("Created example entity #2 ({}): {}", e2Id, example2);
+        assertThat(
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
+                        .filter("this.stringAttr!like('%\\\\a\n%')")
+                        .build()),
+                equalTo(1L)
+        );
+
+        final Payload example3 = runtimeFixture.getDao().create(exampleType, Payload.map(
+                "stringAttr", "\t\r\n\b\f"
+        ), DAO.QueryCustomizer.<UUID>builder()
+                .mask(Collections.emptyMap())
+                .build());
+        final UUID e3Id = example3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        log.debug("Created example entity #3 ({}): {}", e3Id, example3);
+        assertThat(
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
+                        .filter("this.stringAttr!like('%\t\r\n\b\f%')")
+                        .build()),
+                equalTo(1L)
+        );
+
+        final Payload example4 = runtimeFixture.getDao().create(exampleType, Payload.map(
+                "stringAttr", "\\napple"
+        ), DAO.QueryCustomizer.<UUID>builder()
+                .mask(Collections.emptyMap())
+                .build());
+        final UUID e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        log.debug("Created example entity #4 ({}): {}", e2Id, example2);
+        assertThat(
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<UUID>builder()
+                        .filter("this.stringAttr!like('%\\\\napple%')")
+                        .build()),
+                equalTo(1L)
+        );
+
+    }
+
+    @Test
     public void testFilteredAccess(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         final hu.blackbelt.judo.meta.psm.type.StringType stringType = TypeBuilders.newStringTypeBuilder().withName("String").withMaxLength(255).build();
 
