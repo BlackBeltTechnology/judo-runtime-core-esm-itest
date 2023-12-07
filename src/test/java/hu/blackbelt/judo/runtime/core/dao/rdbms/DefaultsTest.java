@@ -340,7 +340,6 @@ public class DefaultsTest {
         useEntityType(orderItem)
                 .withMapping(newMappingBuilder().withTarget(orderItem).build())
                 .build();
-        //orderItem.setMapping(newMappingBuilder().withTarget(orderItem).build());
 
         final TransferObjectType orderItemDTO = newTransferObjectTypeBuilder()
                 .withMapping(newMappingBuilder().withTarget(orderItem).build())
