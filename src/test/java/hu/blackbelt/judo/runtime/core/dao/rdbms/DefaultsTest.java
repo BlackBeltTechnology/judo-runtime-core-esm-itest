@@ -122,9 +122,75 @@ public class DefaultsTest {
                 .withName("TesterDTO2")
                 .build();
 
+        final TransferObjectType testerDTO3 = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(tester).build())
+                .withName("TesterDTO3")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("stringOnDTO")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .build())
+                .build();
+
+        final TransferObjectType testerDTO4 = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(tester).build())
+                .withName("TesterDTO4")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("stringOnDTO")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .withRequired(true)
+                        .build())
+                .build();
+
+        final TransferObjectType testerDTO3WithSameMappingFieldName = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(tester).build())
+                .withName("TesterDTO3WithSameMappingFieldName")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("string")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .build())
+                .build();
+
+        final TransferObjectType testerDTO4WithSameMappingFieldName = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(tester).build())
+                .withName("TesterDTO4WithSameMappingFieldName")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("string")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .withRequired(true)
+                        .build())
+                .build();
+
+        final TransferObjectType mapsAnAttributeTwice = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(tester).build())
+                .withName("MapsAnAttributeTwice")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("string")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .withRequired(true)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("string2")
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(stringOfTester)
+                        .build())
+                .build();
+
         model.getElements().addAll(Arrays.asList(
                 stringType, integerType,
-                tester, testerDTO1, testerDTO2
+                tester, testerDTO1, testerDTO2, testerDTO3, testerDTO4,
+                testerDTO3WithSameMappingFieldName, testerDTO4WithSameMappingFieldName,
+                mapsAnAttributeTwice
         ));
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -132,6 +198,11 @@ public class DefaultsTest {
         final EClass testerType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tester").orElseThrow();
         final EClass testerDTO1Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO1").orElseThrow();
         final EClass testerDTO2Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO2").orElseThrow();
+        final EClass testerDTO3Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO3").orElseThrow();
+        final EClass testerDTO4Type = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO4").orElseThrow();
+        final EClass testerDTO3WithSameMappingFieldNameType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO3WithSameMappingFieldName").orElseThrow();
+        final EClass testerDTO4WithSameMappingFieldNameType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TesterDTO4WithSameMappingFieldName").orElseThrow();
+        final EClass mapsAnAttributeTwiceType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".MapsAnAttributeTwice").orElseThrow();
 
         final Payload tester10 = runtimeFixture.getDao().create(testerType, Payload.map("number", 10L), null);
         log.debug("Tester 10: {}", tester10);
@@ -210,6 +281,22 @@ public class DefaultsTest {
         assertThat(testerDto2DefaultsEntity.get("string"), equalTo("text"));
         assertThat(testerDto2DefaultsEntity.get("selected"), notNullValue());
         assertThat(testerDto2DefaultsEntity.getAsPayload("selected").getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(testerDto1DefaultsEntity.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())));
+
+        final Payload testDefaultValueMappingWithOptionalFields = runtimeFixture.getDao().create(testerDTO3Type, Payload.empty(), null);
+        assertEquals("text", testDefaultValueMappingWithOptionalFields.get("stringOnDTO"));
+
+        final Payload testDefaultValueMappingWithRequiredFields = runtimeFixture.getDao().create(testerDTO4Type, Payload.empty(), null);
+        assertEquals("text", testDefaultValueMappingWithRequiredFields.get("stringOnDTO"));
+
+        final Payload testDefaultValueMappingWithOptionalFieldsWithSameFieldname = runtimeFixture.getDao().create(testerDTO3WithSameMappingFieldNameType, Payload.empty(), null);
+        assertEquals("text", testDefaultValueMappingWithOptionalFieldsWithSameFieldname.get("string"));
+
+        final Payload testDefaultValueMappingWithRequiredFieldsWithSameFieldname = runtimeFixture.getDao().create(testerDTO4WithSameMappingFieldNameType, Payload.empty(), null);
+        assertEquals("text", testDefaultValueMappingWithRequiredFieldsWithSameFieldname.get("string"));
+
+        final Payload mapsAnAttributeTwiceTypeTest = runtimeFixture.getDao().create(mapsAnAttributeTwiceType, Payload.empty(), null);
+        assertEquals("text", mapsAnAttributeTwiceTypeTest.get("string"));
+        assertEquals("text", mapsAnAttributeTwiceTypeTest.get("string2"));
     }
 
     @Test
