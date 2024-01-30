@@ -26,10 +26,7 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.measure.DurationType;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.BooleanType;
-import hu.blackbelt.judo.meta.esm.type.NumericType;
-import hu.blackbelt.judo.meta.esm.type.StringType;
-import hu.blackbelt.judo.meta.esm.type.TimestampType;
+import hu.blackbelt.judo.meta.esm.type.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
@@ -363,6 +360,34 @@ public class OrderingTest {
         StringType stringType = newStringTypeBuilder().withName("string").withMaxLength(255).build();
         TimestampType timestampType = newTimestampTypeBuilder().withName("timestampType").withBaseUnit(DurationType.SECOND).build();
         BooleanType booleanType = newBooleanTypeBuilder().withName("boolean").build();
+        final EnumerationType enumType = newEnumerationTypeBuilder()
+                .withName("Timezone")
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("Africa")
+                        .withOrdinal(0)
+                        .build())
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("Asia")
+                        .withOrdinal(1)
+                        .build())
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("Europe")
+                        .withOrdinal(2)
+                        .build())
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("America")
+                        .withOrdinal(3)
+                        .build())
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("Antarctica")
+                        .withOrdinal(4)
+                        .build())
+                .withMembers(newEnumerationMemberBuilder()
+                        .withName("Australia")
+                        .withOrdinal(5)
+                        .build())
+                .build();
+
 
         EntityType watch = newEntityTypeBuilder()
                 .withName("Watch")
@@ -390,6 +415,12 @@ public class OrderingTest {
                                 .withRequired(false)
                                 .withDataType(booleanType)
                                 .withMemberType(MemberType.STORED)
+                                .build(),
+                        newDataMemberBuilder()
+                                .withName("timeZone")
+                                .withRequired(false)
+                                .withDataType(enumType)
+                                .withMemberType(MemberType.STORED)
                                 .build()
                         )
                 .build();
@@ -397,7 +428,7 @@ public class OrderingTest {
 
         final Model model = newModelBuilder()
                 .withName(getModelName())
-                .withElements(timestampType, stringType, watch, booleanType)
+                .withElements(timestampType, stringType, watch, booleanType, enumType)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
@@ -415,7 +446,8 @@ public class OrderingTest {
                         Payload.map(
                             "name", rolexName,
                             "time", OffsetDateTime.of(2021, 7, 28, 10, 30, 1, 111_000_000, ZoneOffset.UTC),
-                            "isGolden", false
+                            "isGolden", false,
+                            "timeZone", 5
                         ),
                         DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(idType, idName);
@@ -427,7 +459,8 @@ public class OrderingTest {
                         Payload.map(
                             "name", omegaName,
                             "time", OffsetDateTime.of(2021, 7, 28, 10, 30, 1, 110_000_000, ZoneOffset.UTC),
-                            "isGolden", null
+                            "isGolden", null,
+                            "timeZone", 1
                         ),
                         DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(idType, idName);
@@ -439,7 +472,8 @@ public class OrderingTest {
                         Payload.map(
                             "name", bulgariName,
                             "time", OffsetDateTime.of(2021, 7, 28, 10, 30, 1, 100_000_000, ZoneOffset.UTC),
-                            "isGolden", true
+                            "isGolden", true,
+                                "timeZone", 3
                         ),
                         DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(idType, idName);
@@ -451,7 +485,8 @@ public class OrderingTest {
                         Payload.map(
                             "name", hamiltonName,
                             "time", OffsetDateTime.of(2021, 7, 28, 10, 30, 1, 0, ZoneOffset.UTC),
-                            "isGolden", null
+                            "isGolden", null,
+                                "timeZone", null
                         ),
                         DAO.QueryCustomizer.<UUID>builder().build())
                 .getAs(idType, idName);
@@ -522,6 +557,35 @@ public class OrderingTest {
                 watchesDesc.stream().map(p -> (Boolean)p.get("isGolden")).collect(Collectors.toList())
         );
     }
+
+    @Test
+    @DisplayName("Test EnumerationOrder")
+    public void testEnumerationOrder(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        createWatchSchemaAndRecords(runtimeFixture, datasourceFixture);
+
+        EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
+        EAttribute timeZone = watchEClass.getEAllAttributes().stream().filter(a -> "timeZone".equals(a.getName())).collect(Collectors.toList()).get(0);
+
+        List<Payload> watches = runtimeFixture.getDao()
+                .search(watchEClass,
+                        DAO.QueryCustomizer.<UUID>builder()
+                                .orderBy(DAO.OrderBy.builder()
+                                        .attribute(timeZone)
+                                        .descending(false)
+                                        .build())
+                                .build());
+
+        log.debug(watches.stream().map(p -> {
+            Integer localTimeZone = p.getAs(Integer.class, "timeZone");
+            return "[" + p.getAs(String.class, "name") + " - " + localTimeZone + "]";
+        }).collect(Collectors.joining(", ")));
+
+        assertEquals(
+                Arrays.asList(1, 3, 5, null),
+                watches.stream().map(p -> (Integer)p.get("timeZone")).collect(Collectors.toList())
+        );
+    }
+
 
     @Test
     @DisplayName("Test TimestampPaging")
