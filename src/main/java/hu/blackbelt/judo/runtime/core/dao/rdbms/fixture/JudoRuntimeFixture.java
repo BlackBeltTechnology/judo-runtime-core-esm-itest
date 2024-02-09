@@ -351,7 +351,7 @@ public class JudoRuntimeFixture {
             injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
             this.initialized = true;
 
-            final EMap<EOperation, Function<Payload, Payload>> scripts = new BasicEMap<>();
+            final Map<EOperation, Function<Payload, Payload>> scripts = new HashMap<>();
 
             Map<String, String> sourceCodesByFqName = Maps.newHashMap();
             ScriptModelResourceSupport scriptModelResourceSupport =
