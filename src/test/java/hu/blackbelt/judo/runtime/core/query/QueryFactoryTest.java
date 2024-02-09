@@ -36,7 +36,6 @@ import hu.blackbelt.judo.tatami.workflow.PsmDefaultWorkflow;
 import hu.blackbelt.mapper.impl.DefaultCoercer;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
-import org.eclipse.emf.common.util.ECollections;
 import org.eclipse.emf.common.util.URI;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -46,6 +45,7 @@ import org.junit.jupiter.api.Test;
 
 import java.io.File;
 import java.util.Collections;
+import java.util.HashMap;
 
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.Matchers.equalTo;
@@ -97,7 +97,7 @@ public class QueryFactoryTest {
                 .file(new File("target/test-classes/northwind-expression.model"))
                 .build());
 
-        queryFactory = new QueryFactory(asmModel.getResourceSet(), measureModel.getResourceSet(), expressionModel.getResourceSet(), new DefaultCoercer(), ECollections.emptyEMap());
+        queryFactory = new QueryFactory(asmModel.getResourceSet(), measureModel.getResourceSet(), expressionModel.getResourceSet(), new DefaultCoercer(), new HashMap<>());
         asmUtils.getClassByFQName("demo.entities.OrderDetail").get();
     }
 
