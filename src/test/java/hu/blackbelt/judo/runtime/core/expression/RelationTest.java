@@ -115,7 +115,7 @@ public class RelationTest {
         final EClass transferObjectType = asmUtils.getClassByFQName("demo.BDto").get();
         final MappedTransferObjectTypeBindings transferObjectGraph = transferObjectTypeBindingsCollector.getTransferObjectGraph(transferObjectType).get();
 
-        assertThat(transferObjectGraph.getReferences(), hasSize(2));
-        assertThat(transferObjectGraph.getReferences().stream().filter(e -> e.getKey().isContainment()).collect(Collectors.toList()), hasSize(2));
+        assertThat(transferObjectGraph.getReferences().entrySet(), hasSize(2));
+        assertThat(transferObjectGraph.getReferences().entrySet().stream().filter(e -> e.getKey().isContainment()).collect(Collectors.toList()), hasSize(2));
     }
 }
