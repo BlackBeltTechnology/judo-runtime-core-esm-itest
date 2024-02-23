@@ -24,10 +24,7 @@ import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
-import hu.blackbelt.judo.meta.esm.structure.RelationKind;
-import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
@@ -37,16 +34,13 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonE
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
-import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
-import java.util.Arrays;
-import java.util.Collections;
-import java.util.List;
-import java.util.UUID;
+import java.lang.Class;
+import java.util.*;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
@@ -336,4 +330,142 @@ public class MaskTest {
         assertThat(result6, hasSize(1));
         assertThat(result6.get(0), equalTo(expected6));
     }
+
+    @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-5469")
+    void testMultiLevelMask(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        /////////////////////////////////////////
+        // MODEL
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        EntityType a = newEntityTypeBuilder().withName("A").withAttributes(createNameAttribute(stringType)).build();
+        a.setMappedEntity(a);
+        EntityType b = newEntityTypeBuilder().withName("B").withAttributes(createNameAttribute(stringType)).build();
+        a.setMappedEntity(a);
+        EntityType c = newEntityTypeBuilder().withName("C").withAttributes(createNameAttribute(stringType)).build();
+        a.setMappedEntity(a);
+
+        a.getRelations().add(createAggregation(b, "b", 0, 1));
+        a.getRelations().add(createAggregation(c, "cs", 0, -1));
+        b.getRelations().add(createAggregation(c, "c", 0, 1));
+        c.getRelations().add(createAggregation(c, "cs", 0, -1));
+
+        final Model model = newModelBuilder()
+                .withName(getModelName())
+                .withElements(stringType, a, b, c)
+                .build();
+
+        /////////////////////////////////////////
+        // DAO INIT + PREP
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        EClass aClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EClass bClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+        EClass cClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
+
+        EReference aToBReference = runtimeFixture.getAsmReferenceOf(aClass, "b").orElseThrow();
+        EReference aToCReference = runtimeFixture.getAsmReferenceOf(aClass, "cs").orElseThrow();
+        EReference bToCReference = runtimeFixture.getAsmReferenceOf(bClass, "c").orElseThrow();
+        EReference cToCReference = runtimeFixture.getAsmReferenceOf(cClass, "cs").orElseThrow();
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        /////////////////////////////////////////
+        // OPERATIONS AND ASSERTS
+        UUID aId = dao.create(aClass, Payload.map(
+                "name", "a"
+        ), null).getAs(idType, idName);
+
+        UUID bId = dao.createNavigationInstanceAt(aId, aToBReference, Payload.map(
+                "name", "b"
+        ), null).getAs(idType, idName);
+        UUID c1I = dao.createNavigationInstanceAt(aId, aToCReference, Payload.map(
+                "name", "c_1"
+        ), null).getAs(idType, idName);
+        UUID c11Id = dao.createNavigationInstanceAt(c1I, cToCReference, Payload.map(
+                "name", "c_1_1"
+        ), null).getAs(idType, idName);
+
+        UUID c2Id = dao.createNavigationInstanceAt(bId, bToCReference, Payload.map(
+                "name", "c_2"
+        ), null).getAs(idType, idName);
+
+        UUID c21Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+                "name", "c_2_1"
+        ), null).getAs(idType, idName);
+        UUID c22Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+                "name", "c_2_2"
+        ), null).getAs(idType, idName);
+        UUID c23Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+                "name", "c_2_3"
+        ), null).getAs(idType, idName);
+
+        UUID c211Id = dao.createNavigationInstanceAt(c21Id, cToCReference, Payload.map(
+                "name", "c_2_1_1"
+        ), null).getAs(idType, idName);
+        UUID c221Id = dao.createNavigationInstanceAt(c22Id, cToCReference, Payload.map(
+                "name", "c_2_2_1"
+        ), null).getAs(idType, idName);
+        UUID c231Id = dao.createNavigationInstanceAt(c23Id, cToCReference, Payload.map(
+                "name", "c_2_3_1"
+        ), null).getAs(idType, idName);
+
+        Map<String, Object> mask = Map.of(
+                "name", true,
+                "b", Map.of(
+                        "name", true,
+                        "c", Map.of(
+                                "name", true,
+                                "cs", Map.of(
+                                        "name", true,
+                                        "cs", Map.of(
+                                                "name", true
+                                        )
+                                )
+                        )
+                ),
+                "cs", Map.of(
+                        "name", true,
+                        "cs", Map.of(
+                                "name", true,
+                                "cs", Map.of(
+                                        "name", true
+                                )
+                        )
+                )
+        );
+
+        Optional<Payload> result = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<UUID>builder().build());
+        Optional<Payload> resultWithMask = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<UUID>builder().mask(mask).build());
+
+        assertTrue(result.isPresent());
+        assertTrue(resultWithMask.isPresent());
+
+        log.debug(result.get().toString());
+        log.debug(resultWithMask.get().toString());
+        assertThat(result.get(), equalTo(resultWithMask.get()));
+    }
+
+    private static OneWayRelationMember createAggregation(EntityType target, String name, int lower, int upper) {
+        return newOneWayRelationMemberBuilder()
+                .withName(name)
+                .withTarget(target)
+                .withLower(lower).withUpper(upper)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.AGGREGATION)
+                .build();
+    }
+
+    private static DataMember createNameAttribute(StringType stringType) {
+        return newDataMemberBuilder()
+                .withName("name")
+                .withRequired(true)
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+    }
+
 }
