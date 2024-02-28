@@ -332,7 +332,6 @@ public class MaskTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-5469")
     void testMultiLevelMask(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
         /////////////////////////////////////////
         // MODEL
