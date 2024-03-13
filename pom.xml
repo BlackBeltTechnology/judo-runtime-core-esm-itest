@@ -48,13 +48,13 @@
         <judo-tatami-core-version>1.1.4.20231107_041032_332be90a_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.6.20240308_101358_7cd32bbc_develop</judo-runtime-core-version>
+        <judo-runtime-core-version>1.0.6.20240313_041545_ea0f269e_develop</judo-runtime-core-version>
 
         <judo-meta-esm-version>1.2.0.20240312_001129_81373cec_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20240127_122224_4f1de775_develop</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20240312_041839_2791f69b_develop</judo-tatami-version>
-        <judo-psm-generator-sdk-core-version>1.0.0.20240308_091232_ec7958b1_develop</judo-psm-generator-sdk-core-version>
+        <judo-tatami-version>1.1.0.20240313_041537_ee4e9c9e_develop</judo-tatami-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20240313_041300_d16cc314_develop</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
