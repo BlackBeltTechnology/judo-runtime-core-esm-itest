@@ -157,8 +157,8 @@ public class ScriptTest {
         Payload output = run(fixture).getAsPayload(OUTPUT);
         assertThat(fixture.getContents(DTO + "ProductDetails").size(), is(2));
         assertThat(fixture.getContents(DTO + "Product").size(), is(1));
-        assertThat(output.get("__entityType"), is("demo.entities.Product"));
-        assertThat(output.getAsPayload("details").get("__entityType"), is("demo.entities.ProductDetails"));
+        assertThat(output.get("__entityType"), is("entities.Product"));
+        assertThat(output.getAsPayload("details").get("__entityType"), is("entities.ProductDetails"));
         assertThat(output.getAsPayload("details").get("text"), is("textValue"));
 
         Payload outputFromDb = fixture.getFromDb(output);
@@ -477,7 +477,7 @@ public class ScriptTest {
         assertThat(output.get("b"), is("eb"));
         assertThat(output.get("text2"), nullValue());
         assertThat(output.get("text"), is("text value"));
-        assertThat(output.get("__entityType"), is("demo.entities.ProductDetails"));
+        assertThat(output.get("__entityType"), is("entities.ProductDetails"));
         Payload entity = fixture.getContents("demo._default_transferobjecttypes.entities.ProductDetails").get(0);
         assertThat(entity.get("text"), is("text value"));
         assertThat(entity.get("text2"), is("e2 text2"));
@@ -508,7 +508,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(output.getAsPayload("related").get("__entityType"), is("demo.entities.Related"));
+        assertThat(output.getAsPayload("related").get("__entityType"), is("entities.Related"));
         assertThat(output.getAsCollectionPayload("relateds"), hasSize(4));
         assertThat(output.getAsCollectionPayload("relateds").stream().filter(p -> p.containsKey("__entityType")).count(), is(4L));
         @SuppressWarnings("unused")
@@ -923,8 +923,8 @@ public class ScriptTest {
         Payload output = run(fixture).getAsPayload(OUTPUT);
         Collection<Payload> entities = output.getAsCollectionPayload("entities");
         assertThat(entities.size(), is(2));
-        assertThat(entities.stream().filter(p -> "demo.entities.Entity".equals(p.getAs(String.class, "__entityType"))).count(), is(2L));
-        assertThat(output.getAsPayload("entity").get("__entityType"), is("demo.entities.Entity"));
+        assertThat(entities.stream().filter(p -> "entities.Entity".equals(p.getAs(String.class, "__entityType"))).count(), is(2L));
+        assertThat(output.getAsPayload("entity").get("__entityType"), is("entities.Entity"));
         assertThat(output.getAsCollectionPayload("texts").size(), is(0));
         assertThat(output.getAsCollectionPayload("texts2").size(), is(0));
         assertTrue(Objects.isNull(output.get("text")));
@@ -1148,7 +1148,7 @@ public class ScriptTest {
         fixture.init(builder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload initResult = run(fixture, "init", Payload.empty()).getAsPayload(OUTPUT);
-        assertThat(initResult.get("__entityType"), is("demo.entities.Entity"));
+        assertThat(initResult.get("__entityType"), is("entities.Entity"));
         Payload unmappedResult = run(fixture, "getUnmapped", Payload.map(INPUT_THIS, initResult)).getAsPayload(OUTPUT);
         assertThat(unmappedResult.get("text"), is("created unmapped"));
         Payload result = run(fixture, "getUnmapped2", Payload.map(INPUT_THIS, initResult, "input", unmappedResult)).getAsPayload(OUTPUT);
@@ -1456,7 +1456,7 @@ public class ScriptTest {
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(output.get("__entityType"), is("demo.entities.Course"));
+        assertThat(output.get("__entityType"), is("entities.Course"));
     }
 
     @Test
