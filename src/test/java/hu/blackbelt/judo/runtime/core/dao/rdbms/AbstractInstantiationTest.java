@@ -85,7 +85,7 @@ public class AbstractInstantiationTest {
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
         EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
 
-        String exceptionMessage = "Abstract types cannot be explicitly instantiated: " + MODEL_NAME + "." + b.getName();
+        String exceptionMessage = "Abstract types cannot be explicitly instantiated: " + b.getName();
 
         IllegalStateException exception = assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().create(aEClass, Payload.map("b", Payload.empty()), DAO.QueryCustomizer.<UUID>builder().build()));
         assertEquals(exceptionMessage, exception.getMessage());

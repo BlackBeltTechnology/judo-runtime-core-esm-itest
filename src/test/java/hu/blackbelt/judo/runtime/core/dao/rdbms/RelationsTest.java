@@ -542,7 +542,7 @@ public class RelationsTest extends AbstractRelationsTest {
 
         return Payload.asPayload(ImmutableMap.<String, Object>builder()
                 .put(uuid.getName(), a_1_id)
-                .put(StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(a))
+                .put(StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(a))
                 .put(NAME, t.byId(a_1_id).name)
                 .put(ASSOC_A1, t.byId(a1_1_id).toIdNamePayload())
                 .put(ASSOC_A1S, ImmutableSet.of(
@@ -569,7 +569,7 @@ public class RelationsTest extends AbstractRelationsTest {
                 ))
                 .put(CON_B, ImmutableMap.<String, Object>builder()
                         .put(uuid.getName(), b_1_id)
-                        .put(StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b))
+                        .put(StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b))
                         .put(NAME, t.byId(b_1_id).name)
                         .put(ASSOC_B1, t.byId(b1_1_id).toIdNamePayload())
                         .put(ASSOC_B1S, ImmutableSet.of(
@@ -589,7 +589,7 @@ public class RelationsTest extends AbstractRelationsTest {
                         .put(ASSOC_B3, t.byId(b3_mo_1_id).toIdNamePayload())
                         .put(CON_D, ImmutableMap.of(
                                 uuid.getName(), d_1_id, NAME, t.byId(d_1_id).name,
-                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(d),
+                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(d),
                                 CON_H, t.byId(h_1_id).toIdNamePayload(),
                                 CON_IS, ImmutableSet.of(
                                         t.byId(i_1_id).toIdNamePayload(),
@@ -599,7 +599,7 @@ public class RelationsTest extends AbstractRelationsTest {
                         .put(CON_ES, ImmutableSet.of(
                                 ImmutableMap.of(
                                         uuid.getName(), e_1_id, NAME, t.byId(e_1_id).name,
-                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(e),
+                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(e),
                                         CON_J, t.byId(j_1_id).toIdNamePayload(),
                                         CON_KS, ImmutableSet.of(
                                                 t.byId(k_1_id).toIdNamePayload(),
@@ -608,7 +608,7 @@ public class RelationsTest extends AbstractRelationsTest {
                                 ),
                                 ImmutableMap.of(
                                         uuid.getName(), e_2_id, NAME, t.byId(e_2_id).name,
-                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(e),
+                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(e),
                                         CON_J, t.byId(j_2_id).toIdNamePayload(),
                                         CON_KS, ImmutableSet.of(
                                                 t.byId(k_3_id).toIdNamePayload(),
@@ -620,10 +620,10 @@ public class RelationsTest extends AbstractRelationsTest {
                 .put(CON_CS, ImmutableSet.of(
                         ImmutableMap.of(
                                 uuid.getName(), c_1_id, NAME, t.byId(c_1_id).name,
-                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(c),
+                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(c),
                                 CON_F, ImmutableMap.of(
                                         uuid.getName(), f_1_id, NAME, t.byId(f_1_id).name,
-                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(f),
+                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(f),
                                         CON_L, t.byId(l_1_id).toIdNamePayload(),
                                         CON_MS, ImmutableSet.of(
                                                 t.byId(m_1_id).toIdNamePayload(),
@@ -633,7 +633,7 @@ public class RelationsTest extends AbstractRelationsTest {
                                 CON_GS, ImmutableSet.of(
                                         ImmutableMap.of(
                                                 uuid.getName(), g_1_id, NAME, t.byId(g_1_id).name,
-                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(g),
+                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(g),
                                                 CON_N, t.byId(n_1_id).toIdNamePayload(),
                                                 CON_OS, ImmutableSet.of(
                                                         t.byId(o_1_id).toIdNamePayload(),
@@ -642,7 +642,7 @@ public class RelationsTest extends AbstractRelationsTest {
                                         ),
                                         ImmutableMap.of(
                                                 uuid.getName(), g_2_id, NAME, t.byId(g_2_id).name,
-                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(g),
+                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(g),
                                                 CON_N, t.byId(n_2_id).toIdNamePayload(),
                                                 CON_OS, ImmutableSet.of(
                                                         t.byId(o_3_id).toIdNamePayload(),
@@ -653,10 +653,10 @@ public class RelationsTest extends AbstractRelationsTest {
                         ),
                         ImmutableMap.of(
                                 uuid.getName(), c_2_id, NAME, t.byId(c_2_id).name,
-                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(c),
+                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(c),
                                 CON_F, ImmutableMap.of(
                                         uuid.getName(), f_2_id, NAME, t.byId(f_2_id).name,
-                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(f),
+                                        StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(f),
                                         CON_L, t.byId(l_2_id).toIdNamePayload(),
                                         CON_MS, ImmutableSet.of(
                                                 t.byId(m_3_id).toIdNamePayload(),
@@ -666,7 +666,7 @@ public class RelationsTest extends AbstractRelationsTest {
                                 CON_GS, ImmutableSet.of(
                                         ImmutableMap.of(
                                                 uuid.getName(), g_3_id, NAME, t.byId(g_3_id).name,
-                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(g),
+                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(g),
                                                 CON_N, t.byId(n_3_id).toIdNamePayload(),
                                                 CON_OS, ImmutableSet.of(
                                                         t.byId(o_5_id).toIdNamePayload(),
@@ -675,7 +675,7 @@ public class RelationsTest extends AbstractRelationsTest {
                                         ),
                                         ImmutableMap.of(
                                                 uuid.getName(), g_4_id, NAME, t.byId(g_4_id).name,
-                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(g),
+                                                StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(g),
                                                 CON_N, t.byId(n_4_id).toIdNamePayload(),
                                                 CON_OS, ImmutableSet.of(
                                                         t.byId(o_7_id).toIdNamePayload(),
@@ -906,7 +906,7 @@ public class RelationsTest extends AbstractRelationsTest {
         expectedPayload
                 .getAsPayload(CON_B)
                 .getAsCollectionPayload(ASSOC_B1S)
-                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b1), NAME, B1_1));
+                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b1), NAME, B1_1));
 
         updatedPayload
                 .getAsPayload(CON_B)
@@ -916,7 +916,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // Remove old and add single association existing entity
         expectedPayload
                 .getAsPayload(CON_B)
-                .put(ASSOC_B1, map(uuid.getName(), b1_2_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b1), NAME, B1_2));
+                .put(ASSOC_B1, map(uuid.getName(), b1_2_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b1), NAME, B1_2));
 
         updatedPayload
                 .getAsPayload(CON_B)
@@ -946,17 +946,17 @@ public class RelationsTest extends AbstractRelationsTest {
                 .getAsPayload(CON_B)
                 .getAsPayload(CON_D)
                 .getAsCollectionPayload(CON_IS)
-                .add(map(uuid.getName(), getUuidByName("Added I on IS", i), StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(i), NAME, "Added I on IS"));
+                .add(map(uuid.getName(), getUuidByName("Added I on IS", i), StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(i), NAME, "Added I on IS"));
 
         expectedPayload
                 .getAsPayload(CON_B)
                 .getAsPayload(CON_D)
-                .put(CON_H, map(uuid.getName(), getUuidByName("New H", h), StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(h), NAME, "New H"));
+                .put(CON_H, map(uuid.getName(), getUuidByName("New H", h), StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(h), NAME, "New H"));
 
         // change reference a1_1.a4 to a4_2
         dao().setReferencesOfNavigationInstanceAt(a2_1_id, aRefMR, a4RefMR, a_1_id, Collections.singleton(a4_2_id));
         expectedPayload
-                .put(ASSOC_A4, map(uuid.getName(), a4_2_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(a4), NAME, A4_2));
+                .put(ASSOC_A4, map(uuid.getName(), a4_2_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(a4), NAME, A4_2));
 
         result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         assertThat(removeMetadata(result), equalTo(expectedPayload));
@@ -964,7 +964,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // change reference a1_1.a4 back to a4_1
         dao().setReferencesOfReferencedInstancesOf(aRefMR, a4RefMR, a_1_id, Collections.singleton(a4_1_id));
         expectedPayload
-                .put(ASSOC_A4, map(uuid.getName(), a4_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(a4), NAME, A4_1));
+                .put(ASSOC_A4, map(uuid.getName(), a4_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(a4), NAME, A4_1));
         result = dao().getByIdentifier(aM, a_1_id).orElseThrow();
         assertThat(removeMetadata(result), equalTo(expectedPayload));
 
@@ -984,7 +984,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // Set single association
         expectedPayload
                 .getAsPayload(CON_B)
-                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b3), NAME, B3_MM_1_1) );
+                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b3), NAME, B3_MM_1_1) );
 
         dao().setReferencesOfReferencedInstancesOf(bMR, b3ooMR, b_1_id, Collections.singleton(b3_mm_1_1_id));
 
@@ -992,7 +992,7 @@ public class RelationsTest extends AbstractRelationsTest {
         expectedPayload
                 .getAsPayload(CON_B)
                 .getAsCollectionPayload(ASSOC_B1S)
-                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b1), NAME, B1_1));
+                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b1), NAME, B1_1));
 
         dao().addAllReferencesOfReferencedInstancesOf(bMR, b1sMR, b_1_id, Collections.singleton(b1_1_id));
 
@@ -1035,7 +1035,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // Set single association
         expectedPayload
                 .getAsPayload(CON_B)
-                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b3), NAME, B3_MM_1_1) );
+                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b3), NAME, B3_MM_1_1) );
 
         dao().setReferencesOfNavigationInstanceAt(a_1_id, bMR, b3ooMR, b_1_id, Collections.singleton(b3_mm_1_1_id));
 
@@ -1043,7 +1043,7 @@ public class RelationsTest extends AbstractRelationsTest {
         expectedPayload
                 .getAsPayload(CON_B)
                 .getAsCollectionPayload(ASSOC_B1S)
-                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b1), NAME, B1_1));
+                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b1), NAME, B1_1));
 
         dao().addAllReferencesOfNavigationInstanceAt(a_1_id, bMR, b1sMR, b_1_id, Collections.singleton(b1_1_id));
 
@@ -1085,7 +1085,7 @@ public class RelationsTest extends AbstractRelationsTest {
         // Set single association
         expectedPayload
                 .getAsPayload(CON_B)
-                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b3), NAME, B3_MM_1_1) );
+                .put(ASSOC_B3OO, map(uuid.getName(), b3_mm_1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b3), NAME, B3_MM_1_1) );
 
         dao().setReference(b3ooMR, b_1_id, ImmutableSet.of(b3_mm_1_1_id));
 
@@ -1093,7 +1093,7 @@ public class RelationsTest extends AbstractRelationsTest {
         expectedPayload
                 .getAsPayload(CON_B)
                 .getAsCollectionPayload(ASSOC_B1S)
-                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(b1), NAME, B1_1));
+                .add(map(uuid.getName(), b1_1_id, StatementExecutor.ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(b1), NAME, B1_1));
 
         dao().addReferences(b1sMR, b_1_id, ImmutableSet.of(b1_1_id));
 

@@ -460,7 +460,7 @@ public abstract class AbstractRelationsTest {
         EClass transferObjectType;
 
         public Payload toIdNamePayload() {
-            return map(NAME, name, uuid.getName(), id, ENTITY_TYPE_MAP_KEY, AsmUtils.getClassifierFQName(entityType));
+            return map(NAME, name, uuid.getName(), id, ENTITY_TYPE_MAP_KEY, runtimeFixture.getAsmUtils().getRelativeFQName(entityType));
         }
 
         public Payload toIdPayload() {

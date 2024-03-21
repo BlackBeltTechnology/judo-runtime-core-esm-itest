@@ -325,7 +325,7 @@ public class CastTest {
         final Optional<Payload> metadata = runtimeFixture.getDao().getMetadata(appleType, appleId);
         assertTrue(metadata.isPresent());
         assertThat(metadata.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(appleId));
-        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(appleType).orElseThrow())));
+        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(runtimeFixture.getAsmUtils().getRelativeFQName(runtimeFixture.getAsmUtils().getMappedEntityType(appleType).orElseThrow())));
 
         return appleId;
     }
@@ -349,7 +349,7 @@ public class CastTest {
         final Optional<Payload> metadata = runtimeFixture.getDao().getMetadata(pearType, pearId);
         assertTrue(metadata.isPresent());
         assertThat(metadata.orElseThrow().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(pearId));
-        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(AsmUtils.getClassifierFQName(runtimeFixture.getAsmUtils().getMappedEntityType(pearType).orElseThrow())));
+        assertThat(metadata.orElseThrow().getAs(String.class, StatementExecutor.ENTITY_TYPE_MAP_KEY), equalTo(runtimeFixture.getAsmUtils().getRelativeFQName(runtimeFixture.getAsmUtils().getMappedEntityType(pearType).orElseThrow())));
 
         return pearId;
     }
