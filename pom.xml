@@ -53,7 +53,7 @@
         <judo-meta-esm-version>1.2.0.20240404_162957_586d0003_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20240127_122224_4f1de775_develop</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20240404_194255_af75e90d_feature_JNG_5627_Replace_the_structured_map_proxy</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20240404_202130_57099b0f_feature_JNG_5627_Replace_the_structured_map_proxy</judo-tatami-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20240404_193720_10453ccb_feature_JNG_5627_Replace_the_structured_map_proxy</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
