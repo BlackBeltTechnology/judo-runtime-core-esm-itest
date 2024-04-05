@@ -24,7 +24,6 @@ import com.google.common.collect.Maps;
 import com.google.inject.Module;
 import com.google.inject.*;
 import com.google.inject.util.Modules;
-import hu.blackbelt.judo.sdk.CompositeClassLoader;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.dispatcher.api.*;
