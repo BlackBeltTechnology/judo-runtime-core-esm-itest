@@ -81,7 +81,7 @@ public class RdbmsResolverTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsField(categoryName).getSqlName(), equalTo("C_CATEGORYNAME"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsField(categoryName).getSqlName(), equalTo("C_CATEGORY_NAME"));
     }
 
     @Test
@@ -106,11 +106,11 @@ public class RdbmsResolverTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(manufacturedProducts).getSqlName(), equalTo("C_MANUFCTURDPRDCTS_ID"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(manufacturedProducts).getSqlName(), equalTo("C_MANUFACTURED_PRODUCTS_ID"));
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(manufacturers).getSqlName(), equalTo("C_MANUFACTURERS_ID"));
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(manufacturedProducts).getSqlName(), equalTo("C_MANUFACTURERS_ID"));
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(manufacturers).getSqlName(), equalTo("C_MANUFCTURDPRDCTS_ID"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(manufacturers).getSqlName(), equalTo("C_MANUFACTURED_PRODUCTS_ID"));
     }
 
     @Test
@@ -121,7 +121,7 @@ public class RdbmsResolverTest {
                 .orElseThrow();
 
         assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionField(employees).getSqlName(), equalTo("C_EMPLOYEES_ID1"));
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(employees).getSqlName(), equalTo("EMPLOYEES_T_ENTITIES_PAYMENTLIST_ID2"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionOppositeField(employees).getSqlName(), equalTo("EMPLOYEES_T_ENTITIES_PAYMENT_LIST_ID2"));
     }
 
     @Test
@@ -136,8 +136,8 @@ public class RdbmsResolverTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturedProducts).getSqlName(), equalTo("J_ENTITIS_PRODUCT_MANUFCTURDPRDCTS_ENTITIS_COMPANY_MANUFCTURRS"));
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturers).getSqlName(), equalTo("J_ENTITIS_PRODUCT_MANUFCTURDPRDCTS_ENTITIS_COMPANY_MANUFCTURRS"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturedProducts).getSqlName(), equalTo("J_ENTITIS_PRODUCT_MANUFCTURD_PRODUCTS_ENTITIS_CMPNY_MNUFCTURRS"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(manufacturers).getSqlName(), equalTo("J_ENTITIS_PRODUCT_MANUFCTURD_PRODUCTS_ENTITIS_CMPNY_MNUFCTURRS"));
     }
 
     @Test
@@ -147,6 +147,6 @@ public class RdbmsResolverTest {
                 .findFirst()
                 .orElseThrow();
 
-        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(employees).getSqlName(), equalTo("J_ENTITIES_PAYMENTLIST_EMPLOYEES"));
+        assertThat(runtimeFixture.getRdbmsResolver().rdbmsJunctionTable(employees).getSqlName(), equalTo("J_ENTITIES_PAYMENT_LIST_EMPLOYEES"));
     }
 }
