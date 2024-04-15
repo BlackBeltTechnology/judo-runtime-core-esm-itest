@@ -22,6 +22,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.DAO;
+import hu.blackbelt.judo.dao.api.IdentifierProvider;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.NamespaceElement;
@@ -40,6 +41,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonE
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -54,9 +56,9 @@ import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static org.hamcrest.CoreMatchers.equalTo;
-import static org.hamcrest.CoreMatchers.nullValue;
+import static org.hamcrest.CoreMatchers.*;
 import static org.hamcrest.MatcherAssert.assertThat;
+import static org.junit.Assert.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -1028,6 +1030,100 @@ public class NavigationExpressionTest {
                                                           DAO.QueryCustomizer.<UUID>builder().build());
         assertTrue(payload1.getAs(Boolean.class, "containsTest"));
         assertTrue(payload1.getAs(Boolean.class, "containsTest1"));
+    }
+
+    @Test
+    public void testDoubleAnyInNavigation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        System.setProperty("email", "test@employee");
+
+        StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
+
+        EntityType b = newEntityTypeBuilder()
+                .withName("B")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("name")
+                        .withDataType(stringType)
+                        .withMemberType(STORED)
+                        .withRequired(true)
+                        .build())
+                .build();
+        b.setMappedEntity(b);
+
+        EntityType a = newEntityTypeBuilder()
+                .withName("A")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("email")
+                        .withDataType(stringType)
+                        .withMemberType(STORED)
+                        .withRequired(true)
+                        .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                                .withName("bs")
+                                .withTarget(b)
+                                .withMemberType(STORED)
+                                .withLower(0).withUpper(-1)
+                                .withRelationKind(ASSOCIATION)
+                                .build())
+                .build();
+        a.setMappedEntity(a);
+
+        EntityType tester = newEntityTypeBuilder()
+                .withName("Tester")
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("AnyBFromAnyA")
+                        .withTarget(b)
+                        .withMemberType(DERIVED)
+                        .withGetterExpression("M::A!filter(a | a.email == M::String!getVariable(\"ENVIRONMENT\", \"email\"))!any().bs!filter(b | b.name == \"sameName\")!any()")
+                        .build())
+                .build();
+
+        Model model = newModelBuilder()
+                .withName("M")
+                .withElements(stringType, a, b, tester)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
+        Class<UUID> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.B").orElseThrow();
+        EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
+        EReference anyBFromAnyAReference = runtimeFixture.getAsmUtils().resolveReference("M._default_transferobjecttypes.Tester#AnyBFromAnyA").orElseThrow();
+
+        Payload aPayload = runtimeFixture.getDao().create(aEClass,
+                Payload.map("email", "test@employee",
+                        "bs", List.of(
+                                Payload.map("name", "sameName"),
+                                Payload.map("name", "sameName")
+                        )
+                ),
+                DAO.QueryCustomizer.<UUID>builder().build()
+        );
+
+        Payload testerPayload = runtimeFixture.getDao().create(testerEClass,
+                Payload.empty(),
+                DAO.QueryCustomizer.<UUID>builder().build()
+        );
+
+        List<Payload> anyBFromAnyAPayload = runtimeFixture.getDao().getNavigationResultAt(testerPayload.getAs(idType, idName), anyBFromAnyAReference);
+        assertFalse(anyBFromAnyAPayload.isEmpty());
+        List<Payload> allB = runtimeFixture.getDao().getAllOf(bEClass);
+        assertTrue(allB.stream().map(p -> p.getAs(idType, idName)).collect(Collectors.toSet()).contains(anyBFromAnyAPayload.get(0).getAs(idType, idName)));
+
+        runtimeFixture.getDao().deleteAll(bEClass, allB.stream().map(p -> p.getAs(idType, idName)).collect(Collectors.toSet()));
+
+        anyBFromAnyAPayload = runtimeFixture.getDao().getNavigationResultAt(testerPayload.getAs(idType, idName), anyBFromAnyAReference);
+        assertTrue(anyBFromAnyAPayload.isEmpty());
+
+        runtimeFixture.getDao().delete(aEClass, aPayload.getAs(idType, idName));
+
+        anyBFromAnyAPayload = runtimeFixture.getDao().getNavigationResultAt(testerPayload.getAs(idType, idName), anyBFromAnyAReference);
+        assertTrue(anyBFromAnyAPayload.isEmpty());
+
     }
 
 }
