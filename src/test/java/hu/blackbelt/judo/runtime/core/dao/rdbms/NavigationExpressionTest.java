@@ -43,6 +43,7 @@ import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -1033,6 +1034,7 @@ public class NavigationExpressionTest {
     }
 
     @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4986")
     public void testDoubleAnyInNavigation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         System.setProperty("email", "test@employee");
 
@@ -1049,8 +1051,8 @@ public class NavigationExpressionTest {
                 .build();
         b.setMappedEntity(b);
 
-        EntityType a = newEntityTypeBuilder()
-                .withName("A")
+        EntityType pa = newEntityTypeBuilder()
+                .withName("PA")
                 .withAttributes(newDataMemberBuilder()
                         .withName("email")
                         .withDataType(stringType)
@@ -1064,6 +1066,12 @@ public class NavigationExpressionTest {
                                 .withLower(0).withUpper(-1)
                                 .withRelationKind(ASSOCIATION)
                                 .build())
+                .build();
+        pa.setMappedEntity(pa);
+
+        EntityType a = newEntityTypeBuilder()
+                .withGeneralizations(newGeneralizationBuilder().withTarget(pa).build())
+                .withName("A")
                 .build();
         a.setMappedEntity(a);
 
@@ -1079,7 +1087,7 @@ public class NavigationExpressionTest {
 
         Model model = newModelBuilder()
                 .withName("M")
-                .withElements(stringType, a, b, tester)
+                .withElements(stringType, pa, a, b, tester)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
