@@ -1035,7 +1035,7 @@ public class NavigationExpressionTest {
 
     @Test
     @Disabled("https://blackbelt.atlassian.net/browse/JNG-4986")
-    public void testDoubleAnyInNavigation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testInheritedRelationNavigationAfterAny(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         System.setProperty("email", "test@employee");
 
         StringType stringType = StringTypeBuilder.create().withName("String").withMaxLength(255).build();
