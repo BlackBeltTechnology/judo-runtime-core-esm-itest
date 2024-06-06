@@ -136,7 +136,7 @@ public class RangeTest {
         final TransferObjectType shelf = newTransferObjectTypeBuilder()
                 .withName("Shelf")
                 .withRelations(newOneWayRelationMemberBuilder()
-                        .withName("fruits")
+                        .withName("fromPearFruits")
                         .withTarget(fruit)
                         .withLower(0).withUpper(-1)
                         .withRelationKind(RelationKind.AGGREGATION)
@@ -144,6 +144,15 @@ public class RangeTest {
                         .withRangeType(RangeType.DERIVED)
                         .withRangeExpression(getModelName() + "::Pear")
                         .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("fromAnyFruits")
+                        .withTarget(fruit)
+                        .withLower(0).withUpper(-1)
+                        .withRelationKind(RelationKind.AGGREGATION)
+                        .withMemberType(MemberType.TRANSIENT)
+                        .withRangeType(RangeType.ANY)
+                        .build())
+                .withView(UiBuilders.newTransferObjectViewBuilder().withName("view").build())
                 .withForm(UiBuilders.newTransferObjectFormBuilder().withName("form").build())
                 .withTable(UiBuilders.newTransferObjectTableBuilder().withName("table").build())
                 .build();
@@ -198,7 +207,7 @@ public class RangeTest {
         final EClass shelfType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Shelf").orElseThrow();
         final EReference breakfastInBasket = basketType.getEAllReferences().stream().filter(r -> "breakfast".equals(r.getName())).findAny().orElseThrow();
         final EReference rangeInFruit = fruitType.getEAllReferences().stream().filter(r -> "range".equals(r.getName())).findAny().orElseThrow();
-        final EReference fruitsOnShelf = shelfType.getEAllReferences().stream().filter(r -> "fruits".equals(r.getName())).findAny().orElseThrow();
+        final EReference fromPearFruitsOnShelf = shelfType.getEAllReferences().stream().filter(r -> "fromPearFruits".equals(r.getName())).findAny().orElseThrow();
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
@@ -247,10 +256,38 @@ public class RangeTest {
         final Set<UUID> rangeIds = range.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeIds, equalTo(ImmutableSet.of(galaAppleId)));
 
-        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fruitsOnShelf, null, null, true);
+        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, null, null, true);
         log.debug("Range of fruits: {}", rangeOfFruits);
         final Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
+    }
+
+    @Test
+    public void testTransientAnyRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").orElseThrow();
+        final EClass shelfType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Shelf").orElseThrow();
+        final EReference fromAnyFruitsOnShelf = shelfType.getEAllReferences().stream().filter(r -> "fromAnyFruits".equals(r.getName())).findAny().orElseThrow();
+
+        final Payload galaApple = runtimeFixture.getDao().create(appleType, map("variety", "GALA"), null);
+        log.debug("Saved GALA apple: {}", galaApple);
+        final UUID galaAppleId = galaApple.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final Payload pinkLadyApple = runtimeFixture.getDao().create(appleType, map("variety", "PINK_LADY"), null);
+        log.debug("Saved PINK LADY apple: {}", pinkLadyApple);
+        final UUID pinkLadyAppleId = pinkLadyApple.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final Payload williamsPear = runtimeFixture.getDao().create(pearType, map("variety", "WILLIAMS"), null);
+        log.debug("Saved WILLIAMS pear: {}", williamsPear);
+        final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true);
+        log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
+        final Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
     }
 
     @Test
