@@ -170,8 +170,8 @@ public class RangeTest {
         storeFrontDTO.setMapping(newMappingBuilder().withTarget(storeFront).build());
 
         ActorType actor = newActorTypeBuilder().withName("Actor").withAccesses(
-                newAccessBuilder().withName("baskets").withTarget(basket).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(true).withUpdateable(true).withDeleteable(true).build(),
-                newAccessBuilder().withName("windows").withTarget(storeFrontDTO).withUpper(-1).withTargetDefinedCRUD(false).withCreateable(false).withUpdateable(false).withDeleteable(false).build()
+                newAccessBuilder().withName("baskets").withTarget(basket).withUpper(-1).withCreateable(true).withUpdateable(true).withDeleteable(true).build(),
+                newAccessBuilder().withName("windows").withTarget(storeFrontDTO).withUpper(-1).withCreateable(false).withUpdateable(false).withDeleteable(false).build()
         ).build();
 
         model.getElements().addAll(Arrays.asList(
