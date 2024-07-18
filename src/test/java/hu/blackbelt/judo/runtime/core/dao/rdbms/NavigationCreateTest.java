@@ -56,9 +56,9 @@ import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.not;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -117,7 +117,7 @@ public class NavigationCreateTest {
         runtimeFixture.init(getEsmModelWithRelationKind(COMPOSITION), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        test(runtimeFixture);
+        test(runtimeFixture, COMPOSITION);
     }
 
     @Test
@@ -125,10 +125,10 @@ public class NavigationCreateTest {
         runtimeFixture.init(getEsmModelWithRelationKind(ASSOCIATION), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        test(runtimeFixture);
+        test(runtimeFixture, ASSOCIATION);
     }
 
-    private void test(JudoRuntimeFixture runtimeFixture) {
+    private void test(JudoRuntimeFixture runtimeFixture, RelationKind relationKind) {
         final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_BASE_FQ_NAME).orElseThrow();
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_A_FQ_NAME).orElseThrow();
         final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQ_NAME).orElseThrow();
@@ -153,21 +153,37 @@ public class NavigationCreateTest {
                            .collect(Collectors.toSet()),
                    equalTo(ImmutableSet.of(entityA1ID)));
 
-        assertThrows(IllegalArgumentException.class,
-                     () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
-                             .mask(Collections.emptyMap())
-                             .build()),
-                     String.format("Creating another instance of \"%s\" should cause IllegalArgumentException exception" +
-                                           " since the [0..1] relation is already full with ID: \"%s\"",
-                                   entityAEClass.getName(), entityA1ID));
+        if(relationKind.equals(ASSOCIATION)) {
+            assertDoesNotThrow(
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
+                            .mask(Collections.emptyMap())
+                            .build()),
+                    String.format("Creating another instance of \"%s\" should not cause IllegalArgumentException exception" +
+                                    " since the [0..1] association relation can be overwritten when the ID: \"%s\" is already set",
+                            entityAEClass.getName(), entityA1ID));
 
-        // after invalid creation, entityA1ID should be still in the relation content
-        assertThat(runtimeFixture.getDao()
-                           .getNavigationResultAt(entityBaseID, entityAEReference).stream()
-                           .map(e -> e.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
-                           .collect(Collectors.toSet()),
-                   equalTo(ImmutableSet.of(entityA1ID)));
+            // after invalid creation, entityA1ID should be still in the relation content
+            assertThat(runtimeFixture.getDao()
+                            .getNavigationResultAt(entityBaseID, entityAEReference).stream()
+                            .map(e -> e.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
+                            .collect(Collectors.toSet()),
+                    not(ImmutableSet.of(entityA1ID)));
+        } else if (relationKind.equals(COMPOSITION)){
+            assertThrows(IllegalArgumentException.class,
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<UUID>builder()
+                            .mask(Collections.emptyMap())
+                            .build()),
+                    String.format("Creating another instance of \"%s\" should cause IllegalArgumentException exception" +
+                                    " since the [0..1] composition relation is already full with ID: \"%s\"",
+                            entityAEClass.getName(), entityA1ID));
 
+            // after invalid creation, entityA1ID should be still in the relation content
+            assertThat(runtimeFixture.getDao()
+                            .getNavigationResultAt(entityBaseID, entityAEReference).stream()
+                            .map(e -> e.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
+                            .collect(Collectors.toSet()),
+                    equalTo(ImmutableSet.of(entityA1ID)));
+        }
     }
 
     private static Model getEsmModelWithUpperCardinality(int upper) {
