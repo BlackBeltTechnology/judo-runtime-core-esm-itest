@@ -56,8 +56,7 @@ import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.ASSOCIATION;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(MockitoExtension.class)
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -139,22 +138,22 @@ public class CardinalityTest {
     }
 
     @Test
-    public void testCardinalityViolationsSingleOptional(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testCardinalitySingleOverwriteWithCreate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.init(getEsmModelWithCardinality(0, 1), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        testCardinalityViolationsSingle(runtimeFixture);
+        testCardinalityOverwriteWIthCreateSingle(runtimeFixture);
     }
 
     @Test
-    public void testCardinalityViolationsSingleRequired(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+    public void testCardinalitySingleRequiredOverwriteWithCreate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.init(getEsmModelWithCardinality(1, 1), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "Dao is not initialized");
 
-        testCardinalityViolationsSingle(runtimeFixture);
+        testCardinalityOverwriteWIthCreateSingle(runtimeFixture);
     }
 
-    private void testCardinalityViolationsSingle(JudoRuntimeFixture runtimeFixture) {
+    private void testCardinalityOverwriteWIthCreateSingle(JudoRuntimeFixture runtimeFixture) {
         TransactionStatus transactionStatus = runtimeFixture.beginTransaction();
         final EClass ownerEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_OWNER_FQNAME).orElseThrow();
         final EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(RELATION_TARGET_FQNAME).orElseThrow();
@@ -179,14 +178,16 @@ public class CardinalityTest {
 
         checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
         runtimeFixture.commitTransaction(transactionStatus);
-
         transactionStatus = runtimeFixture.beginTransaction();
-        assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao()
+
+        UUID TargetBID = runtimeFixture.getDao()
                 .createNavigationInstanceAt(ownerID, testEReference, Payload.map(ATTRIBUTE_NAME, "B"),
                         DAO.QueryCustomizer.<UUID>builder()
                                 .mask(Collections.emptyMap())
-                                .build()));
-        runtimeFixture.rollbackTransaction(transactionStatus);
+                                .build())
+                .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+
+        runtimeFixture.commitTransaction(transactionStatus);
 
         if (testEReference.getLowerBound() == 1) {
             transactionStatus = runtimeFixture.beginTransaction();
@@ -199,7 +200,7 @@ public class CardinalityTest {
         }
 
         transactionStatus = runtimeFixture.beginTransaction();
-        checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(targetAID));
+        checkRelationContentOf(runtimeFixture, ownerID, testEReference, ImmutableSet.of(TargetBID));
         runtimeFixture.commitTransaction(transactionStatus);
     }
 
