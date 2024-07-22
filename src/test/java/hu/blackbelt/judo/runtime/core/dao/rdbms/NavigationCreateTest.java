@@ -174,7 +174,7 @@ public class NavigationCreateTest {
                             .mask(Collections.emptyMap())
                             .build()),
                     String.format("Creating another instance of \"%s\" should cause IllegalArgumentException exception" +
-                                    " since the [0..1] composition relation is already full with ID: \"%s\"",
+                                    " since the [0..1] composition relation already contains an instance with ID: \"%s\"",
                             entityAEClass.getName(), entityA1ID));
 
             // after invalid creation, entityA1ID should be still in the relation content
