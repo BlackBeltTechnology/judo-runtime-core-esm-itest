@@ -70,6 +70,7 @@ import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
@@ -383,6 +384,174 @@ public class FilterTest {
                 .build());
         log.debug("People with name containing k count: {}", kPeopleCount);
         assertThat(kPeopleCount, equalTo(2L));
+
+    }
+
+    @Test
+    void testNegativeFilterNumbers(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+        final NumericType doubleType = newNumericTypeBuilder().withName("Double").withPrecision(15).withScale(4).build();
+
+        final DataFeature nameOfEntity = newDataMemberBuilder()
+                .withName("name")
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+        final DataFeature doubleNumOfEntity = newDataMemberBuilder()
+                .withName("doubleNum")
+                .withDataType(doubleType)
+                .withMemberType(MemberType.STORED)
+                .build();
+        final DataFeature integerNumOfEntity = newDataMemberBuilder()
+                .withName("integerNum")
+                .withDataType(integerType)
+                .withMemberType(MemberType.STORED)
+                .build();
+        final DataFeature derivedDoubleNumOfEntity = newDataMemberBuilder()
+                .withName("derivedDoubleNum")
+                .withDataType(doubleType)
+                .withMemberType(MemberType.DERIVED)
+                .withGetterExpression("self.doubleNum")
+                .build();
+        final DataFeature derivedIntegerNum = newDataMemberBuilder()
+                .withName("derivedIntegerNum")
+                .withDataType(integerType)
+                .withMemberType(MemberType.DERIVED)
+                .withGetterExpression("self.integerNum")
+                .build();
+        final EntityType entity = newEntityTypeBuilder()
+                .withName("Entity")
+                .withAttributes(Arrays.asList(nameOfEntity, doubleNumOfEntity, integerNumOfEntity, derivedDoubleNumOfEntity, derivedIntegerNum))
+                .build();
+        useEntityType(entity)
+                .withMapping(newMappingBuilder().withTarget(entity).build())
+                .build();
+
+        final TransferObjectType transfer = newTransferObjectTypeBuilder()
+                .withName("Transfer")
+                .withMapping(newMappingBuilder().withTarget(entity).build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("name")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(nameOfEntity)
+                        .withDataType(stringType)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("doubleNum")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(doubleNumOfEntity)
+                        .withDataType(doubleType)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("integerNum")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(integerNumOfEntity)
+                        .withDataType(integerType)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("derivedDoubleNum")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(derivedDoubleNumOfEntity)
+                        .withRequired(true)
+                        .withDataType(doubleType)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName("derivedIntegerNum")
+                        .withMemberType(MemberType.MAPPED)
+                        .withBinding(integerNumOfEntity)
+                        .withDataType(integerType)
+                        .build())
+                .build();
+
+        final Model model = newModelBuilder()
+                .withName(getModelName())
+                .withElements(newPackageBuilder()
+                        .withName("type")
+                        .withElements(Arrays.asList(stringType, integerType, doubleType))
+                        .build())
+                .withElements(newPackageBuilder()
+                        .withName("entity")
+                        .withElements(entity)
+                        .build())
+                .withElements(newPackageBuilder()
+                        .withName("dto")
+                        .withElements(transfer)
+                        .build())
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().all(EClass.class)
+                .filter(c -> (DTO_PACKAGE + ".entity.Entity").equals(AsmUtils.getClassifierFQName(c)))
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("Default transfer object type of Person not found in ASM model"));
+
+        final EClass transferType = runtimeFixture.getAsmUtils().all(EClass.class)
+                .filter(c -> (MODEL_NAME + ".dto.Transfer").equals(AsmUtils.getClassifierFQName(c)))
+                .findAny()
+                .orElseThrow(() -> new IllegalStateException("PersonToken type not found in ASM model"));
+
+
+        final Payload e1 = runtimeFixture.getDao().create(entityType, Payload.map(
+                "name", "E1",
+                "integerNum", -1,
+                "doubleNum", 1.0
+        ), null);
+        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+
+        log.debug("Created entity #1 ({}): {}", e1Id, e1);
+
+        final Payload e2 = runtimeFixture.getDao().create(entityType, Payload.map(
+                "name", "E2",
+                "integerNum", 1,
+                "doubleNum", 1.0
+        ), null);
+        final UUID e2Id = e2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+
+        log.debug("Created entity #2 ({}): {}", e2Id, e2);
+
+        final Payload e3 = runtimeFixture.getDao().create(entityType, Payload.map(
+                "name", "E3",
+                "integerNum", 1,
+                "doubleNum", -1.0
+        ), null);
+        final UUID e3Id = e3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+
+        log.debug("Created entity #3 ({}): {}", e3Id, e3);
+
+        List<Payload> listOfNegativeIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.integerNum == -1")
+                .build());
+
+        log.debug("Entity by negative integerNum list: {}", listOfNegativeIntegerNum);
+        assertThat(listOfNegativeIntegerNum.size(), equalTo(1));
+        assertEquals(e1Id, listOfNegativeIntegerNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
+
+        List<Payload> listOfNegativeDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.doubleNum == -1.0")
+                .build());
+
+        log.debug("Entity by negative doubleNum list: {}", listOfNegativeIntegerNum);
+        assertThat(listOfNegativeDoubleNum.size(), equalTo(1));
+        assertEquals(e3Id, listOfNegativeDoubleNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
+
+        List<Payload> listOfNegativeDerivedIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.derivedIntegerNum == -1")
+                .build());
+
+        log.debug("Entity by negative integerNum list: {}", listOfNegativeIntegerNum);
+        assertThat(listOfNegativeDerivedIntegerNum.size(), equalTo(1));
+        assertEquals(e1Id, listOfNegativeDerivedIntegerNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
+
+        List<Payload> listOfNegativeDerivedDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<UUID>builder()
+                .filter("this.derivedDoubleNum == -1.0")
+                .build());
+
+        log.debug("Entity by negative doubleNum list: {}", listOfNegativeIntegerNum);
+        assertThat(listOfNegativeDerivedDoubleNum.size(), equalTo(1));
+        assertEquals(e3Id, listOfNegativeDerivedDoubleNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
 
     }
 
