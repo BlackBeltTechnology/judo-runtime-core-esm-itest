@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1089,6 +1090,7 @@ public class TemporalOperationTest {
 
         LocalDateTime dateTime = LocalDateTime.of(2022, 9, 19, 11, 11, 11, 111_000_000);
         long dateTimeEpochMilli = dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
+        String dateTimeOfDateAndTime = "`" + dateTime.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE) + "`, `" + dateTime.toLocalTime().format(DateTimeFormatter.ISO_LOCAL_TIME) + "`";
         hu.blackbelt.judo.meta.esm.structure.EntityType tester =
                 EntityTypeBuilder.create()
                                  .withName("Tester")
@@ -1102,89 +1104,89 @@ public class TemporalOperationTest {
                                          createDerivedAttribute("timestampPlusYears", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(1)"),
                                          createDerivedAttribute("timestampPlusYears1", timestamp, "self.timestamp!plusYears(1)"),
                                          createDerivedAttribute("timestampPlusYears2", timestamp, "self.undefinedTimestamp!plusYears(1)"),
-                                         createDerivedAttribute("timestampPlusYears3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusYears(1)"),
-                                         createDerivedAttribute("timestampPlusYears4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusYears(self.integer)"),
+                                         createDerivedAttribute("timestampPlusYears3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(1)"),
+                                         createDerivedAttribute("timestampPlusYears4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusMonths", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(1)"),
                                          createDerivedAttribute("timestampPlusMonths1", timestamp, "self.timestamp!plusMonths(1)"),
                                          createDerivedAttribute("timestampPlusMonths2", timestamp, "self.undefinedTimestamp!plusMonths(1)"),
-                                         createDerivedAttribute("timestampPlusMonths3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMonths(1)"),
-                                         createDerivedAttribute("timestampPlusMonths4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMonths(self.integer)"),
+                                         createDerivedAttribute("timestampPlusMonths3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(1)"),
+                                         createDerivedAttribute("timestampPlusMonths4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusDays", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(1)"),
                                          createDerivedAttribute("timestampPlusDays1", timestamp, "self.timestamp!plusDays(1)"),
                                          createDerivedAttribute("timestampPlusDays2", timestamp, "self.undefinedTimestamp!plusDays(1)"),
-                                         createDerivedAttribute("timestampPlusDays3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusDays(1)"),
-                                         createDerivedAttribute("timestampPlusDays4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusDays(self.integer)"),
+                                         createDerivedAttribute("timestampPlusDays3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(1)"),
+                                         createDerivedAttribute("timestampPlusDays4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(self.integer)"),
 
 
                                          createDerivedAttribute("timestampPlusHours", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(1)"),
                                          createDerivedAttribute("timestampPlusHours1", timestamp, "self.timestamp!plusHours(1)"),
                                          createDerivedAttribute("timestampPlusHours2", timestamp, "self.undefinedTimestamp!plusHours(1)"),
-                                         createDerivedAttribute("timestampPlusHours3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusHours(1)"),
-                                         createDerivedAttribute("timestampPlusHours4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusHours(self.integer)"),
+                                         createDerivedAttribute("timestampPlusHours3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(1)"),
+                                         createDerivedAttribute("timestampPlusHours4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(self.integer)"),
 
 
                                          createDerivedAttribute("timestampPlusMinutes", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(1)"),
                                          createDerivedAttribute("timestampPlusMinutes1", timestamp, "self.timestamp!plusMinutes(1)"),
                                          createDerivedAttribute("timestampPlusMinutes2", timestamp, "self.undefinedTimestamp!plusMinutes(1)"),
-                                         createDerivedAttribute("timestampPlusMinutes3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMinutes(1)"),
-                                         createDerivedAttribute("timestampPlusMinutes4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMinutes(self.integer)"),
+                                         createDerivedAttribute("timestampPlusMinutes3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(1)"),
+                                         createDerivedAttribute("timestampPlusMinutes4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusSeconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(1)"),
                                          createDerivedAttribute("timestampPlusSeconds1", timestamp, "self.timestamp!plusSeconds(1)"),
                                          createDerivedAttribute("timestampPlusSeconds2", timestamp, "self.undefinedTimestamp!plusSeconds(1)"),
-                                         createDerivedAttribute("timestampPlusSeconds3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusSeconds(1)"),
-                                         createDerivedAttribute("timestampPlusSeconds4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusSeconds(self.integer)"),
+                                         createDerivedAttribute("timestampPlusSeconds3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(1)"),
+                                         createDerivedAttribute("timestampPlusSeconds4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusMilliseconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(1)"),
                                          createDerivedAttribute("timestampPlusMilliseconds1", timestamp, "self.timestamp!plusMilliseconds(1)"),
                                          createDerivedAttribute("timestampPlusMilliseconds2", timestamp, "self.undefinedTimestamp!plusMilliseconds(1)"),
-                                         createDerivedAttribute("timestampPlusMilliseconds3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMilliseconds(1)"),
-                                         createDerivedAttribute("timestampPlusMilliseconds4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMilliseconds(self.integer)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(1)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(self.integer)"),
 
                                          // minus
                                          createDerivedAttribute("timestampPlusYearsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(-1)"),
                                          createDerivedAttribute("timestampPlusYearsM1", timestamp, "self.timestamp!plusYears(-1)"),
                                          createDerivedAttribute("timestampPlusYearsM2", timestamp, "self.undefinedTimestamp!plusYears(-1)"),
-                                         createDerivedAttribute("timestampPlusYearsM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusYears(-1)"),
-                                         createDerivedAttribute("timestampPlusYearsM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusYears(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusYearsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(-1)"),
+                                         createDerivedAttribute("timestampPlusYearsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMonthsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(-1)"),
                                          createDerivedAttribute("timestampPlusMonthsM1", timestamp, "self.timestamp!plusMonths(-1)"),
                                          createDerivedAttribute("timestampPlusMonthsM2", timestamp, "self.undefinedTimestamp!plusMonths(-1)"),
-                                         createDerivedAttribute("timestampPlusMonthsM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMonths(-1)"),
-                                         createDerivedAttribute("timestampPlusMonthsM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMonths(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusMonthsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(-1)"),
+                                         createDerivedAttribute("timestampPlusMonthsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusDaysM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(-1)"),
                                          createDerivedAttribute("timestampPlusDaysM1", timestamp, "self.timestamp!plusDays(-1)"),
                                          createDerivedAttribute("timestampPlusDaysM2", timestamp, "self.undefinedTimestamp!plusDays(-1)"),
-                                         createDerivedAttribute("timestampPlusDaysM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusDays(-1)"),
-                                         createDerivedAttribute("timestampPlusDaysM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusDays(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusDaysM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(-1)"),
+                                         createDerivedAttribute("timestampPlusDaysM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusHoursM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(-1)"),
                                          createDerivedAttribute("timestampPlusHoursM1", timestamp, "self.timestamp!plusHours(-1)"),
                                          createDerivedAttribute("timestampPlusHoursM2", timestamp, "self.undefinedTimestamp!plusHours(-1)"),
-                                         createDerivedAttribute("timestampPlusHoursM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusHours(-1)"),
-                                         createDerivedAttribute("timestampPlusHoursM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusHours(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusHoursM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(-1)"),
+                                         createDerivedAttribute("timestampPlusHoursM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMinutesM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(-1)"),
                                          createDerivedAttribute("timestampPlusMinutesM1", timestamp, "self.timestamp!plusMinutes(-1)"),
                                          createDerivedAttribute("timestampPlusMinutesM2", timestamp, "self.undefinedTimestamp!plusMinutes(-1)"),
-                                         createDerivedAttribute("timestampPlusMinutesM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMinutes(-1)"),
-                                         createDerivedAttribute("timestampPlusMinutesM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMinutes(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusMinutesM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(-1)"),
+                                         createDerivedAttribute("timestampPlusMinutesM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusSecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(-1)"),
                                          createDerivedAttribute("timestampPlusSecondsM1", timestamp, "self.timestamp!plusSeconds(-1)"),
                                          createDerivedAttribute("timestampPlusSecondsM2", timestamp, "self.undefinedTimestamp!plusSeconds(-1)"),
-                                         createDerivedAttribute("timestampPlusSecondsM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusSeconds(-1)"),
-                                         createDerivedAttribute("timestampPlusSecondsM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusSeconds(self.integerMinus)"),
+                                         createDerivedAttribute("timestampPlusSecondsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(-1)"),
+                                         createDerivedAttribute("timestampPlusSecondsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMillisecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(-1)"),
                                          createDerivedAttribute("timestampPlusMillisecondsM1", timestamp, "self.timestamp!plusMilliseconds(-1)"),
                                          createDerivedAttribute("timestampPlusMillisecondsM2", timestamp, "self.undefinedTimestamp!plusMilliseconds(-1)"),
-                                         createDerivedAttribute("timestampPlusMillisecondsM3", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMilliseconds(-1)"),
-                                         createDerivedAttribute("timestampPlusMillisecondsM4", timestamp, "M::Timestamp!of(`2022-09-19`, `11:11:11.111`)!plusMilliseconds(self.integerMinus)")
+                                         createDerivedAttribute("timestampPlusMillisecondsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(-1)"),
+                                         createDerivedAttribute("timestampPlusMillisecondsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(self.integerMinus)")
                                  )
                                  .build();
         tester.setMappedEntity(tester);
