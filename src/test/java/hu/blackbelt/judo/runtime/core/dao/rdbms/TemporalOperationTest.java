@@ -54,6 +54,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.*;
+import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1083,80 +1084,114 @@ public class TemporalOperationTest {
     @Test
     public void testTimestampPlus(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         hu.blackbelt.judo.meta.esm.type.TimestampType timestamp = TimestampTypeBuilder.create().withName("Timestamp").withBaseUnit(MILLISECOND).build();
+        hu.blackbelt.judo.meta.esm.type.NumericType integer = NumericTypeBuilder.create().withName("Integer").withPrecision(9).withScale(0).build();
         hu.blackbelt.judo.meta.esm.type.DateType date = DateTypeBuilder.create().withName("Date").build();
         hu.blackbelt.judo.meta.esm.type.TimeType time = TimeTypeBuilder.create().withName("Time").withBaseUnit(MILLISECOND).build();
 
         LocalDateTime dateTime = LocalDateTime.of(2022, 9, 19, 11, 11, 11, 111_000_000);
         long dateTimeEpochMilli = dateTime.toInstant(ZoneOffset.UTC).toEpochMilli();
+        String dateTimeOfDateAndTime = "`" + dateTime.toLocalDate().format(DateTimeFormatter.ISO_LOCAL_DATE) + "`, `" + dateTime.toLocalTime().format(DateTimeFormatter.ISO_LOCAL_TIME) + "`";
         hu.blackbelt.judo.meta.esm.structure.EntityType tester =
                 EntityTypeBuilder.create()
                                  .withName("Tester")
                                  .withAttributes(
                                          createStoredAttribute("undefinedTimestamp", timestamp),
                                          createStoredAttribute("timestamp", timestamp),
+                                         createStoredAttribute("integer", integer),
+                                         createStoredAttribute("integerMinus", integer),
 
                                          // plus
                                          createDerivedAttribute("timestampPlusYears", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(1)"),
                                          createDerivedAttribute("timestampPlusYears1", timestamp, "self.timestamp!plusYears(1)"),
                                          createDerivedAttribute("timestampPlusYears2", timestamp, "self.undefinedTimestamp!plusYears(1)"),
+                                         createDerivedAttribute("timestampPlusYears3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(1)"),
+                                         createDerivedAttribute("timestampPlusYears4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusMonths", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(1)"),
                                          createDerivedAttribute("timestampPlusMonths1", timestamp, "self.timestamp!plusMonths(1)"),
                                          createDerivedAttribute("timestampPlusMonths2", timestamp, "self.undefinedTimestamp!plusMonths(1)"),
+                                         createDerivedAttribute("timestampPlusMonths3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(1)"),
+                                         createDerivedAttribute("timestampPlusMonths4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusDays", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(1)"),
                                          createDerivedAttribute("timestampPlusDays1", timestamp, "self.timestamp!plusDays(1)"),
                                          createDerivedAttribute("timestampPlusDays2", timestamp, "self.undefinedTimestamp!plusDays(1)"),
+                                         createDerivedAttribute("timestampPlusDays3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(1)"),
+                                         createDerivedAttribute("timestampPlusDays4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(self.integer)"),
+
 
                                          createDerivedAttribute("timestampPlusHours", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(1)"),
                                          createDerivedAttribute("timestampPlusHours1", timestamp, "self.timestamp!plusHours(1)"),
                                          createDerivedAttribute("timestampPlusHours2", timestamp, "self.undefinedTimestamp!plusHours(1)"),
+                                         createDerivedAttribute("timestampPlusHours3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(1)"),
+                                         createDerivedAttribute("timestampPlusHours4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(self.integer)"),
+
 
                                          createDerivedAttribute("timestampPlusMinutes", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(1)"),
                                          createDerivedAttribute("timestampPlusMinutes1", timestamp, "self.timestamp!plusMinutes(1)"),
                                          createDerivedAttribute("timestampPlusMinutes2", timestamp, "self.undefinedTimestamp!plusMinutes(1)"),
+                                         createDerivedAttribute("timestampPlusMinutes3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(1)"),
+                                         createDerivedAttribute("timestampPlusMinutes4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusSeconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(1)"),
                                          createDerivedAttribute("timestampPlusSeconds1", timestamp, "self.timestamp!plusSeconds(1)"),
                                          createDerivedAttribute("timestampPlusSeconds2", timestamp, "self.undefinedTimestamp!plusSeconds(1)"),
+                                         createDerivedAttribute("timestampPlusSeconds3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(1)"),
+                                         createDerivedAttribute("timestampPlusSeconds4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(self.integer)"),
 
                                          createDerivedAttribute("timestampPlusMilliseconds", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(1)"),
                                          createDerivedAttribute("timestampPlusMilliseconds1", timestamp, "self.timestamp!plusMilliseconds(1)"),
                                          createDerivedAttribute("timestampPlusMilliseconds2", timestamp, "self.undefinedTimestamp!plusMilliseconds(1)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(1)"),
+                                         createDerivedAttribute("timestampPlusMilliseconds4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(self.integer)"),
 
                                          // minus
                                          createDerivedAttribute("timestampPlusYearsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusYears(-1)"),
                                          createDerivedAttribute("timestampPlusYearsM1", timestamp, "self.timestamp!plusYears(-1)"),
                                          createDerivedAttribute("timestampPlusYearsM2", timestamp, "self.undefinedTimestamp!plusYears(-1)"),
+                                         createDerivedAttribute("timestampPlusYearsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(-1)"),
+                                         createDerivedAttribute("timestampPlusYearsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusYears(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMonthsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMonths(-1)"),
                                          createDerivedAttribute("timestampPlusMonthsM1", timestamp, "self.timestamp!plusMonths(-1)"),
                                          createDerivedAttribute("timestampPlusMonthsM2", timestamp, "self.undefinedTimestamp!plusMonths(-1)"),
+                                         createDerivedAttribute("timestampPlusMonthsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(-1)"),
+                                         createDerivedAttribute("timestampPlusMonthsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMonths(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusDaysM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusDays(-1)"),
                                          createDerivedAttribute("timestampPlusDaysM1", timestamp, "self.timestamp!plusDays(-1)"),
                                          createDerivedAttribute("timestampPlusDaysM2", timestamp, "self.undefinedTimestamp!plusDays(-1)"),
+                                         createDerivedAttribute("timestampPlusDaysM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(-1)"),
+                                         createDerivedAttribute("timestampPlusDaysM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusDays(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusHoursM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusHours(-1)"),
                                          createDerivedAttribute("timestampPlusHoursM1", timestamp, "self.timestamp!plusHours(-1)"),
                                          createDerivedAttribute("timestampPlusHoursM2", timestamp, "self.undefinedTimestamp!plusHours(-1)"),
+                                         createDerivedAttribute("timestampPlusHoursM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(-1)"),
+                                         createDerivedAttribute("timestampPlusHoursM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusHours(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMinutesM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMinutes(-1)"),
                                          createDerivedAttribute("timestampPlusMinutesM1", timestamp, "self.timestamp!plusMinutes(-1)"),
                                          createDerivedAttribute("timestampPlusMinutesM2", timestamp, "self.undefinedTimestamp!plusMinutes(-1)"),
+                                         createDerivedAttribute("timestampPlusMinutesM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(-1)"),
+                                         createDerivedAttribute("timestampPlusMinutesM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMinutes(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusSecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusSeconds(-1)"),
                                          createDerivedAttribute("timestampPlusSecondsM1", timestamp, "self.timestamp!plusSeconds(-1)"),
                                          createDerivedAttribute("timestampPlusSecondsM2", timestamp, "self.undefinedTimestamp!plusSeconds(-1)"),
+                                         createDerivedAttribute("timestampPlusSecondsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(-1)"),
+                                         createDerivedAttribute("timestampPlusSecondsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusSeconds(self.integerMinus)"),
 
                                          createDerivedAttribute("timestampPlusMillisecondsM", timestamp, "M::Timestamp!fromMilliseconds(" + dateTimeEpochMilli + ")!plusMilliseconds(-1)"),
                                          createDerivedAttribute("timestampPlusMillisecondsM1", timestamp, "self.timestamp!plusMilliseconds(-1)"),
-                                         createDerivedAttribute("timestampPlusMillisecondsM2", timestamp, "self.undefinedTimestamp!plusMilliseconds(-1)")
+                                         createDerivedAttribute("timestampPlusMillisecondsM2", timestamp, "self.undefinedTimestamp!plusMilliseconds(-1)"),
+                                         createDerivedAttribute("timestampPlusMillisecondsM3", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(-1)"),
+                                         createDerivedAttribute("timestampPlusMillisecondsM4", timestamp, "M::Timestamp!of(" + dateTimeOfDateAndTime + ")!plusMilliseconds(self.integerMinus)")
                                  )
                                  .build();
         tester.setMappedEntity(tester);
 
-        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester).build();
+        hu.blackbelt.judo.meta.esm.namespace.Model model = ModelBuilder.create().withName("M").withElements(timestamp, time, date, tester, integer).build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
@@ -1166,50 +1201,80 @@ public class TemporalOperationTest {
         DAO<UUID> dao = runtimeFixture.getDao();
 
         Payload result = dao.create(testerEClass, map(
-                "timestamp", dateTime
+                "timestamp", dateTime,
+                "integer", 1,
+                "integerMinus", -1
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
         assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears"));
         assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears1"));
+        assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears3"));
+        assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears4"));
 
         assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths"));
         assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths1"));
+        assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths3"));
+        assertEquals(dateTime.plusMonths(1), result.get("timestampPlusMonths4"));
 
         assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays"));
         assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays1"));
+        assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays3"));
+        assertEquals(dateTime.plusDays(1), result.get("timestampPlusDays4"));
 
         assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours"));
         assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours1"));
+        assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours3"));
+        assertEquals(dateTime.plusHours(1), result.get("timestampPlusHours4"));
 
         assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes"));
         assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes1"));
+        assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes3"));
+        assertEquals(dateTime.plusMinutes(1), result.get("timestampPlusMinutes4"));
 
         assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds"));
         assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds1"));
+        assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds3"));
+        assertEquals(dateTime.plusSeconds(1), result.get("timestampPlusSeconds4"));
 
         assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds").toInstant(ZoneOffset.UTC).toEpochMilli());
         assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds1").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds3").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli + 1, result.getAs(LocalDateTime.class, "timestampPlusMilliseconds4").toInstant(ZoneOffset.UTC).toEpochMilli());
 
         assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM"));
         assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM1"));
+        assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM3"));
+        assertEquals(dateTime.minusYears(1), result.get("timestampPlusYearsM4"));
 
         assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM"));
         assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM1"));
+        assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM3"));
+        assertEquals(dateTime.minusMonths(1), result.get("timestampPlusMonthsM4"));
 
         assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM"));
         assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM1"));
+        assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM3"));
+        assertEquals(dateTime.minusDays(1), result.get("timestampPlusDaysM4"));
 
         assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM"));
         assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM1"));
+        assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM3"));
+        assertEquals(dateTime.minusHours(1), result.get("timestampPlusHoursM4"));
 
         assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM"));
         assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM1"));
+        assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM3"));
+        assertEquals(dateTime.minusMinutes(1), result.get("timestampPlusMinutesM4"));
 
         assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM"));
         assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM1"));
+        assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM3"));
+        assertEquals(dateTime.minusSeconds(1), result.get("timestampPlusSecondsM4"));
 
         assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM").toInstant(ZoneOffset.UTC).toEpochMilli());
         assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM1").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM3").toInstant(ZoneOffset.UTC).toEpochMilli());
+        assertEquals(dateTimeEpochMilli - 1, result.getAs(LocalDateTime.class, "timestampPlusMillisecondsM4").toInstant(ZoneOffset.UTC).toEpochMilli());
 
         assertContainsAndNull(result, "timestampPlusYears2");
         assertContainsAndNull(result, "timestampPlusMonths2");
