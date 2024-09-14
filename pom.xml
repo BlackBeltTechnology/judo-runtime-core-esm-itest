@@ -50,10 +50,10 @@
         <!-- Model versions -->
         <judo-runtime-core-version>1.0.6.20240907_041736_a9e56097_develop</judo-runtime-core-version>
 
-        <judo-meta-esm-version>1.2.0.20240909_144123_295f57a7_develop</judo-meta-esm-version>
+        <judo-meta-esm-version>1.2.0.20240913_150710_57998119_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20240907_040644_32d870cb_develop</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20240910_210231_029f4665_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20240914_041652_35839277_develop</judo-tatami-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20240907_040952_5fc0b257_develop</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
