@@ -278,12 +278,14 @@ public class RangeTest {
 
         Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, null, null, true);
         log.debug("Range of fruits: {}", rangeOfFruits);
+        rangeOfFruits.forEach(payload -> assertFalse(payload.containsKey("__selected")));
         Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
 
         // with owner
         final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
         rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, shelf, null, true);
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
         log.debug("Range of fruits: {}", rangeOfFruits);
         rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
@@ -322,12 +324,14 @@ public class RangeTest {
         // without instance
         Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true);
         log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
         Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
 
         // with owner
         final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
         rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, shelf, null, true);
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
         log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
         rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
