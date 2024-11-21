@@ -22,7 +22,9 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms.fixture;
 
 import com.google.common.collect.Maps;
 import com.google.inject.Module;
+import com.google.inject.AbstractModule;
 import com.google.inject.*;
+import com.google.inject.name.Names;
 import com.google.inject.util.Modules;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
 import hu.blackbelt.judo.dao.api.*;
@@ -91,9 +93,11 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveA
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
+import static hu.blackbelt.judo.runtime.core.guice.dao.rdbms.RdbmsDAOProvider.RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+
 
 @Slf4j
 public class JudoRuntimeFixture {
@@ -133,6 +137,9 @@ public class JudoRuntimeFixture {
 
     @Setter
     private boolean saveAndReloadModels = Boolean.parseBoolean(System.getProperty("saveAndReloadModels", "false"));
+
+    @Setter
+    private boolean markSelectedRangeItems = true;
 
     @Getter
     private JudoDatasourceFixture rdbmsDatasourceFixture;
@@ -201,6 +208,9 @@ public class JudoRuntimeFixture {
 
     @Inject
     SimpleLiquibaseExecutor simpleLiquibaseExecutor;
+
+    @Setter
+    Module extraModule;
 
     public JudoRuntimeFixture(String modelName) {
         this.modelName = modelName.replaceAll("[^a-zA-Z0-9\\.\\-]", "_");
@@ -346,7 +356,11 @@ public class JudoRuntimeFixture {
 
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
 
-            injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
+            if (extraModule != null ) {
+                injector = Guice.createInjector(databaseModule, Modules.override(new JudoDefaultModule(this, judoModelLoader)).with(extraModule));
+            } else {
+                injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
+            }
             this.initialized = true;
 
             final Map<EOperation, Function<Payload, Payload>> scripts = new HashMap<>();

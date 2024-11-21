@@ -21,6 +21,10 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  */
 
 import com.google.common.collect.ImmutableList;
+import com.google.inject.AbstractModule;
+import com.google.inject.Guice;
+import com.google.inject.name.Names;
+import com.google.inject.util.Modules;
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.dao.api.ValidationResult;
@@ -41,6 +45,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.guice.JudoDefaultModule;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -61,6 +66,7 @@ import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
 import static hu.blackbelt.judo.meta.esm.structure.RelationKind.*;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.runtime.core.guice.dao.rdbms.RdbmsDAOProvider.RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
@@ -133,6 +139,12 @@ public class RangeTest {
                 .build();
         basket.setMapping(newMappingBuilder().withTarget(basket).build());
 
+        final EntityType shelfEntity = newEntityTypeBuilder()
+                .withName("ShelfEntity")
+                .build();
+        shelfEntity.setMapping(newMappingBuilder().withTarget(shelfEntity).build());
+
+
         final TransferObjectType shelf = newTransferObjectTypeBuilder()
                 .withName("Shelf")
                 .withRelations(newOneWayRelationMemberBuilder()
@@ -155,6 +167,7 @@ public class RangeTest {
                 .withView(UiBuilders.newTransferObjectViewBuilder().withName("view").build())
                 .withForm(UiBuilders.newTransferObjectFormBuilder().withName("form").build())
                 .withTable(UiBuilders.newTransferObjectTableBuilder().withName("table").build())
+                .withMappedEntity(shelfEntity)
                 .build();
 
         final EntityType storeFront = newEntityTypeBuilder()
@@ -184,7 +197,7 @@ public class RangeTest {
         ).build();
 
         model.getElements().addAll(Arrays.asList(
-                stringType, integerType, booleanType, fruit, apple, pear, basket, shelf, actor, storeFront, storeFrontDTO
+                stringType, integerType, booleanType, fruit, apple, pear, basket, shelfEntity, shelf, actor, storeFront, storeFrontDTO
         ));
         return model;
     }
@@ -197,6 +210,13 @@ public class RangeTest {
 
     @Test
     public void testRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -256,14 +276,29 @@ public class RangeTest {
         final Set<UUID> rangeIds = range.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeIds, equalTo(ImmutableSet.of(galaAppleId)));
 
-        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, null, null, true);
+        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, null, null, true);
         log.debug("Range of fruits: {}", rangeOfFruits);
-        final Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
+
+        // with owner
+        final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
+        rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, shelf, null, true);
+        log.debug("Range of fruits: {}", rangeOfFruits);
+        rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
     }
 
     @Test
     public void testTransientAnyRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -284,9 +319,17 @@ public class RangeTest {
         log.debug("Saved WILLIAMS pear: {}", williamsPear);
         final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
 
-        final Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true);
+        // without instance
+        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true);
         log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
-        final Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
+
+        // with owner
+        final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
+        rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, shelf, null, true);
+        log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
+        rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
     }
 
