@@ -46,6 +46,7 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
+import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -77,10 +78,23 @@ public class FilterCountTest {
             createAEntity(dao, aEClass, date, date.plusDays(1), date.plusDays(2), date.plusDays(3), date.plusDays(4), date.plusDays(5));
         }
 
-        assertEquals(4, dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder().build()));
-        assertEquals(2, dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder()
-                                                              .filter("this.earliestDate < `2024-11-15`")
-                                                              .build()));
+        String allAs = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build()).toString());
+
+        log.debug(allAs);
+
+        long countAs = dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
+        assertEquals(4, countAs);
+
+        String allAsWithFilter = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
+                                                                                                 .filter("this.earliestDate < `2024-11-10`")
+                                                                                                 .build()).toString());
+
+        log.debug(allAsWithFilter);
+
+        long countAsWithFilter = dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder()
+                                                                       .filter("this.earliestDate < `2024-11-10`")
+                                                                       .build());
+        assertEquals(2, countAsWithFilter);
     }
 
     protected Model getEsmModel() {
