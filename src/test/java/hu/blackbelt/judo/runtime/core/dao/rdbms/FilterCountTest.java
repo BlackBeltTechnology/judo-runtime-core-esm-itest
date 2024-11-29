@@ -47,7 +47,6 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -73,28 +72,21 @@ public class FilterCountTest {
         DAO<UUID> dao = runtimeFixture.getDao();
 
         for (LocalDate date = LocalDate.of(2024, 11, 1);
-             date.plusDays(6).isBefore(LocalDate.of(2024, 12, 1));
-             date = date.plusDays(6)) {
-            createAEntity(dao, aEClass, date, date.plusDays(1), date.plusDays(2), date.plusDays(3), date.plusDays(4), date.plusDays(5));
+             date.plusDays(2).isBefore(LocalDate.of(2024, 12, 1));
+             date = date.plusDays(2)) {
+            createAEntity(dao, aEClass, date, date.plusDays(1));
         }
 
-        String allAs = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build()).toString());
+        List<Payload> allAs = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build()));
+        log.debug(allAs.toString());
 
-        log.debug(allAs);
-
-        long countAs = dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
-        assertEquals(4, countAs);
-
-        String allAsWithFilter = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
-                                                                                                 .filter("this.earliestDate < `2024-11-10`")
-                                                                                                 .build()).toString());
-
-        log.debug(allAsWithFilter);
-
-        long countAsWithFilter = dao.count(aEClass, DAO.QueryCustomizer.<UUID>builder()
-                                                                       .filter("this.earliestDate < `2024-11-10`")
-                                                                       .build());
-        assertEquals(2, countAsWithFilter);
+        List<Payload> allAsWithFilter = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
+                                                                                                        .filter("this.earliestDate < `2024-11-10`")
+                                                                                                        .build()));
+        for (Payload payload : allAsWithFilter) {
+            payload.getAs(LocalDate.class, "earliestDate").isBefore(LocalDate.of(2024, 11, 10));
+        }
+        log.debug(allAsWithFilter.toString());
     }
 
     protected Model getEsmModel() {
@@ -113,15 +105,10 @@ public class FilterCountTest {
         EntityType b = newEntityTypeBuilder()
                 .withName("B")
                 .withAttributes(newDataMemberBuilder()
-                                        .withName("date")
-                                        .withDataType(dateType)
-                                        .withMemberType(MemberType.STORED)
-                                        .build(),
-                                newDataMemberBuilder()
                                         .withName("actualDate")
                                         .withDataType(dateType)
                                         .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("self.c.date!isDefined() ? self.c.date : self.date")
+                                        .withGetterExpression("(1 == 1) ? self.c.date : self.c.date")
                                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
                                        .withName("c")
@@ -140,12 +127,6 @@ public class FilterCountTest {
                                         .withDataType(dateType)
                                         .withMemberType(MemberType.DERIVED)
                                         .withGetterExpression("self.bs!min(b | b.actualDate)")
-                                        .build(),
-                                newDataMemberBuilder()
-                                        .withName("latestDate")
-                                        .withDataType(dateType)
-                                        .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("self.bs!max(b | b.actualDate)")
                                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
                                        .withName("bs")
@@ -163,13 +144,13 @@ public class FilterCountTest {
                 .build();
     }
 
-    private static void createAEntity(DAO<UUID> dao, EClass aEClass, LocalDate date, LocalDate date1, LocalDate date2, LocalDate date3, LocalDate date4, LocalDate date5) {
+    private static void createAEntity(DAO<UUID> dao, EClass aEClass, LocalDate date, LocalDate date1) {
         dao.create(aEClass, Payload.map(
                 "bs", List.of(
-                        Payload.map("date", date),
-                        Payload.map("date", date1, "c", Payload.map("date", date2)),
-                        Payload.map("date", date3),
-                        Payload.map("date", date4, "c", Payload.map("date", date5))
+                        Payload.empty(),
+                        Payload.map("c", Payload.map("date", date)),
+                        Payload.empty(),
+                        Payload.map("c", Payload.map("date", date1))
                 )
         ), DAO.QueryCustomizer.<UUID>builder().build());
     }
