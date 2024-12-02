@@ -46,7 +46,6 @@ import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
-import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
@@ -77,12 +76,12 @@ public class FilterCountTest {
             createAEntity(dao, aEClass, date, date.plusDays(1));
         }
 
-        List<Payload> allAs = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build()));
+        List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
         log.debug(allAs.toString());
 
-        List<Payload> allAsWithFilter = assertDoesNotThrow(() -> dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
-                                                                                                        .filter("this.earliestDate < `2024-11-10`")
-                                                                                                        .build()));
+        List<Payload> allAsWithFilter = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
+                                                                               .filter("this.earliestDate < `2024-11-10`")
+                                                                               .build());
         for (Payload payload : allAsWithFilter) {
             payload.getAs(LocalDate.class, "earliestDate").isBefore(LocalDate.of(2024, 11, 10));
         }
