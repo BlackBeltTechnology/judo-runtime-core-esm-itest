@@ -777,7 +777,7 @@ public class RangeTest {
                         .build())
                 .withMappedEntity(itemEntity)
                 .build();
-        
+
         OneWayRelationMember singleCompItem = newOneWayRelationMemberBuilder()
                 .withName("singleCompItem")
                 .withTarget(itemEntity)
@@ -815,7 +815,7 @@ public class RangeTest {
         OneWayRelationMember collectionCompItem = newOneWayRelationMemberBuilder()
                 .withName("collectionCompItem")
                 .withTarget(itemEntity)
-                .withLower(0).withUpper(1)
+                .withLower(0).withUpper(-1)
                 .withRelationKind(COMPOSITION)
                 .withMemberType(STORED)
                 .build();
@@ -823,7 +823,7 @@ public class RangeTest {
         OneWayRelationMember collectionAssItem = newOneWayRelationMemberBuilder()
                 .withName("collectionAssItem")
                 .withTarget(itemEntity)
-                .withLower(0).withUpper(1)
+                .withLower(0).withUpper(-1)
                 .withRelationKind(ASSOCIATION)
                 .withMemberType(STORED)
                 .build();
@@ -908,8 +908,8 @@ public class RangeTest {
         final TransferObjectType collectionAssRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAssRelationTransferWithDefaultRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, null),
-                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, null)
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, -1, null),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, -1, null)
                 )
                 .withMappedEntity(collectionRelationEntity)
                 .build();
@@ -917,8 +917,8 @@ public class RangeTest {
         final TransferObjectType collectionAggRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAggRelationTransferWithDefaultRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, null),
-                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, null)
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, -1, null),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, -1, null)
                 )
                 .withMappedEntity(collectionRelationEntity)
                 .build();
@@ -926,8 +926,8 @@ public class RangeTest {
         final TransferObjectType collectionAssRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAssRelationTransferWithDerivedRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, "M::Item!filter(i | i.name.like(pattern = \"A%\"))"),
-                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, "M::Item!filter(i | i.name.like(pattern = \"A%\"))")
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, -1, "M::Item!filter(i | i.name!like(\"A%\"))"),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, -1, "M::Item!filter(i | i.name!like(\"A%\"))")
                 )
                 .withMappedEntity(collectionRelationEntity)
                 .build();
@@ -935,8 +935,8 @@ public class RangeTest {
         final TransferObjectType collectionAggRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAggRelationTransferWithDerivedRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))"),
-                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))")
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, -1, "M::Item!filter(i | i.name!like(\"A%\"))"),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, -1, "M::Item!filter(i | i.name!like(\"A%\"))")
                 )
                 .withMappedEntity(collectionRelationEntity)
                 .build();
@@ -944,8 +944,8 @@ public class RangeTest {
         final TransferObjectType collectionAssRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAssRelationTransferWithSelfRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, "self.items"),
-                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, "self.items"),
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, -1, "self.items"),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, -1, "self.items"),
                         getMappedOneWayRelation("items", transferItem, itemsForCollection, ASSOCIATION, -1, null)
                 )
                 .withMappedEntity(collectionRelationEntity)
@@ -954,8 +954,8 @@ public class RangeTest {
         final TransferObjectType collectionAggRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
                 .withName("CollectionAggRelationTransferWithSelfRange")
                 .withRelations(
-                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, "self.items"),
-                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, "self.items"),
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, -1, "self.items"),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, -1, "self.items"),
                         getMappedOneWayRelation("items", transferItem, itemsForCollection, AGGREGATION, -1, null)
                 )
                 .withMappedEntity(collectionRelationEntity)
@@ -972,6 +972,12 @@ public class RangeTest {
                         accessPoint("singleAggRelationTransferWithDerivedRange", singleAggRelationTransferWithDerivedRange),
                         accessPoint("singleAssRelationTransferWithSelfRange", singleAssRelationTransferWithSelfRange),
                         accessPoint("singleAggRelationTransferWithSelfRange", singleAggRelationTransferWithSelfRange),
+                        accessPoint("collectionAssRelationTransferWithDefaultRange", collectionAssRelationTransferWithDefaultRange),
+                        accessPoint("collectionAggRelationTransferWithDefaultRange", collectionAggRelationTransferWithDefaultRange),
+                        accessPoint("collectionAssRelationTransferWithDerivedRange", collectionAssRelationTransferWithDerivedRange),
+                        accessPoint("collectionAggRelationTransferWithDerivedRange", collectionAggRelationTransferWithDerivedRange),
+                        accessPoint("collectionAssRelationTransferWithSelfRange", collectionAssRelationTransferWithSelfRange),
+                        accessPoint("collectionAggRelationTransferWithSelfRange", collectionAggRelationTransferWithSelfRange),
                         accessPoint("items", transferItem)
                 )
                 .build();
@@ -1047,8 +1053,8 @@ public class RangeTest {
         Collection<Payload> rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
 
         assertThat(
-            rangeOfSingleAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
-            equalTo(runtimeFixture.getDao().getAllOf(itemType).stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+                rangeOfSingleAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(runtimeFixture.getDao().getAllOf(itemType).stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
         );
 
         // check selected item
@@ -1059,6 +1065,13 @@ public class RangeTest {
         List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
         assertEquals(1, selectedItems.size());
         assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
+
+        runtimeFixture.getDao().unsetReference(singleAssAssItem, transferId);
+
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
+        assertEquals(0, selectedItems.size());
 
     }
 
@@ -1107,6 +1120,13 @@ public class RangeTest {
         assertEquals(1, selectedItems.size());
         assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
 
+        runtimeFixture.getDao().unsetReference(singleAssAggItem, transferId);
+
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
+        assertEquals(0, selectedItems.size());
+
     }
 
     @Test
@@ -1154,6 +1174,13 @@ public class RangeTest {
         assertEquals(1, selectedItems.size());
         assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
 
+        runtimeFixture.getDao().unsetReference(singleAssAssItem, transferId);
+
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
+        assertEquals(0, selectedItems.size());
+
     }
 
     @Test
@@ -1200,6 +1227,489 @@ public class RangeTest {
         List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
         assertEquals(1, selectedItems.size());
         assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
+
+        runtimeFixture.getDao().unsetReference(singleAssAggItem, transferId);
+
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testSingleAssRelationTransferWithSelfRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass singleAssRelationTransferWithSelfRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".SingleAssRelationTransferWithSelfRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(singleAssRelationTransferWithSelfRangeType, map(), null);
+        log.debug("Saved SingleAssRelationTransferWithSelfRange SingleRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference singleCompAssItem = singleAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "singleCompAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference singleAssAssItem = singleAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "singleAssAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference items = singleAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "items".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAssItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        assertEquals(0, rangeOfSingleAssAssItem.size());
+
+        runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
+
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        assertThat(
+                rangeOfSingleAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        runtimeFixture.getDao().setReference(singleAssAssItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList());
+
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
+        assertEquals(1, selectedItems.size());
+        assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
+
+        runtimeFixture.getDao().unsetReference(singleAssAssItem, transferId);
+
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testSingleAggRelationTransferWithSelfRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass singleAggRelationTransferWithSelfRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".SingleAggRelationTransferWithSelfRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(singleAggRelationTransferWithSelfRangeType, map(), null);
+        log.debug("Saved SingleAssRelationTransferWithSelfRange SingleRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference singleCompAggItem = singleAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "singleCompAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference singleAssAggItem = singleAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "singleAssAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference items = singleAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "items".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAggItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        assertEquals(0, rangeOfSingleAssAggItem.size());
+
+        runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
+
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        assertThat(
+                rangeOfSingleAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        runtimeFixture.getDao().setReference(singleAssAggItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList());
+
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
+        assertEquals(1, selectedItems.size());
+        assertEquals("A1", selectedItems.get(0).getAs(String.class, "name"));
+
+        runtimeFixture.getDao().unsetReference(singleAssAggItem, transferId);
+
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAssRelationTransferWithDefaultRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAssRelationTransferWithDefaultRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAssRelationTransferWithDefaultRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAssRelationTransferWithDefaultRangeType, map(), null);
+        log.debug("Saved CollectionAssRelationTransferWithDefaultRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAssItem = collectionAssRelationTransferWithDefaultRangeType.getEAllReferences().stream().filter(r -> "collectionCompAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAssItem = collectionAssRelationTransferWithDefaultRangeType.getEAllReferences().stream().filter(r -> "collectionAssAssItem".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAssItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(runtimeFixture.getDao().getAllOf(itemType).stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAggRelationTransferWithDefaultRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAggRelationTransferWithDefaultRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAggRelationTransferWithDefaultRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAggRelationTransferWithDefaultRangeType, map(), null);
+        log.debug("Saved CollectionAggRelationTransferWithDefaultRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAggItem = collectionAggRelationTransferWithDefaultRangeType.getEAllReferences().stream().filter(r -> "collectionCompAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAggItem = collectionAggRelationTransferWithDefaultRangeType.getEAllReferences().stream().filter(r -> "collectionAssAggItem".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAggItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(runtimeFixture.getDao().getAllOf(itemType).stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAssRelationTransferWithDerivedRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAssRelationTransferWithDerivedRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAssRelationTransferWithDerivedRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAssRelationTransferWithDerivedRangeType, map(), null);
+        log.debug("Saved CollectionAssRelationTransferWithDerivedRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAssItem = collectionAssRelationTransferWithDerivedRangeType.getEAllReferences().stream().filter(r -> "collectionCompAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAssItem = collectionAssRelationTransferWithDerivedRangeType.getEAllReferences().stream().filter(r -> "collectionAssAssItem".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAssItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAggRelationTransferWithDerivedRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAggRelationTransferWithDerivedRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAggRelationTransferWithDerivedRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAggRelationTransferWithDerivedRangeType, map(), null);
+        log.debug("Saved CollectionAggRelationTransferWithDerivedRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAggItem = collectionAggRelationTransferWithDerivedRangeType.getEAllReferences().stream().filter(r -> "collectionCompAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAggItem = collectionAggRelationTransferWithDerivedRangeType.getEAllReferences().stream().filter(r -> "collectionAssAggItem".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAggItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAssRelationTransferWithSelfRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAssRelationTransferWithSelfRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAssRelationTransferWithSelfRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAssRelationTransferWithSelfRangeType, map(), null);
+        log.debug("Saved CollectionAssRelationTransferWithSelfRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAssItem = collectionAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "collectionCompAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAssItem = collectionAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "collectionAssAssItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference items = collectionAssRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "items".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAssItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        assertEquals(0, rangeOfCollectionAssAssItem.size());
+
+        runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(0, selectedItems.size());
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAssItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
+        assertEquals(0, selectedItems.size());
+
+    }
+
+    @Test
+    public void testCollectionAggRelationTransferWithSelfRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        // enable selected range
+        runtimeFixture.setExtraModule(new AbstractModule() {
+            @Override
+            protected void configure() {
+                bind(Boolean.class).annotatedWith(Names.named(RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS)).toInstance(true);
+            }
+        });
+        runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(getRelationModel(), datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass itemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Item").orElseThrow();
+        final EClass collectionAggRelationTransferWithSelfRangeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".CollectionAggRelationTransferWithSelfRange").orElseThrow();
+
+        final Payload transfer = runtimeFixture.getDao().create(collectionAggRelationTransferWithSelfRangeType, map(), null);
+        log.debug("Saved CollectionAggRelationTransferWithSelfRange CollectionRelationEntity: {}", transfer);
+        final UUID transferId = transfer.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
+
+        final EReference collectionCompAggItem = collectionAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "collectionCompAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference collectionAssAggItem = collectionAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "collectionAssAggItem".equals(r.getName())).findAny().orElseThrow();
+        final EReference items = collectionAggRelationTransferWithSelfRangeType.getEAllReferences().stream().filter(r -> "items".equals(r.getName())).findAny().orElseThrow();
+
+        List<Payload> aItems = createItemListUpTo(runtimeFixture, itemType, "A", 1, 10);
+        List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
+
+        // No range for composition
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAggItem, transfer, null, false), "No range defined");
+
+        Collection<Payload> rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        assertEquals(0, rangeOfCollectionAssAggItem.size());
+
+        runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        assertThat(
+                rangeOfCollectionAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
+                equalTo(aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()))
+        );
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(0, selectedItems.size());
+
+        // check selected item
+        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        runtimeFixture.getDao().setReference(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(2, selectedItems.size());
+        assertEquals(2, selectedItems.stream().filter(s -> s.getAs(String.class, "name").matches("A1|A2")).toList().size());
+
+        runtimeFixture.getDao().removeReferences(collectionAssAggItem, transferId, a1AndA2ItemId);
+
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+
+        selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
+        assertEquals(0, selectedItems.size());
 
     }
 
