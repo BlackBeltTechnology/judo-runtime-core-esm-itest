@@ -749,6 +749,272 @@ public class RangeTest {
 
     }
 
+    // Single Relation RangeOfTest
+    protected Model getRelationModel() {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+
+        final Model model = newModelBuilder().withName(getModelName()).build();
+
+        DataMember name = newDataMemberBuilder()
+                .withName("name")
+                .withDataType(stringType)
+                .withMemberType(STORED)
+                .build();
+
+        EntityType itemEntity = EntityTypeBuilder.create()
+                .withName("Item")
+                .withAttributes(name)
+                .build();
+        itemEntity.setMapping(newMappingBuilder().withTarget(itemEntity).build());
+
+        final TransferObjectType transferItem = newTransferObjectTypeBuilder()
+                .withName("TransferItem")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("name")
+                        .withDataType(stringType)
+                        .withMemberType(MAPPED)
+                        .withBinding(name)
+                        .build())
+                .withMappedEntity(itemEntity)
+                .build();
+        
+        OneWayRelationMember singleCompItem = newOneWayRelationMemberBuilder()
+                .withName("singleCompItem")
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(1)
+                .withRelationKind(COMPOSITION)
+                .withMemberType(STORED)
+                .build();
+
+        OneWayRelationMember singleAssItem = newOneWayRelationMemberBuilder()
+                .withName("singleAssItem")
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(1)
+                .withRelationKind(ASSOCIATION)
+                .withMemberType(STORED)
+                .build();
+
+        OneWayRelationMember items = newOneWayRelationMemberBuilder()
+                .withName("items") // used for self-range
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(-1)
+                .withRelationKind(ASSOCIATION)
+                .withMemberType(STORED)
+                .build();
+
+        EntityType singleRelationEntity = EntityTypeBuilder.create()
+                .withName("SingleRelationEntity")
+                .withRelations(
+                        singleCompItem,
+                        singleAssItem,
+                        items
+                )
+                .build();
+        singleRelationEntity.setMapping(newMappingBuilder().withTarget(singleRelationEntity).build());
+
+        OneWayRelationMember collectionCompItem = newOneWayRelationMemberBuilder()
+                .withName("collectionCompItem")
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(1)
+                .withRelationKind(COMPOSITION)
+                .withMemberType(STORED)
+                .build();
+
+        OneWayRelationMember collectionAssItem = newOneWayRelationMemberBuilder()
+                .withName("collectionAssItem")
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(1)
+                .withRelationKind(ASSOCIATION)
+                .withMemberType(STORED)
+                .build();
+
+        OneWayRelationMember itemsForCollection = newOneWayRelationMemberBuilder()
+                .withName("items") // used for self-range
+                .withTarget(itemEntity)
+                .withLower(0).withUpper(-1)
+                .withRelationKind(ASSOCIATION)
+                .withMemberType(STORED)
+                .build();
+
+        EntityType collectionRelationEntity = EntityTypeBuilder.create()
+                .withName("CollectionRelationEntity")
+                .withRelations(
+                        collectionAssItem,
+                        collectionCompItem,
+                        itemsForCollection
+                )
+                .build();
+        collectionRelationEntity.setMapping(newMappingBuilder().withTarget(collectionRelationEntity).build());
+
+        // DTO-s
+        final TransferObjectType singleAssRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
+                .withName("SingleAssRelationTransferWithDefaultRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAssItem", transferItem, singleCompItem, ASSOCIATION, 1, null),
+                        getMappedOneWayRelation("singleAssAssItem", transferItem, singleAssItem, ASSOCIATION, 1, null)
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        final TransferObjectType singleAggRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
+                .withName("SingleAggRelationTransferWithDefaultRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAggItem", transferItem, singleCompItem, AGGREGATION, 1, null),
+                        getMappedOneWayRelation("singleAssAggItem", transferItem, singleAssItem, AGGREGATION, 1, null)
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        final TransferObjectType singleAssRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
+                .withName("SingleAssRelationTransferWithDerivedRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAssItem", transferItem, singleCompItem, ASSOCIATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))"),
+                        getMappedOneWayRelation("singleAssAssItem", transferItem, singleAssItem, ASSOCIATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))")
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        final TransferObjectType singleAggRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
+                .withName("SingleAggRelationTransferWithDerivedRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAggItem", transferItem, singleCompItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))"),
+                        getMappedOneWayRelation("singleAssAggItem", transferItem, singleAssItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))")
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        final TransferObjectType singleAssRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
+                .withName("SingleAssRelationTransferWithSelfRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAssItem", transferItem, singleCompItem, ASSOCIATION, 1, "self.items"),
+                        getMappedOneWayRelation("singleAssAssItem", transferItem, singleAssItem, ASSOCIATION, 1, "self.items"),
+                        getMappedOneWayRelation("items", transferItem, items, ASSOCIATION, -1, null)
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        final TransferObjectType singleAggRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
+                .withName("SingleAggRelationTransferWithSelfRange")
+                .withRelations(
+                        getMappedOneWayRelation("singleCompAggItem", transferItem, singleCompItem, AGGREGATION, 1, "self.items"),
+                        getMappedOneWayRelation("singleAssAggItem", transferItem, singleAssItem, AGGREGATION, 1, "self.items"),
+                        getMappedOneWayRelation("items", transferItem, items, AGGREGATION, -1, null)
+                )
+                .withMappedEntity(singleRelationEntity)
+                .build();
+
+        // Collections
+
+        final TransferObjectType collectionAssRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAssRelationTransferWithDefaultRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, null),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, null)
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final TransferObjectType collectionAggRelationTransferWithDefaultRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAggRelationTransferWithDefaultRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, null),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, null)
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final TransferObjectType collectionAssRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAssRelationTransferWithDerivedRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, "M::Item!filter(i | i.name.like(pattern = \"A%\"))"),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, "M::Item!filter(i | i.name.like(pattern = \"A%\"))")
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final TransferObjectType collectionAggRelationTransferWithDerivedRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAggRelationTransferWithDerivedRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))"),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, "M::Item!filter(i | i.name!like(\"A%\"))")
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final TransferObjectType collectionAssRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAssRelationTransferWithSelfRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAssItem", transferItem, collectionCompItem, ASSOCIATION, 1, "self.items"),
+                        getMappedOneWayRelation("collectionAssAssItem", transferItem, collectionAssItem, ASSOCIATION, 1, "self.items"),
+                        getMappedOneWayRelation("items", transferItem, itemsForCollection, ASSOCIATION, -1, null)
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final TransferObjectType collectionAggRelationTransferWithSelfRange = newTransferObjectTypeBuilder()
+                .withName("CollectionAggRelationTransferWithSelfRange")
+                .withRelations(
+                        getMappedOneWayRelation("collectionCompAggItem", transferItem, collectionCompItem, AGGREGATION, 1, "self.items"),
+                        getMappedOneWayRelation("collectionAssAggItem", transferItem, collectionAssItem, AGGREGATION, 1, "self.items"),
+                        getMappedOneWayRelation("items", transferItem, itemsForCollection, AGGREGATION, -1, null)
+                )
+                .withMappedEntity(collectionRelationEntity)
+                .build();
+
+        final ActorType actor = newActorTypeBuilder()
+                .withName("Actor")
+                .withAccesses(
+                        accessPoint("singleRelationEntity", singleRelationEntity),
+                        accessPoint("collectionRelationEntity", collectionRelationEntity),
+                        accessPoint("singleAssRelationTransferWithDefaultRange", singleAssRelationTransferWithDefaultRange),
+                        accessPoint("singleAggRelationTransferWithDefaultRange", singleAggRelationTransferWithDefaultRange),
+                        accessPoint("singleAssRelationTransferWithDerivedRange", singleAssRelationTransferWithDerivedRange),
+                        accessPoint("singleAggRelationTransferWithDerivedRange", singleAggRelationTransferWithDerivedRange),
+                        accessPoint("singleAssRelationTransferWithSelfRange", singleAssRelationTransferWithSelfRange),
+                        accessPoint("singleAggRelationTransferWithSelfRange", singleAggRelationTransferWithSelfRange),
+                        accessPoint("items", transferItem)
+                )
+                .build();
+
+        model.getElements().addAll(Arrays.asList(
+                stringType, integerType, itemEntity, singleRelationEntity, collectionRelationEntity, itemEntity, transferItem,
+                singleAssRelationTransferWithDefaultRange, singleAggRelationTransferWithDefaultRange,
+                singleAssRelationTransferWithDerivedRange, singleAggRelationTransferWithDerivedRange,
+                singleAggRelationTransferWithSelfRange, singleAssRelationTransferWithSelfRange,
+                collectionAssRelationTransferWithDefaultRange, collectionAggRelationTransferWithDefaultRange,
+                collectionAssRelationTransferWithDerivedRange, collectionAggRelationTransferWithDerivedRange,
+                collectionAggRelationTransferWithSelfRange, collectionAssRelationTransferWithSelfRange,
+                actor
+        ));
+
+        return model;
+    }
+
+    private static Access accessPoint(String accessName, TransferObjectType transferObjectType) {
+        return newAccessBuilder()
+                .withName(accessName)
+                .withLower(0).withUpper(-1)
+                .withTarget(transferObjectType)
+                .withCreateable(true).withUpdateable(true).withDeleteable(true)
+                .build();
+    }
+
+    private static OneWayRelationMember getMappedOneWayRelation(String name, TransferObjectType transferObjectType, OneWayRelationMember relationMember, RelationKind relationKind, Integer upper, String rangeExpression) {
+        OneWayRelationMemberBuilder builder = newOneWayRelationMemberBuilder()
+                .withName(name)
+                .withTarget(transferObjectType)
+                .withBinding(relationMember)
+                .withLower(0).withUpper(upper)
+                .withRelationKind(relationKind)
+                .withMemberType(MAPPED)
+                .withRangeType(RangeType.ANY);
+        if (rangeExpression != null) {
+            builder.withRangeType(RangeType.DERIVED);
+            builder.withRangeExpression(rangeExpression);
+        }
+        return builder.build();
+    }
     private static UUID getAsID(JudoRuntimeFixture runtimeFixture, Payload stockTransactionPayload) {
         return stockTransactionPayload.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
     }
