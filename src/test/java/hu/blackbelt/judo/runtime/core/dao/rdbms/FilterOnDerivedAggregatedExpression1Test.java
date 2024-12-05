@@ -51,7 +51,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
 @Slf4j
-public class FilterCountTest {
+public class FilterOnDerivedAggregatedExpression1Test {
 
     public static final String MODEL_NAME = "M";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
@@ -83,7 +83,7 @@ public class FilterCountTest {
                                                                                .filter("this.earliestDate < `2024-11-10`")
                                                                                .build());
         for (Payload payload : allAsWithFilter) {
-            payload.getAs(LocalDate.class, "earliestDate").isBefore(LocalDate.of(2024, 11, 10));
+            assertTrue(payload.getAs(LocalDate.class, "earliestDate").isBefore(LocalDate.of(2024, 11, 10)));
         }
         log.debug(allAsWithFilter.toString());
     }
@@ -91,13 +91,25 @@ public class FilterCountTest {
     protected Model getEsmModel() {
         final DateType dateType = newDateTypeBuilder().withName("Date").build();
 
-        EntityType c = newEntityTypeBuilder()
-                .withName("C")
+        EntityType d = newEntityTypeBuilder()
+                .withName("D")
                 .withAttributes(newDataMemberBuilder()
                                         .withName("date")
                                         .withDataType(dateType)
                                         .withMemberType(MemberType.STORED)
                                         .build())
+                .build();
+        d.setMappedEntity(d);
+
+        EntityType c = newEntityTypeBuilder()
+                .withName("C")
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("d")
+                                       .withTarget(d)
+                                       .withLower(0).withUpper(1)
+                                       .withMemberType(MemberType.STORED)
+                                       .withRelationKind(RelationKind.COMPOSITION)
+                                       .build())
                 .build();
         c.setMappedEntity(c);
 
@@ -107,7 +119,7 @@ public class FilterCountTest {
                                         .withName("actualDate")
                                         .withDataType(dateType)
                                         .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("(1 == 1) ? self.c.date : self.c.date")
+                                        .withGetterExpression("(1 == 1) ? self.c.d.date : self.c.d.date")
                                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
                                        .withName("c")
@@ -139,7 +151,7 @@ public class FilterCountTest {
 
         return newModelBuilder()
                 .withName(getModelName())
-                .withElements(dateType, a, b, c)
+                .withElements(dateType, a, b, c, d)
                 .build();
     }
 
@@ -147,9 +159,9 @@ public class FilterCountTest {
         dao.create(aEClass, Payload.map(
                 "bs", List.of(
                         Payload.empty(),
-                        Payload.map("c", Payload.map("date", date)),
+                        Payload.map("c", Payload.map("d", Payload.map("date", date))),
                         Payload.empty(),
-                        Payload.map("c", Payload.map("date", date1))
+                        Payload.map("c", Payload.map("d", Payload.map("date", date1)))
                 )
         ), DAO.QueryCustomizer.<UUID>builder().build());
     }
