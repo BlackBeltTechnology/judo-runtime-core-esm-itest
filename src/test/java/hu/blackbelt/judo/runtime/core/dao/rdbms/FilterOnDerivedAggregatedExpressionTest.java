@@ -71,9 +71,9 @@ public class FilterOnDerivedAggregatedExpressionTest {
         DAO<UUID> dao = runtimeFixture.getDao();
 
         for (LocalDate date = LocalDate.of(2024, 11, 1);
-             date.plusDays(2).isBefore(LocalDate.of(2024, 12, 1));
-             date = date.plusDays(2)) {
-            createAEntity(dao, aEClass, date, date.plusDays(1));
+             date.plusDays(5).isBefore(LocalDate.of(2024, 12, 1));
+             date = date.plusDays(5)) {
+            createAEntity(dao, aEClass, date, date.plusDays(1), date.plusDays(2), date.plusDays(3), date.plusDays(4), date.plusDays(5));
         }
 
         List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
@@ -104,10 +104,15 @@ public class FilterOnDerivedAggregatedExpressionTest {
         EntityType b = newEntityTypeBuilder()
                 .withName("B")
                 .withAttributes(newDataMemberBuilder()
+                                        .withName("date")
+                                        .withDataType(dateType)
+                                        .withMemberType(MemberType.STORED)
+                                        .build(),
+                                newDataMemberBuilder()
                                         .withName("actualDate")
                                         .withDataType(dateType)
                                         .withMemberType(MemberType.DERIVED)
-                                        .withGetterExpression("(1 == 1) ? self.c.date : self.c.date")
+                                        .withGetterExpression("self.c!isDefined() ? self.c.date : self.date")
                                         .build())
                 .withRelations(newOneWayRelationMemberBuilder()
                                        .withName("c")
@@ -143,13 +148,14 @@ public class FilterOnDerivedAggregatedExpressionTest {
                 .build();
     }
 
-    private static void createAEntity(DAO<UUID> dao, EClass aEClass, LocalDate date, LocalDate date1) {
+    private static void createAEntity(DAO<UUID> dao, EClass aEClass, LocalDate date, LocalDate date1, LocalDate date2, LocalDate date3,
+                                      LocalDate date4, LocalDate date5) {
         dao.create(aEClass, Payload.map(
                 "bs", List.of(
-                        Payload.empty(),
-                        Payload.map("c", Payload.map("date", date)),
-                        Payload.empty(),
-                        Payload.map("c", Payload.map("date", date1))
+                        Payload.map("date", date),
+                        Payload.map("date", date1, "c", Payload.map("date", date2)),
+                        Payload.map("date", date3),
+                        Payload.map("date", date4, "c", Payload.map("date", date5))
                 )
         ), DAO.QueryCustomizer.<UUID>builder().build());
     }
