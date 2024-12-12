@@ -153,58 +153,8 @@ public class TransfersMappedToTheSameEntityTest {
                 .withMappedEntity(entityCollector)
                 .build();
 
-//        final DataMember emailOfUser = newDataMemberBuilder()
-//                .withName(EMAIL)
-//                .withDataType(stringType)
-//                .withIdentifier(true)
-//                .withMemberType(MemberType.STORED)
-//                .withRequired(true)
-//                .build();
-//
-//        final EntityType user = newEntityTypeBuilder()
-//                .withName("User")
-//                .withAttributes(emailOfUser)
-//                .build();
-//        useEntityType(user).withMapping(newMappingBuilder().withTarget(user).build()).build();
-//
-//        final DataMember emailOfUserDTO = newDataMemberBuilder()
-//                .withName(EMAIL)
-//                .withDataType(stringType)
-//                .withRequired(true)
-//                .withMemberType(MemberType.MAPPED)
-//                .withBinding(emailOfUser)
-//                .build();
-//
-//        final TransferObjectType userDTO = newTransferObjectTypeBuilder()
-//                .withName("UserDTO")
-//                .withMapping(newMappingBuilder().withTarget(user).build())
-//                .withAttributes(emailOfUserDTO)
-//                .build();
-//
-//        final ActorType actor = newActorTypeBuilder()
-//                .withName("Actor")
-//                .withKind(ActorKind.HUMAN)
-//                .withClaims(ClaimBuilder.create()
-//                        .withClaimType(ClaimType.EMAIL)
-//                        .withAttribute(emailOfUserDTO)
-//                        .build()
-//                )
-//                .withRealm("DEFAULT")
-//                .withPrincipal(userDTO)
-//                .withAccesses(
-//                        newAccessBuilder()
-//                                .withName("transferAs")
-//                                .withLower(0).withUpper(-1)
-//                                .withTarget(transferA)
-//                                .withGetterExpression("M.EntityCollector!all()")
-//                                .withCreateable(true).withUpdateable(true).withDeleteable(true)
-//                                .build()
-//                )
-//                .build();
-
         model.getElements().addAll(Arrays.asList(
                 stringType, integerType, entityCollector, entityItem, transferA, transferB, transferC
-//                , user, userDTO, actor
         ));
 
         return model;
@@ -218,17 +168,7 @@ public class TransfersMappedToTheSameEntityTest {
         final String idName = runtimeFixture.getIdProvider().getName();
 
         final EClass entityCollectorType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".EntityCollector").orElseThrow();
-//        final EClass entityItemType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".EntityItem").orElseThrow();
         final EClass transferAType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TransferA").orElseThrow();
-//        final EClass transferBType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TransferB").orElseThrow();
-//        final EClass transferCType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".TransferC").orElseThrow();
-//        final EClass actorType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Actor").orElseThrow();
-//        final EClass userDTOType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".UserDTO").orElseThrow();
-//        final EReference derivedReference = transferAType.getEAllReferences().stream().filter(r -> "derivedSelf".equals(r.getName())).findAny().orElseThrow();
-//        final EReference transferAsOfActor = actorType.getEAllReferences().stream()
-//                .filter(r -> "transferAs".equals(r.getName()))
-//                .findAny()
-//                .orElseThrow();
 
         final Payload littleOne = runtimeFixture.getDao().create(entityCollectorType, map(
                 "name", "The Little",
@@ -242,64 +182,6 @@ public class TransfersMappedToTheSameEntityTest {
 
         assertEquals(transferAByIdentifier.getAs(UUID.class, idName), transferAByIdentifier.getAsPayload("derivedSelf").getAs(UUID.class, idName));
 
-//        final Payload user1 = runtimeFixture.getDao().create(
-//                userDTOType,
-//                Payload.map(EMAIL, "user1@example.com", "point", 69),
-//                DAO.QueryCustomizer.<UUID>builder()
-//                    .mask(Collections.emptyMap())
-//                    .build()
-//        );
-
-        // trough dispatcher access
-//        JudoPrincipal principal = getPrincipal(runtimeFixture, actorType, user1.getAs(UUID.class, idName));
-//        List<Payload> accessElements = new ArrayList<>(getTransferAs(runtimeFixture, actorType, principal));
-//
-//        assertEquals(1, accessElements.size());
-//
-//        assertEquals(accessElements.get(0).getAs(UUID.class, idName), accessElements.get(0).getAsPayload("derivedSelf").getAs(UUID.class, idName));
-
     }
-//
-//    private Collection<Payload> getTransferAs(JudoRuntimeFixture runtimeFixture, EClass actorType, JudoPrincipal principal) {
-//        return getAccessElements(runtimeFixture.getDispatcher(),
-//                AsmUtils.getClassifierFQName(actorType),
-//                "TransferAs",
-//                principal
-//        );
-//    }
-//
-//    private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, UUID id) {
-//        final Payload actor = runtimeFixture.getDao().getByIdentifier(actorType, id).orElseThrow();
-//
-//        return JudoPrincipal.builder().name(actor.getAs(String.class, EMAIL))
-//                .attributes(actor)
-//                .client(AsmUtils.getClassifierFQName(actorType))
-//                .build();
-//    }
-//
-//    private Collection<Payload> getAccessElements(Dispatcher dispatcher, final String actorFqName, final String referenceName, final Principal principal) {
-//        final Map<String, Object> exchange = new HashMap<>();
-//        if (principal != null) {
-//            exchange.put(Dispatcher.PRINCIPAL_KEY, principal);
-//
-//            Map<String, Object> inputMap = new HashMap<>();
-//            inputMap.put("_orderBy", new ArrayList<>());
-//            inputMap.put("_seek", new HashMap<>(Map.of("limit", 11)));
-//
-//            exchange.put("input", inputMap);
-//            exchange.put("__exposed", true);
-//        }
-//
-//
-//        @SuppressWarnings("unchecked") final Collection<Payload> result = ((Collection<Map<String, Object>>) dispatcher
-//                .callOperation(actorFqName + "#_list" + referenceName, exchange)
-//                .get("output")).stream()
-//                .map(Payload::asPayload)
-//                .collect(Collectors.toList());
-//
-//        log.debug("Result of {}._list{} by {}: {}", new Object[]{actorFqName, referenceName, principal != null ? principal.getName() : "ANONYMOUS", result});
-//
-//        return result;
-//    }
 }
 
