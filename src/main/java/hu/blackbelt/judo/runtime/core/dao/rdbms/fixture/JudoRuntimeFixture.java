@@ -47,8 +47,8 @@ import hu.blackbelt.judo.runtime.core.DataTypeManager;
 import hu.blackbelt.judo.runtime.core.MetricsCollector;
 import hu.blackbelt.judo.runtime.core.guice.JudoDefaultModule;
 import hu.blackbelt.judo.runtime.core.guice.JudoModelLoader;
-import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.hsqldb.JudoHsqldbModules;
-import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.postgresql.JudoPostgresqlModules;
+import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.hsqldb.JudoHsqldbModule;
+import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.postgresql.JudoPostgresqlModule;
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.hsqldb.HsqldbDialect;
@@ -93,7 +93,6 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveA
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
-import static hu.blackbelt.judo.runtime.core.guice.dao.rdbms.RdbmsDAOProvider.RDBMS_DAO_MARK_SELECTED_RANGE_ITEMS;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
 import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -304,12 +303,12 @@ public class JudoRuntimeFixture {
             if (rdbmsDatasourceFixture.getDialect().equals("hsqldb")) {
                 dialect = new HsqldbDialect();
                 databaseModule = Modules
-                        .override(JudoHsqldbModules.builder().build())
+                        .override(JudoHsqldbModule.builder().build())
                         .with(datasourceModule);
             } else if (rdbmsDatasourceFixture.getDialect().equals("postgresql")) {
                 dialect = new HsqldbDialect();
                 databaseModule = Modules
-                        .override(JudoPostgresqlModules.builder().build())
+                        .override(JudoPostgresqlModule.builder().build())
                         .with(datasourceModule);
             } else {
                 throw new IllegalArgumentException("Unknown dialect: " + rdbmsDatasourceFixture.getDialect());
@@ -355,12 +354,18 @@ public class JudoRuntimeFixture {
             }
 
             this.asmUtils = new AsmUtils(asmModel.getResourceSet());
+            Module judoDefaultModule = JudoDefaultModule.builder()
+                    .injectModulesTo(this)
+                    .judoModelLoader(judoModelLoader)
+                    .build();
+            Module tesModule = null;
 
             if (extraModule != null ) {
-                injector = Guice.createInjector(databaseModule, Modules.override(new JudoDefaultModule(this, judoModelLoader)).with(extraModule));
+                tesModule = Modules.combine(databaseModule, Modules.override(judoDefaultModule).with(extraModule));
             } else {
-                injector = Guice.createInjector(databaseModule, new JudoDefaultModule(this, judoModelLoader));
+                tesModule = Modules.combine(databaseModule, judoDefaultModule);;
             }
+            injector = Guice.createInjector(tesModule);
             this.initialized = true;
 
             final Map<EOperation, Function<Payload, Payload>> scripts = new HashMap<>();
