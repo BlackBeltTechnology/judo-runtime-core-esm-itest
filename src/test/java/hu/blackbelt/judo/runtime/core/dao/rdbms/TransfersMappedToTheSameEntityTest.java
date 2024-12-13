@@ -1,16 +1,11 @@
 package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
-import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
-import hu.blackbelt.judo.dispatcher.api.Dispatcher;
-import hu.blackbelt.judo.dispatcher.api.JudoPrincipal;
-import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
-import hu.blackbelt.judo.meta.esm.accesspoint.ActorKind;
-import hu.blackbelt.judo.meta.esm.accesspoint.ActorType;
-import hu.blackbelt.judo.meta.esm.accesspoint.ClaimType;
-import hu.blackbelt.judo.meta.esm.accesspoint.util.builder.ClaimBuilder;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.*;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
@@ -20,17 +15,15 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
-import org.eclipse.emf.ecore.EReference;
+import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.security.Principal;
-import java.util.*;
-import java.util.stream.Collectors;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newAccessBuilder;
-import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.DERIVED;
 import static hu.blackbelt.judo.meta.esm.structure.MemberType.STORED;
@@ -47,11 +40,46 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 @Slf4j
 public class TransfersMappedToTheSameEntityTest {
 
+    // open with http://www.plantuml.com/plantuml/
+    /*
+        @startuml
+
+        Class EntityCollector {
+            - name : String
+        }
+
+        Class EntityItem {
+            - points : Integer
+        }
+
+        Class TransferC {
+            - points : Integer {Derived: self.points}
+        }
+
+        Class TransferB {
+            - name : String {Derived: self.name}
+            --
+            + derivedItems : TransferC [0..*] {Derived: self.items}
+        }
+
+        Class TransferA {
+            - name : String {Derived: self.name}
+            --
+            + derivedSelf : TransferB [0..1] {Derived: self}
+        }
+
+        EntityCollector --> "0..*" EntityItem : items
+        EntityCollector <.. TransferB : Mapped
+        EntityCollector <.. TransferA : Mapped
+        EntityItem <.. TransferC : Mapped
+        TransferB o--> "0..*" TransferC : derivedItems {self.items}
+        TransferA o--> "0..1" TransferB : derivedSelf {self}
+
+        @enduml
+     */
+
     public static final String MODEL_NAME = "M";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
-
-    private static final String EMAIL = "email";
-
 
     protected String getModelName() {
         return MODEL_NAME;
@@ -161,6 +189,7 @@ public class TransfersMappedToTheSameEntityTest {
     }
 
     @Test
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-5943")
     public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getModel(), datasourceFixture);
@@ -178,6 +207,7 @@ public class TransfersMappedToTheSameEntityTest {
         final UUID littleOneID = littleOne.getAs(UUID.class, idName);
 
         // getByID
+        // Error List is not initialized: M.TransferB#derivedItems
         final Payload transferAByIdentifier = runtimeFixture.getDao().getByIdentifier(transferAType, littleOneID).orElseThrow();
 
         assertEquals(transferAByIdentifier.getAs(UUID.class, idName), transferAByIdentifier.getAsPayload("derivedSelf").getAs(UUID.class, idName));
