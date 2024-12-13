@@ -83,7 +83,7 @@ public class StackOverFlowModelTest {
 
     // Warning StackOverFlow!!!
     @Test
-    @Disabled
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-6025")
     public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getModel(), datasourceFixture);
