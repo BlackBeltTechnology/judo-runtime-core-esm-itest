@@ -12,8 +12,8 @@
         <maven>3.9.4</maven>
         <maven.version>3.8.3</maven.version>
 
-        <project-shortname>judo-runtime-core</project-shortname>
-        <project-repositoryId>BlackBeltTechnology/judo-runtime-core</project-repositoryId>
+        <project-shortname>judo-runtime-core-esm-itest</project-shortname>
+        <project-repositoryId>BlackBeltTechnology/judo-runtime-core-esm-itest</project-repositoryId>
         <deployOnly>false</deployOnly>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <timestamp>${maven.build.timestamp}</timestamp>
@@ -50,12 +50,12 @@
         <judo-tatami-core-version>1.1.4.20241202_041508_e3484451_develop</judo-tatami-core-version>
 
         <!-- Model versions -->
-        <judo-runtime-core-version>1.0.6.20241211_154309_7e8dda02_feature_JNG_6021_SQL_Error_on_filter_with_count</judo-runtime-core-version>
+        <judo-runtime-core-version>1.0.6.20241213_042135_9559ddf9_develop</judo-runtime-core-version>
 
         <judo-meta-esm-version>1.2.0.20241211_150211_dc1406ad_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20241202_042213_d30645b4_develop</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20241212_041807_a6e1ab4c_develop</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20241213_042357_91feedb1_develop</judo-tatami-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20241202_042521_49b75de5_develop</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
