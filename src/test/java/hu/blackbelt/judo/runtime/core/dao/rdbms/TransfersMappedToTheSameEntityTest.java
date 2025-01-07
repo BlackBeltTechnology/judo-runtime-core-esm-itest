@@ -189,7 +189,6 @@ public class TransfersMappedToTheSameEntityTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-5943")
     public void test(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getModel(), datasourceFixture);
@@ -206,12 +205,8 @@ public class TransfersMappedToTheSameEntityTest {
         ), null);
         final UUID littleOneID = littleOne.getAs(UUID.class, idName);
 
-        // getByID
-        // Error List is not initialized: M.TransferB#derivedItems
         final Payload transferAByIdentifier = runtimeFixture.getDao().getByIdentifier(transferAType, littleOneID).orElseThrow();
-
         assertEquals(transferAByIdentifier.getAs(UUID.class, idName), transferAByIdentifier.getAsPayload("derivedSelf").getAs(UUID.class, idName));
-
     }
 }
 
