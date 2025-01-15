@@ -483,8 +483,9 @@ public class DefaultsTest {
         dao.create(referenceEntityEClass, Payload.map("intAtt", 1), DAO.QueryCustomizer.<UUID>builder().build());
 
         // #1
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
-        assertTrue(exception.getMessage().contains("Default reference value is undefined on required reference"));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertTrue(exception.getMessage().startsWith("There is missing mandatory attribute/reference on: org.eclipse.emf.ecore.impl.EReferenceImpl@"));
+        assertTrue(exception.getMessage().contains("(name: referenceEntity)"));
 
         // #2
         UUID refId1 = dao.create(referenceEntityEClass, Payload.map("intAtt", 2), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
