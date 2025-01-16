@@ -96,7 +96,7 @@ public class InsertPayloadDaoProcessorTest {
                 new UUIDIdentifierProvider(),
                 new QueryFactory(asmModel.getResourceSet(), new ResourceSetImpl(), new DefaultCoercer()),
                 new EmptyMapIntstanceCollector<UUID>(),
-                (clazz) -> Payload.empty(),
+                (clazz, payload) -> {},
                 Metadata.<UUID>buildMetadata()
                         .timestamp(LocalDateTime.now())
                         .build());
