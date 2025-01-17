@@ -685,13 +685,13 @@ public class DefaultsTest {
         EClass aTEClass = runtimeFixture.getAsmClassOpt(MODEL_NAME + ".AT").orElseThrow();
 
         // entity
-        Payload instanceOfC1 = dao.create(cEClass, Payload.map(
+        dao.create(cEClass, Payload.map(
                 "str", "defaultTarget1"
         ), DAO.QueryCustomizer.<UUID>builder().build());
-        Payload instanceOfC2 = dao.create(cEClass, Payload.map(
+        dao.create(cEClass, Payload.map(
                 "str", "defaultTarget2"
         ), DAO.QueryCustomizer.<UUID>builder().build());
-        Payload instanceOfC3 = dao.create(cEClass, Payload.map(
+        dao.create(cEClass, Payload.map(
                 "str", "other"
         ), DAO.QueryCustomizer.<UUID>builder().build());
 
