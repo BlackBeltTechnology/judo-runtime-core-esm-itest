@@ -20,13 +20,28 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * #L%
  */
 
+import java.time.LocalDate;
+import java.util.Arrays;
+import java.util.List;
+import java.util.UUID;
+
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
-import hu.blackbelt.judo.meta.esm.structure.*;
-import hu.blackbelt.judo.meta.esm.type.*;
-import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
+import hu.blackbelt.judo.meta.esm.structure.DataMember;
+import hu.blackbelt.judo.meta.esm.structure.EntityType;
+import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
+import hu.blackbelt.judo.meta.esm.structure.RelationKind;
+import hu.blackbelt.judo.meta.esm.structure.TransferObjectType;
+import hu.blackbelt.judo.meta.esm.type.DateType;
+import hu.blackbelt.judo.meta.esm.type.NumericType;
+import hu.blackbelt.judo.meta.esm.type.StringType;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.eclipse.emf.ecore.EReference;
@@ -34,17 +49,23 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-import java.lang.Class;
-import java.time.LocalDate;
-import java.util.*;
-
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
-import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
-import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newMappingBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.useEntityType;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newDateTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newNumericTypeBuilder;
+import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -483,8 +504,9 @@ public class DefaultsTest {
         dao.create(referenceEntityEClass, Payload.map("intAtt", 1), DAO.QueryCustomizer.<UUID>builder().build());
 
         // #1
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
-        assertTrue(exception.getMessage().contains("Default reference value is undefined on required reference"));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build()));
+        assertTrue(exception.getMessage().startsWith("There is missing mandatory attribute/reference on: org.eclipse.emf.ecore.impl.EReferenceImpl@"));
+        assertTrue(exception.getMessage().contains("(name: referenceEntity)"));
 
         // #2
         UUID refId1 = dao.create(referenceEntityEClass, Payload.map("intAtt", 2), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
@@ -519,4 +541,182 @@ public class DefaultsTest {
         assertEquals(1, referenceEntityRelationResult1.size());
         assertEquals(refId1, referenceEntityRelationResult1.get(0).getAs(idType, idName));
     }
+
+    @Test
+    public void testDefaultValuesOnImplicitCompositionCreate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        // C
+        DataMember attributeStrC = newDataMemberBuilder()
+                .withName("str")
+                .withRequired(true)
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        EntityType entityC = newEntityTypeBuilder()
+                .withName("C")
+                .withAttributes(attributeStrC)
+                .build();
+        entityC.setMappedEntity(entityC);
+
+        TransferObjectType transferC = newTransferObjectTypeBuilder()
+                .withName("CT")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("transferStr")
+                                        .withRequired(true)
+                                        .withDataType(stringType)
+                                        .withBinding(attributeStrC)
+                                        .withMemberType(MemberType.MAPPED)
+                                        .build())
+                .withMappedEntity(entityC)
+                .build();
+
+        // B
+        DataMember attributeStrB = newDataMemberBuilder()
+                .withName("str")
+                .withRequired(true)
+                .withDataType(stringType)
+                .withDefaultExpression("'apple'")
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        OneWayRelationMember relationC1 = newOneWayRelationMemberBuilder()
+                .withName("c1")
+                .withTarget(entityC)
+                .withLower(1).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withDefaultExpression(MODEL_NAME + "::C!filter(c | c.str == 'defaultTarget1')!any()")
+                .build();
+        OneWayRelationMember relationC2 = newOneWayRelationMemberBuilder()
+                .withName("c2")
+                .withTarget(entityC)
+                .withLower(1).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withDefaultExpression(MODEL_NAME + "::C!filter(c | c.str == 'defaultTarget2')!any()")
+                .build();
+
+        EntityType entityB = newEntityTypeBuilder()
+                .withName("B")
+                .withAttributes(attributeStrB)
+                .withRelations(relationC1, relationC2)
+                .build();
+        entityB.setMappedEntity(entityB);
+
+        TransferObjectType transferB = newTransferObjectTypeBuilder()
+                .withName("BT")
+                .withAttributes(newDataMemberBuilder()
+                                        .withName("transferStr")
+                                        .withRequired(true)
+                                        .withDataType(stringType)
+                                        .withBinding(attributeStrB)
+                                        .withMemberType(MemberType.MAPPED)
+                                        .build())
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("transferC1")
+                                       .withTarget(transferC)
+                                       .withBinding(relationC1)
+                                       .withLower(1).withUpper(1)
+                                       .withMemberType(MemberType.MAPPED)
+                                       .withRelationKind(RelationKind.AGGREGATION)
+                                       .build(),
+                               newOneWayRelationMemberBuilder()
+                                       .withName("transferC2")
+                                       .withTarget(transferC)
+                                       .withBinding(relationC2)
+                                       .withLower(1).withUpper(1)
+                                       .withMemberType(MemberType.MAPPED)
+                                       .withRelationKind(RelationKind.AGGREGATION)
+                                       .build())
+                .withMappedEntity(entityB)
+                .build();
+
+        // A
+        OneWayRelationMember relationB = newOneWayRelationMemberBuilder()
+                .withName("b")
+                .withTarget(entityB)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withLower(1).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.COMPOSITION)
+                .build();
+
+        EntityType entityA = newEntityTypeBuilder().withName("A").withRelations(relationB).build();
+        entityA.setMappedEntity(entityA);
+
+        TransferObjectType transferA = newTransferObjectTypeBuilder()
+                .withName("AT")
+                .withRelations(newOneWayRelationMemberBuilder()
+                                       .withName("transferB")
+                                       .withCreateable(true)
+                                       .withUpdateable(true)
+                                       .withDeleteable(true)
+                                       .withTarget(transferB)
+                                       .withBinding(relationB)
+                                       .withLower(1).withUpper(1)
+                                       .withMemberType(MemberType.MAPPED)
+                                       .withRelationKind(RelationKind.AGGREGATION)
+                                       .build())
+                .withMappedEntity(entityA)
+                .build();
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, entityA, entityB, entityC, transferA, transferB, transferC)
+                .build();
+
+        //runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO<UUID> dao = runtimeFixture.getDao();
+        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+        EReference c1Reference = runtimeFixture.getAsmReferenceOf(bEClass, "c1").orElseThrow();
+        EReference c2Reference = runtimeFixture.getAsmReferenceOf(bEClass, "c2").orElseThrow();
+        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
+        EClass aTEClass = runtimeFixture.getAsmClassOpt(MODEL_NAME + ".AT").orElseThrow();
+
+        // entity
+        Payload instanceOfC1 = dao.create(cEClass, Payload.map(
+                "str", "defaultTarget1"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        Payload instanceOfC2 = dao.create(cEClass, Payload.map(
+                "str", "defaultTarget2"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+        Payload instanceOfC3 = dao.create(cEClass, Payload.map(
+                "str", "other"
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload instanceOfA = dao.create(aEClass, Payload.map(
+                "b", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload instanceOfB = instanceOfA.getAsPayload("b");
+        assertEquals("apple", instanceOfB.getAs(String.class, "str"));
+        List<Payload> instanceOfRC1 = dao.getNavigationResultAt(instanceOfB.getAs(idType, idName), c1Reference);
+        assertEquals("defaultTarget1", instanceOfRC1.get(0).getAs(String.class, "str"));
+        List<Payload> instanceOfRC2 = dao.getNavigationResultAt(instanceOfB.getAs(idType, idName), c2Reference);
+        assertEquals("defaultTarget2", instanceOfRC2.get(0).getAs(String.class, "str"));
+
+        // transfer
+        Payload instanceOfAT = dao.create(aTEClass, Payload.map(
+                "transferB", Payload.empty()
+        ), DAO.QueryCustomizer.<UUID>builder().build());
+
+        Payload instanceOfBT = instanceOfAT.getAsPayload("transferB");
+        assertEquals("apple", instanceOfBT.getAs(String.class, "transferStr"));
+        Payload instanceOfRTC1 = instanceOfBT.getAsPayload("transferC1");
+        assertEquals("defaultTarget1", instanceOfRTC1.getAs(String.class, "transferStr"));
+        Payload instanceOfRTC2 = instanceOfBT.getAsPayload("transferC2");
+        assertEquals("defaultTarget2", instanceOfRTC2.getAs(String.class, "transferStr"));
+    }
+
 }
