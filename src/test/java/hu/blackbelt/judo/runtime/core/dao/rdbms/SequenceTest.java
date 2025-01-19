@@ -156,7 +156,7 @@ public class SequenceTest {
         Payload result1 = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
         assertEquals(2, result1.get("seq"));
 
-        // TODO: sequences with default values works properly only with DTO-s for now
+        // TODO JNG-6121: sequences with default values works properly only with DTO-s for now
 //        Payload result3 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
 //        assertEquals(3, result3.get("seq"));
 //        Payload result4 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
