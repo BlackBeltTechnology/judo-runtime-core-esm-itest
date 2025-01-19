@@ -493,7 +493,7 @@ public class ContainmentTest {
     }
 
     @Test
-    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4286, https://blackbelt.atlassian.net/browse/JNG-4287")
+    @Disabled("https://blackbelt.atlassian.net/browse/JNG-4285, https://blackbelt.atlassian.net/browse/JNG-4286")
     public void testRequiredContainment() {
 
         EClass container2Type = getClass("Container2");
@@ -557,20 +557,18 @@ public class ContainmentTest {
                 map("containmentTargetName", "C3"),
                 DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
 
-        // TODO: JNG-4285
+        // TODO: JNG-4285: set should not be allowed, exception is thrown but for different reason
         assertThrows(RuntimeException.class, () -> dao.setReference(containmentRequiredReference, container2ID, Collections.singleton(containmentC3ID)));
         assertEquals(1, dao.getNavigationResultAt(container2ID, containmentRequiredReference).size());
 
         //6# Unset
-        // TODO : JNG-4286
+        // TODO : JNG-4286: unset should not be allowed, exception is thrown but for different reason
         assertThrows(RuntimeException.class,() -> dao.unsetReference(containmentRequiredReference, container2ID));
         assertEquals(
                 containmentC1ID,
                 dao.getNavigationResultAt(container2ID, containmentRequiredReference).get(0).getAs(idType, idName)
         );
 
-        //7# Delete required relation
-        //TODO JNG-4287
         assertThrows(RuntimeException.class,
                 () -> dao.deleteNavigationInstanceAt(container2ID, containmentRequiredReference, map(idName, containmentC1ID))
         );

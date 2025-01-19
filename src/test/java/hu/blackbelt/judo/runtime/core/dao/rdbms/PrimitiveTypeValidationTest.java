@@ -81,28 +81,15 @@ public class PrimitiveTypeValidationTest {
                 .build();
         precisionValidatorEntity.setMappedEntity(precisionValidatorEntity);
 
-        //test the default value ecxeption
-        EntityType precisionValidatorEntityWithDefault = newEntityTypeBuilder()
-                .withName("PrecisionValidatorEntityWithDefault")
-                .withAttributes(newDataMemberBuilder()
-                        .withName("intAtt")
-                        .withDataType(integerType)
-                        .withMemberType(MemberType.STORED)
-                        .withDefaultExpression("100000") //greater than the precision
-                        .build())
-                .build();
-        precisionValidatorEntityWithDefault.setMappedEntity(precisionValidatorEntityWithDefault);
-
         Model model = newModelBuilder()
                 .withName(MODEL_NAME)
-                .withElements(integerType, precisionValidatorEntity, precisionValidatorEntityWithDefault)
+                .withElements(integerType, precisionValidatorEntity)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
         EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
-        EClass precisionValidatorEntityWithDefaultEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntityWithDefault").orElseThrow();
 
         DAO<UUID> dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
@@ -112,7 +99,6 @@ public class PrimitiveTypeValidationTest {
         final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
         validationContext.put("location", "");
         validationContext.put("validateForCreateOrUpdate", true);
-
 
         //INTEGER TEST
         ValidationException thrown1 = assertThrows(
@@ -141,8 +127,6 @@ public class PrimitiveTypeValidationTest {
                 hasProperty("code", equalTo("SCALE_VALIDATION_FAILED")),
                 hasProperty("location", equalTo("intAtt")))
         ));
-
-        //TODO JNG-4258
     }
 
     @Test
