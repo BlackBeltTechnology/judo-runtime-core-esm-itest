@@ -65,7 +65,6 @@ import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @ExtendWith(MockitoExtension.class)
-@Disabled
 public class InsertPayloadDaoProcessorTest {
 
     InsertPayloadDaoProcessor<UUID> insertPayloadProcessor;
@@ -96,7 +95,7 @@ public class InsertPayloadDaoProcessorTest {
                 new UUIDIdentifierProvider(),
                 new QueryFactory(asmModel.getResourceSet(), new ResourceSetImpl(), new DefaultCoercer()),
                 new EmptyMapIntstanceCollector<UUID>(),
-                (clazz) -> Payload.empty(),
+                (clazz, payload) -> {},
                 Metadata.<UUID>buildMetadata()
                         .timestamp(LocalDateTime.now())
                         .build());
