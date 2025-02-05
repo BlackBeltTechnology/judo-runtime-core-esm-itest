@@ -56,7 +56,7 @@
         <judo-meta-psm-version>1.3.0.20241202_042213_d30645b4_develop</judo-meta-psm-version>
 
         <judo-tatami-version>1.1.0.20250201_042852_d93dda4e_develop</judo-tatami-version>
-        <judo-psm-generator-sdk-core-version>1.0.0.20250122_211018_15ba5d6b_develop</judo-psm-generator-sdk-core-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20250204_142736_9dbfedd7_develop</judo-psm-generator-sdk-core-version>
 
         <!-- Code Quality-->
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
