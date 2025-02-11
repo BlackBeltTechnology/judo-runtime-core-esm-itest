@@ -132,12 +132,12 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A entity created with id {}", aID);
 
         final UUID bID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B entity created with id {}", bID);
 
@@ -167,12 +167,12 @@ public class ReverseCascadeDeleteBiTest {
         // Delete from "b" relation
 
         UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A entity created with id {}", aID);
 
         UUID bID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B entity created with id {}", bID);
 
@@ -189,12 +189,12 @@ public class ReverseCascadeDeleteBiTest {
         // Delete from "a" relation
 
         bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B entity created with id {}", bID);
 
         aID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A entity created with id {}", aID);
 
@@ -223,12 +223,12 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID aID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
@@ -254,12 +254,12 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceA = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#a").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID aID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
@@ -288,12 +288,12 @@ public class ReverseCascadeDeleteBiTest {
         // Delete from relation "a"
 
         UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         UUID aID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
@@ -310,12 +310,12 @@ public class ReverseCascadeDeleteBiTest {
         // Delete from relation "b"
 
         bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         aID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceA, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
@@ -344,17 +344,17 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID b1ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", b1ID);
 
         final UUID b2ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", b2ID);
 
@@ -382,17 +382,17 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceB = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#bs").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID b1ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", b1ID);
 
         final UUID b2ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, referenceB, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", b2ID);
 
@@ -474,18 +474,18 @@ public class ReverseCascadeDeleteBiTest {
         final EReference referenceC = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.map("b", Payload.map(runtimeFixture.getIdProvider().getName(), bID)),
-                        QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                        QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID cID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceC, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceC, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("C created with id {}", cID);
 
@@ -597,17 +597,17 @@ public class ReverseCascadeDeleteBiTest {
         final EReference aOfCReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "C#a").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID cID = runtimeFixture.getDao()
-                .create(cEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(cEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("C created with id {}", cID);
 

@@ -142,7 +142,7 @@ public class FQNameTest {
         Map<String, EReference> testResultEReferences = testResultEClass.getEAllReferences().stream()
                 .collect(Collectors.toMap(ENamedElement::getName, r -> r));
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
         List<Payload> singleDeclarationWithValue =
                 dao.getNavigationResultAt(testResultID, testResultEReferences.get("singleDeclarationWithValue"));

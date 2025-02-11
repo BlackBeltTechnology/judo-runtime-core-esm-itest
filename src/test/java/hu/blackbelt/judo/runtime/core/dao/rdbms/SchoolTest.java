@@ -214,7 +214,7 @@ public class SchoolTest {
 
     private UUID createSchool(String name) {
         EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
-        Payload school = runtimeFixture.getDao().create(schoolType, map("name", name), DAO.QueryCustomizer.<UUID>builder()
+        Payload school = runtimeFixture.getDao().create(schoolType, map("name", name), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         UUID id = school.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -224,7 +224,7 @@ public class SchoolTest {
     private UUID createClass(String name, UUID schoolId) {
         EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
         EReference schoolClasses = schoolType.getEAllReferences().stream().filter(r -> "classes".equals(r.getName())).findAny().orElseThrow();
-        Payload classPayload = runtimeFixture.getDao().createNavigationInstanceAt(schoolId, schoolClasses, map("name", name), DAO.QueryCustomizer.<UUID>builder()
+        Payload classPayload = runtimeFixture.getDao().createNavigationInstanceAt(schoolId, schoolClasses, map("name", name), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         UUID id = classPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -235,7 +235,7 @@ public class SchoolTest {
     private UUID createStudent(String name, double height, UUID classId) {
         EClass classType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Class").orElseThrow();
         EReference classStudents = classType.getEAllReferences().stream().filter(r -> "students".equals(r.getName())).findAny().orElseThrow();
-        Payload studentPayload = runtimeFixture.getDao().createNavigationInstanceAt(classId, classStudents, map("name", name, "height", height), DAO.QueryCustomizer.<UUID>builder()
+        Payload studentPayload = runtimeFixture.getDao().createNavigationInstanceAt(classId, classStudents, map("name", name, "height", height), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         UUID id = studentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -247,7 +247,7 @@ public class SchoolTest {
         EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
         EReference studentParents = studentType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().orElseThrow();
         Payload parentPayload = runtimeFixture.getDao().createNavigationInstanceAt(studentId, studentParents,
-                map("name", name, "height", height, "gender", gender), DAO.QueryCustomizer.<UUID>builder()
+                map("name", name, "height", height, "gender", gender), DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .mask(Collections.emptyMap())
                         .build());
         UUID id = parentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

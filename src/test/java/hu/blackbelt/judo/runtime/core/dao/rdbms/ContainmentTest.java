@@ -204,7 +204,7 @@ public class ContainmentTest {
 
     @Test
     public void testContainmentCreatedBeforeContainer() {
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -218,29 +218,29 @@ public class ContainmentTest {
         EReference containmentOptionalEReference = getReference(container1Type, "containmentOptional");
         EReference containmentMultiEReference = getReference(container1Type, "containmentMulti");
 
-        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
-        UUID containmentTargetId = dao.create(containmentTargetType, map("containmentTargetName", "CT"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID containmentTargetId = dao.create(containmentTargetType, map("containmentTargetName", "CT"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID d1Id = dao.create(d1Type, map(
                 "d1Name", "D1",
                 "c1Name", "C1_I",
                 "containmentTargetName", "CT_I"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID d2Id = dao.create(d2Type, map(
                 "d2Name", "D2",
                 "c1Name", "C1_I1",
                 "c2Name", "C2_I",
                 "containmentTargetName", "CT_I1"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
-        UUID containmentTarget1Id = dao.create(containmentTargetType, map("containmentTargetName", "CT1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
-        UUID containmentTarget2Id = dao.create(containmentTargetType, map("containmentTargetName", "CT2"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID containmentTarget1Id = dao.create(containmentTargetType, map("containmentTargetName", "CT1"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID containmentTarget2Id = dao.create(containmentTargetType, map("containmentTargetName", "CT2"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         dao.create(container1Type, map(
                 "container1Name", "CO",
                 "containmentOptional", dao.getByIdentifier(containmentTargetType, containmentTarget2Id).orElseThrow()
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(containmentTargetId));
         dao.setReference(containmentMultiEReference, container1Id, Arrays.asList(containmentTargetId, containmentTarget1Id, d1Id, d2Id));
@@ -265,7 +265,7 @@ public class ContainmentTest {
         EReference containmentOptionalEReference = getReference(container1Type, "containmentOptional");
         EReference containmentMultiEReference = getReference(container1Type, "containmentMulti");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -273,46 +273,46 @@ public class ContainmentTest {
         UUID c1Id = dao.create(c1Type, map(
                 "c1Name", "C1",
                 "containmentTargetName", "CT_I"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID d1Id = dao.create(d1Type, map(
                 "d1Name", "D1",
                 "c1Name", "C1_I",
                 "containmentTargetName", "CT_I1"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID d1Id1 = dao.create(d1Type, map(
                 "d1Name", "D11",
                 "c1Name", "C1_I1",
                 "containmentTargetName", "CT_I2"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID d1Id2 = dao.create(d1Type, map(
                 "d1Name", "D12",
                 "c1Name", "C1_I2",
                 "containmentTargetName", "CT_I3"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID relatedId = dao.create(relatedType, map(
                 "relatedName", "R",
                 "relation", dao.getByIdentifier(d1Type, d1Id).orElseThrow()
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         dao.setReference(relationRef, relatedId, Collections.singleton(d1Id));
         dao.setReference(relationD1Ref, relatedId, Collections.singleton(d1Id));
         dao.setReference(multiRelationRef, relatedId, Arrays.asList(d1Id1, d1Id2));
 
-        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID container1Id = dao.create(container1Type, map("container1Name", "CO"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(d1Id));
         dao.setReference(containmentMultiEReference, container1Id, Arrays.asList(d1Id1, d1Id2));
 
-        UUID i1Id = dao.create(i1Type, map("i1Name", "I1"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
-        UUID i1Id1 = dao.create(i1Type, map("i1Name", "I11"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
-        UUID i1Id2 = dao.create(i1Type, map("i1Name", "I12"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID i1Id = dao.create(i1Type, map("i1Name", "I1"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID i1Id1 = dao.create(i1Type, map("i1Name", "I11"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID i1Id2 = dao.create(i1Type, map("i1Name", "I12"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         dao.update(d1Type, map(
                 idName, d1Id,
                 "d1Name", "D1Name-Updated"
-        ), DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().mask(Collections.emptyMap()).build());
 
         dao.setReference(getReference(c1Type, "i1Optional"), c1Id, Collections.singletonList(i1Id));
         dao.setReference(getReference(d1Type, "i1Multi"), d1Id, Arrays.asList(i1Id1, i1Id2));
@@ -336,46 +336,46 @@ public class ContainmentTest {
         EReference containmentOptionalOfContainer3 = getReference(container3Type, "containmentOptional");
         EReference containmentMultiOfContainer3 = getReference(container3Type, "containmentMulti");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
 
         UUID container1Id = dao.create(container1Type, map(
                 "container1Name", "CRO"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
-        UUID container2Id = dao.create(container3Type, map("container3Name", "CRM"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID container2Id = dao.create(container3Type, map("container3Name", "CRM"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment1Id = dao.createNavigationInstanceAt(container1Id, containmentOptionalOfContainer1, map(
                 "containmentTargetName", "C1"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment5Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
                 "containmentTargetName", "C5"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment6Id = dao.createNavigationInstanceAt(container1Id, containmentMultiOfContainer1, map(
                 "containmentTargetName", "C6"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment2Id = dao.createNavigationInstanceAt(container1Id, containmentOptional1OfContainer1, map(
                 "containmentTargetName", "C2"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment7Id = dao.createNavigationInstanceAt(container1Id, containmentMulti1OfContainer1, map(
                 "containmentTargetName", "C7"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment3Id = dao.createNavigationInstanceAt(container2Id, containmentOptionalOfContainer3, map(
                 "containmentTargetName", "C3"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         UUID containment8Id = dao.createNavigationInstanceAt(container2Id, containmentMultiOfContainer3, map(
                 "containmentTargetName", "C8"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
-        UUID containment4Id = dao.create(containmentTargetType, map("containmentTargetName", "C4"), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        UUID containment4Id = dao.create(containmentTargetType, map("containmentTargetName", "C4"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         log.debug("Running query to get list of containments...");
 
@@ -432,18 +432,18 @@ public class ContainmentTest {
         EClass containmentType = getClass("ContainmentTarget");
         EReference containmentOptional = getReference(container1Type, "containmentOptional");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         UUID container1Id = dao.create(container1Type, map(
                 "container1Name", "container"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         // #1 Create
         UUID containmentC1Id = dao.createNavigationInstanceAt(container1Id, containmentOptional, map(
                 "containmentTargetName", "C1"
-        ), DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().mask(Collections.emptyMap()).build()).getAs(idType, idName);
 
         List<Payload> containmentsOfContainerAfterCreate = dao.getNavigationResultAt(container1Id, containmentOptional);
         assertEquals(1, containmentsOfContainerAfterCreate.size());
@@ -454,7 +454,7 @@ public class ContainmentTest {
                 RuntimeException.class,
                 () -> dao.createNavigationInstanceAt(container1Id, containmentOptional, map(
                         "containmentTargetName", "C2"
-                ), DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build()).getAs(idType, idName)
+                ), DAO.QueryCustomizer.<java.io.Serializable>builder().mask(Collections.emptyMap()).build()).getAs(idType, idName)
         );
         assertThat(exception, CoreMatchers.instanceOf(IllegalArgumentException.class));
         assertThat(exception.getMessage(), CoreMatchers.containsString("Containment already set"));
@@ -467,7 +467,7 @@ public class ContainmentTest {
         dao.update(containmentType, map(
                 idName, containmentC1Id,
                 "containmentTargetName", "C1 update"
-        ), DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().mask(Collections.emptyMap()).build());
 
         assertEquals("C1 update", dao.getNavigationResultAt(container1Id, containmentOptional).get(0).getAs(String.class, "containmentTargetName"));
 
@@ -480,7 +480,7 @@ public class ContainmentTest {
         // #5 Set
         UUID containmentC3Id = dao.create(containmentType, map(
                 "containmentTargetName", "C3"
-        ), DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         // TODO: JNG-4285
         assertThrows(RuntimeException.class, () -> dao.setReference(containmentOptional, container1Id, Collections.singleton(containmentC3Id)));
@@ -500,13 +500,13 @@ public class ContainmentTest {
         EClass containmentType = getClass("ContainmentTarget");
         EReference containmentRequiredReference = getReference(container2Type, "containmentRequired");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         //1# Create without required relation
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
-                () -> dao.create(container2Type, Payload.map("container2Name", "container2"), DAO.QueryCustomizer.<UUID>builder().build()));
+                () -> dao.create(container2Type, Payload.map("container2Name", "container2"), DAO.QueryCustomizer.<java.io.Serializable>builder().build()));
 
         assertTrue(exception.getMessage().contains("There is missing mandatory attribute/reference"));
 
@@ -517,7 +517,7 @@ public class ContainmentTest {
                         "container2Name", "container2",
                         "containmentRequired", map("containmentTargetName", "C1")
                 ),
-                DAO.QueryCustomizer.<UUID>builder().build()
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
         );
         UUID container2ID = container2.getAs(idType, idName);
 
@@ -527,7 +527,7 @@ public class ContainmentTest {
         exception = assertThrows(IllegalArgumentException.class,
                 () -> dao.createNavigationInstanceAt(container2ID, containmentRequiredReference,
                         map("containmentTargetName", "C2"),
-                        DAO.QueryCustomizer.<UUID>builder().build()
+                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
                 )
         );
         assertTrue(exception.getMessage().contains("Containment already set"));
@@ -544,7 +544,7 @@ public class ContainmentTest {
                         idName, containmentC1ID,
                         "containmentTargetName", "C1 update"
                 ),
-                DAO.QueryCustomizer.<UUID>builder().mask(Collections.emptyMap()).build()
+                DAO.QueryCustomizer.<java.io.Serializable>builder().mask(Collections.emptyMap()).build()
         );
 
         assertEquals(
@@ -555,7 +555,7 @@ public class ContainmentTest {
         //5# Set
         UUID containmentC3ID = dao.create(containmentType,
                 map("containmentTargetName", "C3"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         // TODO: JNG-4285: set should not be allowed, exception is thrown but for different reason
         assertThrows(RuntimeException.class, () -> dao.setReference(containmentRequiredReference, container2ID, Collections.singleton(containmentC3ID)));
@@ -585,20 +585,20 @@ public class ContainmentTest {
         EClass containmentType = getClass("ContainmentTarget");
         EReference containmentMultiReference = getReference(container3Type, "containmentMulti");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         //1# Create in the wrong way
         dao.create(containmentType,
                 map("containmentTargetName", "containmentList1"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         dao.create(containmentType,
                 map("containmentTargetName", "containmentList2"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         dao.create(containmentType,
                 map("containmentTargetName", "containmentList3"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         List<Payload> containments = runtimeFixture.getDao().getAllOf(containmentType);
 
@@ -607,7 +607,7 @@ public class ContainmentTest {
                 container3Type,
                 Payload.map("container1Name", "container1Name",
                         "containmentMulti", containments),
-                DAO.QueryCustomizer.<UUID>builder().build()
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
         ).getAs(idType, idName));
         assertEquals(0, dao.getAllOf(container3Type).size());
 
@@ -620,14 +620,14 @@ public class ContainmentTest {
                                 map("containmentTargetName", "containmentList2"),
                                 map("containmentTargetName", "containmentList3")
                         )),
-                DAO.QueryCustomizer.<UUID>builder().build()
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
         ).getAs(idType, idName);
 
 
         //3# Add in a wrong way
         UUID containment4ID = dao.create(containmentType,
                 map("containmentTargetName", "containmentList4"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         //TODO : JNG-4285
         assertThrows(RuntimeException.class, () -> dao.addReferences(containmentMultiReference, container3ID, Collections.singleton(containment4ID)));
@@ -638,7 +638,7 @@ public class ContainmentTest {
                         container3ID,
                         containmentMultiReference,
                         map("containmentTargetName", "containmentList5"),
-                        DAO.QueryCustomizer.<UUID>builder().build())
+                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
                 .getAs(idType, idName);
         assertEquals(4, dao.getNavigationResultAt(container3ID, containmentMultiReference).size());
 
@@ -646,7 +646,7 @@ public class ContainmentTest {
         runtimeFixture.getDao().update(containmentType, Payload.map(
                 idName, containment5ID,
                 "containmentTargetName", "containmentList5 updated"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -670,13 +670,13 @@ public class ContainmentTest {
         //8# Set
         UUID List6ID = dao.create(containmentType,
                 map("containmentTargetName", "containmentList6"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         UUID List7ID = dao.create(containmentType,
                 map("containmentTargetName", "containmentList7"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
         UUID List8ID = dao.create(containmentType,
                 map("containmentTargetName", "containmentList8"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         Set<UUID> collectContainer3BeforeSet = dao.getNavigationResultAt(container3ID, containmentMultiReference).stream().map(c -> c.getAs(idType, idName)).collect(Collectors.toSet());
 
@@ -702,20 +702,20 @@ public class ContainmentTest {
         EClass containmentType = getClass("ContainmentTarget");
         EReference containmentReference = getReference(container1Type, "containmentOptional");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         UUID container1ID = dao.create(
                 container1Type,
                 map("container1Name", "container3Name"),
-                DAO.QueryCustomizer.<UUID>builder().build()
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
         ).getAs(idType, idName);
         assertEquals(1, dao.getAllOf(container1Type).size());
 
         UUID containment1ID = dao.create(containmentType,
                 map("containmentTargetName", "containment1"),
-                DAO.QueryCustomizer.<UUID>builder().build()).getAs(idType, idName);
+                DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
 
         dao.setReference(containmentReference, container1ID, Collections.singleton(containment1ID));
         //TODO-JNG-4317
@@ -728,7 +728,7 @@ public class ContainmentTest {
         EClass container2 = getClass("Container2");
         EClass containmentTarget = getClass("ContainmentTarget");
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -736,7 +736,7 @@ public class ContainmentTest {
         Payload containerPayload = dao.create(container2, map(
                 "container2Name", "c2",
                 "containmentRequired", map("containmentTargetName", "cr")
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         UUID containmentID = containerPayload.getAsPayload("containmentRequired").getAs(idType, idName);
 

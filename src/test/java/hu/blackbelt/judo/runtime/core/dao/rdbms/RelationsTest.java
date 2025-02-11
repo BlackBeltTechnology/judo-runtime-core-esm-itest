@@ -688,7 +688,7 @@ public class RelationsTest extends AbstractRelationsTest {
                 .build());
     }
 
-    public DAO<UUID> dao() {
+    public DAO<java.io.Serializable> dao() {
         return runtimeFixture.getDao();
     }
 

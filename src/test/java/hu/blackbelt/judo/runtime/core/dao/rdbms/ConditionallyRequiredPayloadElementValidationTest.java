@@ -310,7 +310,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                 "title", "Title",
                 "description", "Description",
                 "subIssueCategory", Payload.map("title", "Title") // create new subIssueCategories
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         Payload subIssueCategory = runtimeFixture.getDao().getAllOf(subIssueCategory_TOType).get(0);
 
@@ -423,7 +423,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         "description", "Description",
                         "subIssueCategory", Payload.map("title", "Title")
                 )
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         issuePayload.put("issueCategoryAgg", Payload.map("title", "Title"));
 
@@ -479,13 +479,13 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         "description", "Description",
                         "subIssueCategory", Payload.map("title", "Title")
                 )
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         Payload issueCategoryPayload = runtimeFixture.getDao().create(issueCategory_TOType, Payload.map(
                 "title", "Title",
                 "description", "Description",
                 "subIssueCategory", Payload.map("title", "Title")
-        ), DAO.QueryCustomizer.<UUID>builder().mask(ImmutableMap.of("title", true)).build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().mask(ImmutableMap.of("title", true)).build());
 
         issueCategoryPayload.remove("title");
         issuePayload.put("issueCategoryAgg", issueCategoryPayload);
@@ -537,7 +537,7 @@ public class ConditionallyRequiredPayloadElementValidationTest {
                         "description", "Description",
                         "subIssueCategory", Payload.map("title", "Title")
                 )
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         issuePayload.put("issueCategoryAgg", null);
 
