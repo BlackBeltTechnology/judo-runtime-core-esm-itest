@@ -77,6 +77,7 @@ import uk.org.lidalia.sysoutslf4j.context.SysOutOverSLF4J;
 import javax.sql.DataSource;
 import java.io.File;
 import java.io.IOException;
+import java.io.Serializable;
 import java.lang.reflect.InvocationTargetException;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -542,7 +543,7 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-    public DAO<UUID> getDao() {
+    public DAO<Serializable> getDao() {
         return dao;
     }
 

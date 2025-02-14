@@ -100,12 +100,12 @@ public class ReverseCascadeDeleteUniTest {
         final EReference reference = runtimeFixture.getAsmUtils().resolveReference(DTO + "A#b").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A entity created with id {}", aID);
 
         final UUID bID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(aID, reference, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(aID, reference, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B entity created with id {}", bID);
 
@@ -130,13 +130,13 @@ public class ReverseCascadeDeleteUniTest {
         final EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "B").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.map("b", Payload.map(runtimeFixture.getIdProvider().getName(), bID)),
-                        QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                        QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
@@ -193,18 +193,18 @@ public class ReverseCascadeDeleteUniTest {
         final EReference referenceC = runtimeFixture.getAsmUtils().resolveReference(DTO + "B#c").orElseThrow();
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID aID = runtimeFixture.getDao()
                 .create(aEClass, Payload.map("b", Payload.map(runtimeFixture.getIdProvider().getName(), bID)),
-                        QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                        QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID cID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(bID, referenceC, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .createNavigationInstanceAt(bID, referenceC, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("C created with id {}", cID);
 
@@ -278,17 +278,17 @@ public class ReverseCascadeDeleteUniTest {
         final EReference aOfCReference = runtimeFixture.getAsmUtils().resolveReference(DTO + "C#a").orElseThrow();
 
         final UUID aID = runtimeFixture.getDao()
-                .create(aEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(aEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("A created with id {}", aID);
 
         final UUID bID = runtimeFixture.getDao()
-                .create(bEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(bEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("B created with id {}", bID);
 
         final UUID cID = runtimeFixture.getDao()
-                .create(cEClass, Payload.empty(), QueryCustomizer.<UUID>builder().mask(emptyMap()).build())
+                .create(cEClass, Payload.empty(), QueryCustomizer.<java.io.Serializable>builder().mask(emptyMap()).build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("C created with id {}", cID);
 

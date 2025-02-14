@@ -313,7 +313,7 @@ public class CastTest {
                 "name", "Apple",
                 "variety", appleVariety.ordinal()
                 ),
-                DAO.QueryCustomizer.<UUID>builder()
+                DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .mask(Collections.emptyMap())
                         .build()
         );
@@ -337,7 +337,7 @@ public class CastTest {
                 "name", "Pear",
                 "variety", pearVariety.ordinal()
                 ),
-                DAO.QueryCustomizer.<UUID>builder()
+                DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .mask(Collections.emptyMap())
                         .build()
         );
@@ -446,7 +446,7 @@ public class CastTest {
                 "variety", AppleVariety.PINK_LADY.ordinal(),
                 "color", "red"
                 ),
-                DAO.QueryCustomizer.<UUID>builder()
+                DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .mask(Collections.emptyMap())
                         .build()
         );
@@ -462,7 +462,7 @@ public class CastTest {
                 "name", "Apple",
                 "variety", AppleVariety.GALA.ordinal()
                 ),
-                DAO.QueryCustomizer.<UUID>builder()
+                DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .mask(Collections.emptyMap())
                         .build()
         ));

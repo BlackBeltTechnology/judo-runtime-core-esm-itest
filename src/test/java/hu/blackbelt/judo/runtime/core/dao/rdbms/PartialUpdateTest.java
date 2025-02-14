@@ -160,7 +160,7 @@ public class PartialUpdateTest {
 
         final Payload father1 = runtimeFixture.getDao().create(personType, map(
                 NAME, FATHER1_NAME
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved father1: {}", father1);
@@ -168,7 +168,7 @@ public class PartialUpdateTest {
 
         final Payload father2 = runtimeFixture.getDao().create(personType, map(
                 NAME, FATHER2_NAME
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved father2: {}", father2);
@@ -176,7 +176,7 @@ public class PartialUpdateTest {
 
         final Payload cat = runtimeFixture.getDao().create(petType, map(
                 NAME, "cat"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved cat: {}", cat);
@@ -184,7 +184,7 @@ public class PartialUpdateTest {
 
         final Payload dog = runtimeFixture.getDao().create(petType, map(
                 NAME, "dog"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved dog: {}", dog);
@@ -192,7 +192,7 @@ public class PartialUpdateTest {
 
         final Payload bunny = runtimeFixture.getDao().create(petType, map(
                 NAME, "bunny"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved bunny: {}", bunny);

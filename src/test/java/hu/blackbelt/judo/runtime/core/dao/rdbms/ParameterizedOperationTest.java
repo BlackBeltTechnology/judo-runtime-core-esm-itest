@@ -141,7 +141,7 @@ public class ParameterizedOperationTest {
         final EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
 
         final Payload aInstance =
-                runtimeFixture.getDao().create(aEClass, Payload.map("required", 999), DAO.QueryCustomizer.<UUID>builder().build());
+                runtimeFixture.getDao().create(aEClass, Payload.map("required", 999), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
         log.debug("Instance of A (entity) created:\n" + aInstance);
         final UUID aID = aInstance.getAs(idProviderClass, idProviderName);
 

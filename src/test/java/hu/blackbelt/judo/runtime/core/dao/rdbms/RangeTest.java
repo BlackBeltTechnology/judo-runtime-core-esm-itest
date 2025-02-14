@@ -56,6 +56,7 @@ import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 import java.util.stream.IntStream;
@@ -227,7 +228,7 @@ public class RangeTest {
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved GALA apple: {}", galaApple);
@@ -235,7 +236,7 @@ public class RangeTest {
 
         final Payload pinkLadyApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "PINK_LADY"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved PINK LADY apple: {}", pinkLadyApple);
@@ -243,13 +244,13 @@ public class RangeTest {
 
         final Payload williamsPear = runtimeFixture.getDao().create(pearType, map(
                 "variety", "WILLIAMS"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved WILLIAMS pear: {}", williamsPear);
         final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
 
-        final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<UUID>builder()
+        final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .withoutFeatures(true)
                 .build(),
                 true);
@@ -337,7 +338,7 @@ public class RangeTest {
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved GALA apple: {}", galaApple);
@@ -1068,7 +1069,7 @@ public class RangeTest {
         }
 
         // check selected item
-        runtimeFixture.getDao().setReference(singleAssAssItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList());
+        runtimeFixture.getDao().setReference(singleAssAssItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList());
 
         rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
 
@@ -1143,7 +1144,7 @@ public class RangeTest {
         }
 
         // check selected item
-        runtimeFixture.getDao().setReference(singleAssAggItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList());
+        runtimeFixture.getDao().setReference(singleAssAggItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList());
 
         rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
 
@@ -1218,7 +1219,7 @@ public class RangeTest {
         }
 
         // check selected item
-        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        List<Serializable> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList();
         runtimeFixture.getDao().setReference(collectionAssAssItem, transferId, a1AndA2ItemId);
 
         rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
@@ -1294,7 +1295,7 @@ public class RangeTest {
         }
 
         // check selected item
-        List<UUID> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).toList();
+        List<Serializable> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList();
         runtimeFixture.getDao().setReference(collectionAssAggItem, transferId, a1AndA2ItemId);
 
         rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);

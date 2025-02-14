@@ -95,11 +95,11 @@ public class UnsetTest {
         EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "Tester").orElseThrow();
         EReference tEReference = testerEClass.getEAllReferences().stream().filter(r -> "t".equals(r.getName())).findAny().orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
-        UUID testerMainID = dao.create(testerEClass, Payload.map("name", "TesterMain"), DAO.QueryCustomizer.<UUID>builder().build())
+        UUID testerMainID = dao.create(testerEClass, Payload.map("name", "TesterMain"), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
                 .getAs(UUID.class, ID_KEY);
-        dao.createNavigationInstanceAt(testerMainID, tEReference, Payload.map("name", "TesterTarget"), DAO.QueryCustomizer.<UUID>builder().build());
+        dao.createNavigationInstanceAt(testerMainID, tEReference, Payload.map("name", "TesterTarget"), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         Payload emptyResult = run(runtimeFixture, "operation", Payload.empty()).getAsPayload(OUTPUT);
         assertThat(emptyResult, equalTo(Payload.empty()));

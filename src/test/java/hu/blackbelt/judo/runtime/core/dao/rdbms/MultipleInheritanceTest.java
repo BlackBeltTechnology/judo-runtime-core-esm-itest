@@ -89,7 +89,7 @@ public class MultipleInheritanceTest {
                 "nameB", "BD1",
                 "nameC", "CD1",
                 "nameD", "DD1"
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         assertEquals("AD1", result.getAs(String.class, "nameA"));
         assertEquals("BD1", result.getAs(String.class, "nameB"));
@@ -107,7 +107,7 @@ public class MultipleInheritanceTest {
                 "nameD", "DD2",
                 "multipleConA", List.of(Payload.map("nameC", "CC1"),
                                         Payload.map("nameC", "CC2"))
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         assertEquals("AD2", result2.getAs(String.class, "nameA"));
         assertEquals("BD2", result2.getAs(String.class, "nameB"));
