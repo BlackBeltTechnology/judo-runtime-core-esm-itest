@@ -115,14 +115,14 @@ public class CollectionBackReferenceTest {
         final Payload b1 = runtimeFixture.getDao().create(bType, map(
                 "doubleAttr", 2.3,
                 "integerAttr", 6
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
 
         final Payload b2 = runtimeFixture.getDao().create(bType, map(
                 "doubleAttr", 2.4,
                 "integerAttr", 6
-        ), DAO.QueryCustomizer.<UUID>builder()
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build());
 

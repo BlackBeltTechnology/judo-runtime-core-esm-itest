@@ -68,13 +68,13 @@ public class MinWithDerivedThroughRelationTest {
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
         dao.create(aEClass, Payload.map(
                 "bs", List.of(Payload.map("date", LocalDate.of(2024, 11, 27)))
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
-        List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
+        List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
         log.debug(allAs.toString());
     }
 

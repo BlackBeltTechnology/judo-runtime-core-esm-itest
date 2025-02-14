@@ -92,17 +92,17 @@ public class DecimalTargetedIntegerDivisionTest {
                 .filter(r -> "targets".equals(r.getName()))
                 .findAny().orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
-        UUID mainTesterID = dao.create(testerEClass, Payload.map("name", "MainTester"), DAO.QueryCustomizer.<UUID>builder().build())
+        UUID mainTesterID = dao.create(testerEClass, Payload.map("name", "MainTester"), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
                 .getAs(UUID.class, ID_KEY);
 
         Function<String, UUID> createTarget = name ->
                 dao.createNavigationInstanceAt(mainTesterID, targetsEReference, Payload.map("name", name, "bool", false),
-                                               DAO.QueryCustomizer.<UUID>builder().build())
+                                               DAO.QueryCustomizer.<java.io.Serializable>builder().build())
                         .getAs(UUID.class, ID_KEY);
         Consumer<UUID> flipTargetsBoolValue = id -> dao.update(testerEClass, Payload.map(ID_KEY, id, "bool", true),
-                                                     DAO.QueryCustomizer.<UUID>builder().build());
+                                                     DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         UUID target1 = createTarget.apply("target1");
         UUID target2 = createTarget.apply("target2");
@@ -151,9 +151,9 @@ public class DecimalTargetedIntegerDivisionTest {
         AsmUtils asmUtils = runtimeFixture.getAsmUtils();
         EClass testerEClass = asmUtils.getClassByFQName(DTO + "Tester").orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
-        UUID testerID = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build())
+        UUID testerID = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
                 .getAs(UUID.class, ID_KEY);
 
         Payload dOpResult = runtimeFixture.getOperationImplementations().get("dOp")

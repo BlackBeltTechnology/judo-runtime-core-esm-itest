@@ -144,7 +144,7 @@ public class HungarianStringComparisonTest {
         runtimeFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        result = runtimeFixture.getDao().create(runtimeFixture.getAsmClassOpt(TESTER_FQNAME).orElseThrow(), empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
     }
 
     @ParameterizedTest

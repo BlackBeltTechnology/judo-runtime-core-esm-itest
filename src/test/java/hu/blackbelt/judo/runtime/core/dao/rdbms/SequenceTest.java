@@ -146,20 +146,20 @@ public class SequenceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Tester").orElseThrow();
 //        EClass tTesterEClass = runtimeFixture.getAsmClassOpt(getModelName() + ".TTester").orElseThrow();
 
-        Payload result = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        Payload result = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
         assertEquals(1, result.get("seq"));
-        Payload result1 = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+        Payload result1 = dao.create(testerEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
         assertEquals(2, result1.get("seq"));
 
         // TODO JNG-6121: sequences with default values works properly only with DTO-s for now
-//        Payload result3 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+//        Payload result3 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 //        assertEquals(3, result3.get("seq"));
-//        Payload result4 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<UUID>builder().build());
+//        Payload result4 = dao.create(tTesterEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 //        assertEquals(4, result4.get("seq"));
     }
 

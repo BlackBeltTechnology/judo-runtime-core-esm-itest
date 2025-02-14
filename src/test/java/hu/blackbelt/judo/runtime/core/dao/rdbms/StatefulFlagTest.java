@@ -118,13 +118,13 @@ public class StatefulFlagTest {
         final EReference singleOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "single".equals(r.getName())).findAny().orElseThrow();
         final EReference manyOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "many".equals(r.getName())).findAny().orElseThrow();
 
-        final UUID referenced1Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.<UUID>builder()
+        final UUID referenced1Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final UUID referenced2Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.<UUID>builder()
+        final UUID referenced2Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final UUID referrerId = runtimeFixture.getDao().create(referrerType, empty(), DAO.QueryCustomizer.<UUID>builder()
+        final UUID referrerId = runtimeFixture.getDao().create(referrerType, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         runtimeFixture.getDao().setReference(singleOfReferrerReference, referrerId, Collections.singleton(referenced1Id));

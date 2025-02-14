@@ -94,17 +94,17 @@ public class ReturnedUnmappedTOTest {
 
         EClass targetEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO + "Target").orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
         testData(targetEClass, dao, run(runtimeFixture, "operation", Payload.empty()).getAsPayload(OUTPUT), 2);
 
-        dao.create(targetEClass, Payload.map("name", "target"), DAO.QueryCustomizer.<UUID>builder().build());
-        dao.create(targetEClass, Payload.map("name", "target1"), DAO.QueryCustomizer.<UUID>builder().build());
+        dao.create(targetEClass, Payload.map("name", "target"), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        dao.create(targetEClass, Payload.map("name", "target1"), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
 
         testData(targetEClass, dao, run(runtimeFixture, "operation", Payload.empty()).getAsPayload(OUTPUT), 6);
     }
 
-    private void testData(EClass targetEClass, DAO<UUID> dao, Payload result, int size) {
+    private void testData(EClass targetEClass, DAO<java.io.Serializable> dao, Payload result, int size) {
         Set<UUID> targetSet = dao.getAllOf(targetEClass).stream()
                 .map(p -> p.getAs(UUID.class, ID_KEY))
                 .collect(Collectors.toSet());
