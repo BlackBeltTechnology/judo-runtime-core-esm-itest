@@ -427,7 +427,7 @@ public class StaticDataTest {
         assertThat(testerResult.get("itemX"), nullValue());
         assertThat(testerResult.get("items"), equalTo(Arrays.asList(a, b, c, d)));
 
-        final List<Payload> mapped1Result = runtimeFixture.getDao().search(mapped1Type, DAO.QueryCustomizer.<UUID>builder()
+        final List<Payload> mapped1Result = runtimeFixture.getDao().search(mapped1Type, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .orderBy(DAO.OrderBy.builder()
                         .attribute(nameOfMapped1Attribute)
                         .descending(true)
@@ -441,7 +441,7 @@ public class StaticDataTest {
         assertThat(mapped1Result.get(2).getAs(String.class, "name"), equalTo("b"));
         assertThat(mapped1Result.get(3).getAs(String.class, "name"), equalTo("a"));
 
-        final List<Payload> mapped2Result = runtimeFixture.getDao().search(mapped2Type, DAO.QueryCustomizer.<UUID>builder()
+        final List<Payload> mapped2Result = runtimeFixture.getDao().search(mapped2Type, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .filter("this.name!matches('[ad]')")
                 .orderBy(DAO.OrderBy.builder()
                         .attribute(nameOfMapped2Attribute)
@@ -544,7 +544,7 @@ public class StaticDataTest {
         final Payload y = runtimeFixture.getDao().create(referrerType, Payload.map("name", "Y"), null);
         final UUID yId = y.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final List<Payload> referencedList = runtimeFixture.getDao().search(testerType, DAO.QueryCustomizer.<UUID>builder()
+        final List<Payload> referencedList = runtimeFixture.getDao().search(testerType, DAO.QueryCustomizer.<java.io.Serializable>builder()
                         .orderBy(DAO.OrderBy.builder()
                                 .attribute(testerType.getEAllAttributes().stream().filter(attr -> "name".equals(attr.getName())).findAny().orElseThrow())
                                 .descending(true)

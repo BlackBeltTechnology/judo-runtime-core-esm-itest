@@ -206,7 +206,7 @@ public class DoorsTest {
         final UUID testEmployeeId = testEmployee.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Set<Payload> set1 = new HashSet<>(runtimeFixture.getDao().getNavigationResultAt(testEmployeeId, rangeOfDivisionsOfEmployee));
-        final Set<Payload> set2 = new HashSet<>(runtimeFixture.getDao().searchNavigationResultAt(testEmployeeId, rangeOfDivisionsOfEmployee, DAO.QueryCustomizer.<UUID>builder()
+        final Set<Payload> set2 = new HashSet<>(runtimeFixture.getDao().searchNavigationResultAt(testEmployeeId, rangeOfDivisionsOfEmployee, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .seek(DAO.Seek.builder()
                         .limit(5)
                         .build())

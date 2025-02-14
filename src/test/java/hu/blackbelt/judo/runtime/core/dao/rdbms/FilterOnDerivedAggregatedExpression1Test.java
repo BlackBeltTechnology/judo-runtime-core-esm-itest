@@ -68,7 +68,7 @@ public class FilterOnDerivedAggregatedExpression1Test {
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
 
-        DAO<UUID> dao = runtimeFixture.getDao();
+        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
 
         for (LocalDate date = LocalDate.of(2024, 11, 1);
              date.plusDays(2).isBefore(LocalDate.of(2024, 12, 1));
@@ -76,10 +76,10 @@ public class FilterOnDerivedAggregatedExpression1Test {
             createAEntity(dao, aEClass, date, date.plusDays(1));
         }
 
-        List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder().build());
+        List<Payload> allAs = dao.search(aEClass, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
         log.debug(allAs.toString());
 
-        List<Payload> allAsWithFilter = dao.search(aEClass, DAO.QueryCustomizer.<UUID>builder()
+        List<Payload> allAsWithFilter = dao.search(aEClass, DAO.QueryCustomizer.<java.io.Serializable>builder()
                                                                                .filter("this.earliestDate < `2024-11-10`")
                                                                                .build());
         for (Payload payload : allAsWithFilter) {
@@ -155,7 +155,7 @@ public class FilterOnDerivedAggregatedExpression1Test {
                 .build();
     }
 
-    private static void createAEntity(DAO<UUID> dao, EClass aEClass, LocalDate date, LocalDate date1) {
+    private static void createAEntity(DAO<java.io.Serializable> dao, EClass aEClass, LocalDate date, LocalDate date1) {
         dao.create(aEClass, Payload.map(
                 "bs", List.of(
                         Payload.empty(),
@@ -163,7 +163,7 @@ public class FilterOnDerivedAggregatedExpression1Test {
                         Payload.empty(),
                         Payload.map("c", Payload.map("d", Payload.map("date", date1)))
                 )
-        ), DAO.QueryCustomizer.<UUID>builder().build());
+        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
     }
 
     protected String getModelName() {
