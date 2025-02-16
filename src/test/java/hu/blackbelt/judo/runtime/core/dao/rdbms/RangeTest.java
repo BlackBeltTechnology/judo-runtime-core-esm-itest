@@ -253,7 +253,9 @@ public class RangeTest {
 
         final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .withoutFeatures(true)
-                .build();
+                .build(),
+                true,
+                true);
         log.debug("Range of breakfast: {}", rangeOfBreakfast);
         final Set<UUID> rangeOfBreakfastIds = rangeOfBreakfast.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfBreakfastIds, equalTo(ImmutableSet.of(galaAppleId, pinkLadyAppleId)));
