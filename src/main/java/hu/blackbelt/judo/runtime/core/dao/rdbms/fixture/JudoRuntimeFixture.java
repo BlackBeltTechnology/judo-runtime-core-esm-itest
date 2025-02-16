@@ -138,9 +138,6 @@ public class JudoRuntimeFixture {
     @Setter
     private boolean saveAndReloadModels = Boolean.parseBoolean(System.getProperty("saveAndReloadModels", "false"));
 
-    @Setter
-    private boolean markSelectedRangeItems = true;
-
     @Getter
     private JudoDatasourceFixture rdbmsDatasourceFixture;
 
