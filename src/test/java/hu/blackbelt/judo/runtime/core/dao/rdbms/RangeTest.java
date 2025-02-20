@@ -213,8 +213,6 @@ public class RangeTest {
 
     @Test
     public void testRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -302,8 +300,6 @@ public class RangeTest {
 
     @Test
     public void testTransientAnyRange(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.init(getFruitEsmModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
@@ -1028,8 +1024,6 @@ public class RangeTest {
     @ParameterizedTest
     @ValueSource(strings = {"SingleAssRelationTransferWithDefaultRange", "SingleAssRelationTransferWithDerivedRange", "SingleAssRelationTransferWithSelfRange"})
     public void testSingleAssRelationTransferWithDefaultRange(String transferName, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getRelationModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -1103,8 +1097,6 @@ public class RangeTest {
     @ParameterizedTest
     @ValueSource(strings = {"SingleAggRelationTransferWithDefaultRange", "SingleAggRelationTransferWithDerivedRange", "SingleAggRelationTransferWithSelfRange"})
     public void testSingleAggRelationTransferWithDefaultRange(String transferName, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getRelationModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -1178,8 +1170,6 @@ public class RangeTest {
     @ParameterizedTest
     @ValueSource(strings = {"CollectionAssRelationTransferWithDefaultRange", "CollectionAssRelationTransferWithDerivedRange", "CollectionAssRelationTransferWithSelfRange"})
     public void testCollectionAssRelationTransferWithDefaultRange(String transferName, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getRelationModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -1254,8 +1244,6 @@ public class RangeTest {
     @ParameterizedTest
     @ValueSource(strings = {"CollectionAggRelationTransferWithDefaultRange", "CollectionAggRelationTransferWithDerivedRange", "CollectionAggRelationTransferWithSelfRange"})
     public void testCollectionAggRelationTransferRange(String transferName, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        // enable selected range
-        enableSelectedItems(runtimeFixture);
         runtimeFixture.setValidateModels(true);
         runtimeFixture.init(getRelationModel(), datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
@@ -1335,15 +1323,6 @@ public class RangeTest {
         return IntStream.rangeClosed(startNumber, endNumber)
                 .mapToObj(number ->  fixture.getDao().create(itemTypeString, map("name", name + number), null))
                 .collect(Collectors.toList());
-    }
-
-    private static void enableSelectedItems(JudoRuntimeFixture runtimeFixture) {
-        runtimeFixture.setExtraModule(new AbstractModule() {
-            @Override
-            protected void configure() {
-                bind(Boolean.class).annotatedWith(JudoConfigurationQualifiers.RdbmsDaoMarkSelectedRangeItems.class).toInstance(true);
-            }
-        });
     }
 
     private static UUID getAsID(JudoRuntimeFixture runtimeFixture, Payload stockTransactionPayload) {
