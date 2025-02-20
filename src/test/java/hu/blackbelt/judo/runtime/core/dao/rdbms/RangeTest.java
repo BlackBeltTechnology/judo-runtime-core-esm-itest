@@ -81,6 +81,7 @@ public class RangeTest {
 
     public static final String MODEL_NAME = "M";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
+    public static final String SELECTED = "__selected";
 
     protected String getModelName() {
         return MODEL_NAME;
@@ -253,6 +254,7 @@ public class RangeTest {
         final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<java.io.Serializable>builder()
                 .withoutFeatures(true)
                 .build(),
+                true,
                 true);
         log.debug("Range of breakfast: {}", rangeOfBreakfast);
         final Set<UUID> rangeOfBreakfastIds = rangeOfBreakfast.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
@@ -273,16 +275,26 @@ public class RangeTest {
         final Set<UUID> rangeIds = range.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeIds, equalTo(ImmutableSet.of(galaAppleId)));
 
-        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, null, null, true);
+        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(
+                fromPearFruitsOnShelf,
+                null,
+                null,
+                true,
+                true);
         log.debug("Range of fruits: {}", rangeOfFruits);
-        rangeOfFruits.forEach(payload -> assertFalse(payload.containsKey("__selected")));
+        rangeOfFruits.forEach(payload -> assertFalse(payload.containsKey(SELECTED)));
         Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
 
         // with owner
         final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
-        rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromPearFruitsOnShelf, shelf, null, true);
-        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
+        rangeOfFruits = runtimeFixture.getDao().getRangeOf(
+                fromPearFruitsOnShelf,
+                shelf,
+                null,
+                true,
+                true);
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey(SELECTED)));
         log.debug("Range of fruits: {}", rangeOfFruits);
         rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId)));
@@ -313,16 +325,16 @@ public class RangeTest {
         final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
 
         // without instance
-        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true);
+        Collection<Payload> rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, null, null, true, true);
         log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
-        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey(SELECTED)));
         Set<UUID> rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
 
         // with owner
         final Payload shelf = runtimeFixture.getDao().create(shelfType, map(), null);
-        rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, shelf, null, true);
-        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey("__selected")));
+        rangeOfFruits = runtimeFixture.getDao().getRangeOf(fromAnyFruitsOnShelf, shelf, null, true, true);
+        rangeOfFruits.stream().forEach(payload -> assertFalse(payload.containsKey(SELECTED)));
         log.debug("Range of any fruits on transient relation: {}", rangeOfFruits);
         rangeOfFruitsIds = rangeOfFruits.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(rangeOfFruitsIds, equalTo(ImmutableSet.of(williamsPearId, pinkLadyAppleId, galaAppleId)));
@@ -448,7 +460,7 @@ public class RangeTest {
         log.debug("Saved car ABC-123: {}", car1);
 
         car1.put("color", "green");
-        final Collection<Payload> rangeOfShapeWheel1 = runtimeFixture.getDao().getRangeOf(spareWheelOfCarType, car1, null, true);
+        final Collection<Payload> rangeOfShapeWheel1 = runtimeFixture.getDao().getRangeOf(spareWheelOfCarType, car1, null, true, false);
         log.debug("Range of spare wheel for car ABC-123: {}", rangeOfShapeWheel1);
         assertThat(rangeOfShapeWheel1.stream().map(w -> w.get("produced")).collect(Collectors.toSet()), equalTo(ImmutableSet.of(2018, 2019, 2020, 2021, 2015)));
 
@@ -461,7 +473,7 @@ public class RangeTest {
                         map("produced", 2008),
                         map("produced", 1995)
                 )
-        ), null, true);
+        ), null, true, false);
         log.debug("Range of spare wheel for new car: {}", rangeOfShapeWheel2);
         assertThat(rangeOfShapeWheel2.stream().map(w -> w.get("produced")).collect(Collectors.toSet()), equalTo(ImmutableSet.of(2005, 2006, 2007, 2008, 1995)));
     }
@@ -607,7 +619,7 @@ public class RangeTest {
                 planetPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).orElseThrow().getAs(Collection.class, "availableVisitors");
 
         Collection<Payload> selectableCreatures = runtimeFixture.getDao().getRangeOf(referenceSelectableCreature, creaturePayload,
-                null, true);
+                null, true, false);
 
 
         assertThat(selectableCreatures.stream().map(w -> w.get("name")).collect(Collectors.toSet()), equalTo(ImmutableSet.of("Visitor")));
@@ -727,7 +739,7 @@ public class RangeTest {
 
         Payload additionalServicePayload = runtimeFixture.getDao().getNavigationResultAt(getAsID(runtimeFixture, stockTransactionPayload), referenceToAdditionalServices).get(0);
 
-        Collection<Payload> rangeOf = runtimeFixture.getDao().getRangeOf(referenceToServicePrice, additionalServicePayload, null, true);
+        Collection<Payload> rangeOf = runtimeFixture.getDao().getRangeOf(referenceToServicePrice, additionalServicePayload, null, true, false);
 
         assertThat(rangeOf.stream().map(l -> getAsID(runtimeFixture, l)).toList(), equalTo(servicePricesPayload.stream().map(l -> getAsID(runtimeFixture, l)).toList()));
 
@@ -1035,9 +1047,9 @@ public class RangeTest {
         List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
 
         // No range for composition
-        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAssItem, transfer, null, false), "No range defined");
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAssItem, transfer, null, false, false), "No range defined");
 
-        Collection<Payload> rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+        Collection<Payload> rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false, false);
 
         if (transferName.endsWith("DefaultRange")) {
             assertThat(
@@ -1060,7 +1072,7 @@ public class RangeTest {
 
             runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
 
-            rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+            rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false, false);
 
             assertThat(
                     rangeOfSingleAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
@@ -1071,7 +1083,7 @@ public class RangeTest {
         // check selected item
         runtimeFixture.getDao().setReference(singleAssAssItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList());
 
-        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false, true);
 
         List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
         assertEquals(1, selectedItems.size());
@@ -1079,7 +1091,7 @@ public class RangeTest {
 
         runtimeFixture.getDao().unsetReference(singleAssAssItem, transferId);
 
-        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false);
+        rangeOfSingleAssAssItem = runtimeFixture.getDao().getRangeOf(singleAssAssItem, transfer, null, false, true);
 
         selectedItems = getSelectedItems(rangeOfSingleAssAssItem);
         assertEquals(0, selectedItems.size());
@@ -1110,9 +1122,9 @@ public class RangeTest {
         List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
 
         // No range for composition
-        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAggItem, transfer, null, false), "No range defined");
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(singleCompAggItem, transfer, null, false, false), "No range defined");
 
-        Collection<Payload> rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+        Collection<Payload> rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false, false);
 
         if (transferName.endsWith("DefaultRange")) {
             assertThat(
@@ -1135,7 +1147,7 @@ public class RangeTest {
 
             runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
 
-            rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+            rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false, false);
 
             assertThat(
                     rangeOfSingleAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
@@ -1146,7 +1158,7 @@ public class RangeTest {
         // check selected item
         runtimeFixture.getDao().setReference(singleAssAggItem, transferId, aItems.stream().filter(i -> i.getAs(String.class, "name").equals("A1")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList());
 
-        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false, true);
 
         List<Payload> selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
         assertEquals(1, selectedItems.size());
@@ -1154,7 +1166,7 @@ public class RangeTest {
 
         runtimeFixture.getDao().unsetReference(singleAssAggItem, transferId);
 
-        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false);
+        rangeOfSingleAssAggItem = runtimeFixture.getDao().getRangeOf(singleAssAggItem, transfer, null, false, true);
 
         selectedItems = getSelectedItems(rangeOfSingleAssAggItem);
         assertEquals(0, selectedItems.size());
@@ -1185,9 +1197,9 @@ public class RangeTest {
         List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
 
         // No range for composition
-        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAssItem, transfer, null, false), "No range defined");
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAssItem, transfer, null, false, false), "No range defined");
 
-        Collection<Payload> rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+        Collection<Payload> rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false, false);
 
         if (transferName.endsWith("DefaultRange")) {
             assertThat(
@@ -1210,7 +1222,7 @@ public class RangeTest {
 
             runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
 
-            rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+            rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false, false);
 
             assertThat(
                     rangeOfCollectionAssAssItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
@@ -1222,7 +1234,7 @@ public class RangeTest {
         List<Serializable> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList();
         runtimeFixture.getDao().setReference(collectionAssAssItem, transferId, a1AndA2ItemId);
 
-        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false, true);
 
         List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
         assertEquals(2, selectedItems.size());
@@ -1230,7 +1242,7 @@ public class RangeTest {
 
         runtimeFixture.getDao().removeReferences(collectionAssAssItem, transferId, a1AndA2ItemId);
 
-        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false);
+        rangeOfCollectionAssAssItem = runtimeFixture.getDao().getRangeOf(collectionAssAssItem, transfer, null, false, true);
 
         selectedItems = getSelectedItems(rangeOfCollectionAssAssItem);
         assertEquals(0, selectedItems.size());
@@ -1261,9 +1273,9 @@ public class RangeTest {
         List<Payload> bItems = createItemListUpTo(runtimeFixture, itemType, "B", 1, 10);
 
         // No range for composition
-        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAggItem, transfer, null, false), "No range defined");
+        assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().getRangeOf(collectionCompAggItem, transfer, null, false, false), "No range defined");
 
-        Collection<Payload> rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+        Collection<Payload> rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false, false);
 
         if (transferName.endsWith("DefaultRange")) {
             assertThat(
@@ -1286,7 +1298,7 @@ public class RangeTest {
 
             runtimeFixture.getDao().setReference(items, transferId, aItems.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()));
 
-            rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+            rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false, false);
 
             assertThat(
                     rangeOfCollectionAssAggItem.stream().map(i -> i.getAs(UUID.class, runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet()),
@@ -1298,7 +1310,7 @@ public class RangeTest {
         List<Serializable> a1AndA2ItemId = aItems.stream().filter(i -> i.getAs(String.class, "name").matches("A1|A2")).map(i -> i.getAs(Serializable.class, runtimeFixture.getIdProvider().getName())).toList();
         runtimeFixture.getDao().setReference(collectionAssAggItem, transferId, a1AndA2ItemId);
 
-        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false, true);
 
         List<Payload> selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
         assertEquals(2, selectedItems.size());
@@ -1306,7 +1318,7 @@ public class RangeTest {
 
         runtimeFixture.getDao().removeReferences(collectionAssAggItem, transferId, a1AndA2ItemId);
 
-        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false);
+        rangeOfCollectionAssAggItem = runtimeFixture.getDao().getRangeOf(collectionAssAggItem, transfer, null, false, true);
 
         selectedItems = getSelectedItems(rangeOfCollectionAssAggItem);
         assertEquals(0, selectedItems.size());
@@ -1315,7 +1327,7 @@ public class RangeTest {
 
     private static @NotNull List<Payload> getSelectedItems(Collection<Payload> rangeOfItem) {
         return rangeOfItem.stream()
-                .filter(i -> i.getOrDefault("__selected", false).equals(true))
+                .filter(i -> i.getOrDefault(SELECTED, false).equals(true))
                 .toList();
     }
 
