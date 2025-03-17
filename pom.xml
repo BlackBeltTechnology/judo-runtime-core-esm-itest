@@ -54,8 +54,8 @@
         <judo-meta-esm-version>1.2.0.20250307_103315_011e6733_develop</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20250306_101508_1d68e354_feature_JNG_6227_WrapOptionalFeaturesAsWintinOptionalInSdk</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20250306_121537_b2258d9c_feature_JNG_6227_WrapOptionalFeaturesAsWintinOptionalInSdk</judo-tatami-version>
-        <judo-psm-generator-sdk-core-version>1.0.0.20250307_102928_acf0adb9_feature_JNG_6227_WrapOptionalFeaturesAsWintinOptionalInSdk</judo-psm-generator-sdk-core-version>
+        <judo-tatami-version>1.1.0.20250317_151954_4a39b5ab_feature_JNG_6227_WrapOptionalFeaturesAsWintinOptionalInSdk</judo-tatami-version>
+        <judo-psm-generator-sdk-core-version>1.0.0.20250317_153513_97bb4934_feature_JNG_6227_WrapOptionalFeaturesAsWintinOptionalInSdk</judo-psm-generator-sdk-core-version>
         <java-embedded-compiler-version>1.1.0.20241127_155258_d7d48758_develop</java-embedded-compiler-version>
 
         <!-- Code Quality-->
