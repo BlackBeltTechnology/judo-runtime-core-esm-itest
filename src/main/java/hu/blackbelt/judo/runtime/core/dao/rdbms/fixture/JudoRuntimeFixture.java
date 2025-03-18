@@ -27,9 +27,9 @@ import com.google.inject.*;
 import com.google.inject.name.Names;
 import com.google.inject.util.Modules;
 import hu.blackbelt.epsilon.runtime.execution.impl.BufferedSlf4jLogger;
+import hu.blackbelt.java.embedded.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.dao.api.*;
 import hu.blackbelt.judo.dispatcher.api.*;
-import hu.blackbelt.judo.framework.compiler.api.CompilerUtil;
 import hu.blackbelt.judo.meta.asm.runtime.AsmModel;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator;
@@ -88,7 +88,7 @@ import java.util.function.Function;
 import java.util.function.Supplier;
 import java.util.stream.StreamSupport;
 
-import static hu.blackbelt.judo.framework.compiler.api.CompilerContext.compilerContextBuilder;
+import static hu.blackbelt.java.embedded.compiler.api.CompilerContext.compilerContextBuilder;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmEpsilonValidator.calculateEsmValidationScriptURI;
 import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
@@ -412,7 +412,6 @@ public class JudoRuntimeFixture {
                 @SuppressWarnings("rawtypes")
                 Iterable<Class> compiled = CompilerUtil.compileAsClass(compilerContextBuilder()
                         .classLoader(compositeClassLoader)
-                        .useEclipseCompiler(true)
                         .compilationFiles(listjavaFileTree(sourceCodeDirectory))
 // Compilation from inmemory source code
 //                        .compilationUnits(
