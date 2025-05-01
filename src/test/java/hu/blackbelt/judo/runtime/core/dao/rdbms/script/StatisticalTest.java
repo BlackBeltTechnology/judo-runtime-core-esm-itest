@@ -426,7 +426,7 @@ public class StatisticalTest {
         final Payload product1 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product1",
                 "price", 22
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID product1Id = product1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -434,7 +434,7 @@ public class StatisticalTest {
         final Payload product2 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product2",
                 "price", 35
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID product2Id = product2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -442,7 +442,7 @@ public class StatisticalTest {
         final Payload product3 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product3",
                 "price", 13
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID product3Id = product3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -509,7 +509,7 @@ public class StatisticalTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M." + DTO + ".Tester").orElseThrow();
 
@@ -518,7 +518,7 @@ public class StatisticalTest {
                 "number43", 4.333,
                 "number62", 6666.22,
                 "number63", 666.333
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         assertEquals(44.22f, testerPayload1.getAs(Float.class, "avgNumber42"));
         assertEquals(4.333f, testerPayload1.getAs(Float.class, "avgNumber43"));
         assertEquals(6666.22f, testerPayload1.getAs(Float.class, "avgNumber62_1"));
@@ -531,7 +531,7 @@ public class StatisticalTest {
                 "number43", 8.666,
                 "number62", 9999.44,
                 "number63", 999.666
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         assertEquals(66.33f, testerPayload2.getAs(Float.class, "avgNumber42"));
         assertEquals(6.5f, testerPayload2.getAs(Float.class, "avgNumber43"));
         assertEquals(8332.83f, testerPayload2.getAs(Float.class, "avgNumber62_1"));
@@ -544,7 +544,7 @@ public class StatisticalTest {
                 "number43", 9.0,
                 "number62", 9.0,
                 "number63", 9.0
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         assertEquals(47.22f, testerPayload3.getAs(Float.class, "avgNumber42"));
         assertEquals(7.333f, testerPayload3.getAs(Float.class, "avgNumber43"));
         assertEquals(5558.22f, testerPayload3.getAs(Float.class, "avgNumber62_1"));

@@ -200,19 +200,19 @@ public class MaskTest {
         final Payload r1 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference1",
                 "number", 100
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload r2 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference2",
                 "number", 200
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload r3 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference3",
                 "number", 300
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload e1 = runtimeFixture.getDao().create(entityType, Payload.map(
@@ -241,13 +241,13 @@ public class MaskTest {
         @SuppressWarnings("unused")
         final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .build());
         log.debug("Result0: {}", result0);
         assertThat(result0, hasSize(1));
         assertThat(result0.get(0), equalTo(e1));
 
-        final List<Payload> result1 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result1 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .withoutFeatures(true)
                 .build());
         log.debug("Result1: {}", result1);
@@ -256,7 +256,7 @@ public class MaskTest {
         assertThat(result1, hasSize(1));
         assertThat(result1.get(0), equalTo(expected1));
 
-        final List<Payload> result2 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result2 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Result2: {}", result2);
@@ -265,7 +265,7 @@ public class MaskTest {
         assertThat(result2, hasSize(1));
         assertThat(result2.get(0), equalTo(expected2));
 
-        final List<Payload> result3 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result3 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.of(
                         "name", true,
                         "upperName", true
@@ -279,7 +279,7 @@ public class MaskTest {
         assertThat(result3, hasSize(1));
         assertThat(result3.get(0), equalTo(expected3));
 
-        final List<Payload> result4 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result4 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("name", true)
                         .put("upperName", true)
@@ -301,7 +301,7 @@ public class MaskTest {
         assertThat(result4, hasSize(1));
         assertThat(result4.get(0), equalTo(e1));
 
-        final List<Payload> result5 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result5 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("name", true)
                         .put("singleContainment", Collections.emptyMap())
@@ -316,7 +316,7 @@ public class MaskTest {
         assertThat(result5, hasSize(1));
         assertThat(result5.get(0), equalTo(expected5));
 
-        final List<Payload> result6 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result6 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("singleContainment", Collections.singletonMap("name", true))
                         .build())
@@ -368,7 +368,7 @@ public class MaskTest {
         EReference bToCReference = runtimeFixture.getAsmReferenceOf(bClass, "c").orElseThrow();
         EReference cToCReference = runtimeFixture.getAsmReferenceOf(cClass, "cs").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
@@ -437,8 +437,8 @@ public class MaskTest {
                 )
         );
 
-        Optional<Payload> result = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
-        Optional<Payload> resultWithMask = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<java.io.Serializable>builder().mask(mask).build());
+        Optional<Payload> result = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.builder().build());
+        Optional<Payload> resultWithMask = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.builder().mask(mask).build());
 
         assertTrue(result.isPresent());
         assertTrue(resultWithMask.isPresent());

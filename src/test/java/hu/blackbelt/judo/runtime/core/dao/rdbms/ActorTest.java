@@ -339,28 +339,28 @@ public class ActorTest {
         final EClass userType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".User").orElseThrow();
         final EReference asOfUserReference = userType.getEAllReferences().stream().filter(r -> AS.equals(r.getName())).findAny().orElseThrow();
 
-        final Payload a1 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a1", GROUP, "Y"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a1 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a1", GROUP, "Y"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a1Id = a1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload a2 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a2", GROUP, "Y"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a2 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a2", GROUP, "Y"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a2Id = a2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload a3 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a3", GROUP, "X"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a3 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a3", GROUP, "X"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a3Id = a3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User1", EMAIL, "user1@example.com"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User1", EMAIL, "user1@example.com"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         user1Id = user1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         runtimeFixture.getDao().addReferences(asOfUserReference, user1Id, Collections.singleton(a1Id));
 
-        final Payload user2 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User2", EMAIL, "user2@example.com"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload user2 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User2", EMAIL, "user2@example.com"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         user2Id = user2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

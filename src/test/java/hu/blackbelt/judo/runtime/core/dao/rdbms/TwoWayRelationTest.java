@@ -185,19 +185,19 @@ public class TwoWayRelationTest {
         final EReference aOfB = bDto.getEAllReferences().stream().filter(a -> A_OF_B.equals(a.getName())).findAny().orElseThrow();
 
         log.debug("Saving a1...");
-        final Payload savedA1 = testFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedA1 = testFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID a1Id = savedA1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
         log.debug("  - saved a1: {}", a1Id);
         log.debug("Saving b1...");
-        final Payload savedB1 = testFixture.getDao().create(bDto, b1, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedB1 = testFixture.getDao().create(bDto, b1, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID b1Id = savedB1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
         log.debug("  - saved b1: {}", b1Id);
         log.debug("Saving b2...");
-        final Payload savedB2 = testFixture.getDao().create(bDto, b2, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedB2 = testFixture.getDao().create(bDto, b2, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID b2Id = savedB2.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());

@@ -157,7 +157,7 @@ public class AggregatedFilterTest {
         final EReference ordersOfCustomer = customerType.getEAllReferences().stream().filter(r -> "orders".equals(r.getName())).findAny().orElseThrow();
         final EReference ordersWithMultipleItemsOfCustomer = customerType.getEAllReferences().stream().filter(r -> "ordersWithMultipleItems".equals(r.getName())).findAny().orElseThrow();
 
-        final Payload customer = runtimeFixture.getDao().create(customerType, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload customer = runtimeFixture.getDao().create(customerType, empty(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID customerId = customer.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -169,7 +169,7 @@ public class AggregatedFilterTest {
                         "product", "P2",
                         "quantity", 3
                 ))
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID order1Id = order1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -178,7 +178,7 @@ public class AggregatedFilterTest {
                         "product", "P3",
                         "quantity", 5
                 ))
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID order2Id = order2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

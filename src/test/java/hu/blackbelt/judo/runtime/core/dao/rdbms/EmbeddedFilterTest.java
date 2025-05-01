@@ -237,7 +237,7 @@ public class EmbeddedFilterTest {
 
         final Payload product1 = runtimeFixture.getDao().create(productType, map(
                 "name", "Product1"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -257,7 +257,7 @@ public class EmbeddedFilterTest {
                                 "weight", 15
                         )
                 )
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID bucket1Id = bucket1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -277,7 +277,7 @@ public class EmbeddedFilterTest {
                                 "weight", 16.0
                         )
                 )
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final UUID bucket2Id = bucket2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

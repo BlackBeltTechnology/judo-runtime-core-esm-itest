@@ -149,14 +149,14 @@ public class OrderingTest {
         final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(
                 "name", "Gipsz Jakab",
                 "age", 30
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
         final Payload user2 = runtimeFixture.getDao().create(userType, Payload.map(
                 "name", "Teszt Elek",
                 "age", 35
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -164,14 +164,14 @@ public class OrderingTest {
         final Payload group4 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group4",
                 "owner", user1
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
         @SuppressWarnings("unused")
         final Payload group3 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group3"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -179,7 +179,7 @@ public class OrderingTest {
         final Payload group2 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group2",
                 "owner", user2
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -187,7 +187,7 @@ public class OrderingTest {
         final Payload group1 = runtimeFixture.getDao().create(groupType, Payload.map(
                 "name", "Group1",
                 "owner", user1
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -313,7 +313,7 @@ public class OrderingTest {
                 "members", Arrays.asList(u1, u2, u3)
         ), null);
 
-        final List<String> users = runtimeFixture.getDao().search(userType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<String> users = runtimeFixture.getDao().search(userType, DAO.QueryCustomizer.builder()
                         .mask(ImmutableMap.of("lastName", true, "firstName", true))
                         .orderBy(DAO.OrderBy.builder()
                                 .attribute(nameOfUserAttribute)
@@ -333,7 +333,7 @@ public class OrderingTest {
                 "Teszt Elek"
         )));
 
-        final List<String> allGroupMembers = runtimeFixture.getDao().searchReferencedInstancesOf(allGroupMembersReference, userType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<String> allGroupMembers = runtimeFixture.getDao().searchReferencedInstancesOf(allGroupMembersReference, userType, DAO.QueryCustomizer.builder()
                         .mask(ImmutableMap.of("lastName", true, "firstName", true))
                         .orderBy(DAO.OrderBy.builder()
                                 .attribute(nameOfUserAttribute)
@@ -449,7 +449,7 @@ public class OrderingTest {
                             "isGolden", false,
                             "timeZone", 5
                         ),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(idType, idName);
         log.debug("Watch '{}' created with id {}", rolexName, rolexId);
 
@@ -462,7 +462,7 @@ public class OrderingTest {
                             "isGolden", null,
                             "timeZone", 1
                         ),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(idType, idName);
         log.debug("Watch '{}' created with id {}", omegaName, omegaId);
 
@@ -475,7 +475,7 @@ public class OrderingTest {
                             "isGolden", true,
                                 "timeZone", 3
                         ),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(idType, idName);
         log.debug("Watch '{}' created with id {}", bulgariName, bulgariId);
 
@@ -488,7 +488,7 @@ public class OrderingTest {
                             "isGolden", null,
                                 "timeZone", null
                         ),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(idType, idName);
         log.debug("Watch '{}' created with id {}", hamiltonName, hamiltonId);
     }
@@ -503,7 +503,7 @@ public class OrderingTest {
 
         List<Payload> watches = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                                  .attribute(time)
                                                  .descending(false)
@@ -532,7 +532,7 @@ public class OrderingTest {
         // ascending order
         List<Payload> watchesAsc = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                         .attribute(isGolden)
                                         .descending(false)
@@ -546,7 +546,7 @@ public class OrderingTest {
         // descending order
         List<Payload> watchesDesc = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                         .attribute(isGolden)
                                         .descending(true)
@@ -568,7 +568,7 @@ public class OrderingTest {
 
         List<Payload> watches = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                         .attribute(timeZone)
                                         .descending(false)
@@ -597,7 +597,7 @@ public class OrderingTest {
 
         List<Payload> watches1to2 = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                                  .attribute(time)
                                                  .descending(false)
@@ -614,7 +614,7 @@ public class OrderingTest {
 
         List<Payload> watches3to4 = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                                  .attribute(time)
                                                  .descending(false)
@@ -637,7 +637,7 @@ public class OrderingTest {
 
         List<Payload> watches3to4WithOffset = runtimeFixture.getDao()
                 .search(watchEClass,
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .orderBy(DAO.OrderBy.builder()
                                         .attribute(time)
                                         .descending(false)

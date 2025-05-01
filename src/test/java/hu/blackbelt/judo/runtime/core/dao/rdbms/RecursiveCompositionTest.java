@@ -317,7 +317,7 @@ public class RecursiveCompositionTest {
         final EAttribute nameOfX = x.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().orElseThrow();
         final EAttribute nameOfY = y.getEAllAttributes().stream().filter(r -> RecursiveCompositionTest.NAME.equals(r.getName())).findAny().orElseThrow();
 
-        runtimeFixture.getDao().create(p, getRecursiveContainmentSamplePayload(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(p, getRecursiveContainmentSamplePayload(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         jdbcTemplate = new NamedParameterJdbcTemplate(datasourceFixture.getDataSource());

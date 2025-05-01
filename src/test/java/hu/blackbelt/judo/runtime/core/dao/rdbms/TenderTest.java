@@ -284,7 +284,7 @@ public class TenderTest {
 
         final Payload company = runtimeFixture.getDao().create(companyType, map(
                 "name", name
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );
@@ -301,7 +301,7 @@ public class TenderTest {
 
         final Payload tender = runtimeFixture.getDao().create(tenderType, map(
                 "subject", subject
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );
@@ -320,7 +320,7 @@ public class TenderTest {
         final Payload participant = runtimeFixture.getDao().createNavigationInstanceAt(tender, participantsOfTender, map(
                 "company", map(runtimeFixture.getIdProvider().getName(), company),
                 "score", score
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );

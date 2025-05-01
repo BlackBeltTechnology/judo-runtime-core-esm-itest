@@ -206,7 +206,7 @@ public class InheritanceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -215,12 +215,12 @@ public class InheritanceTest {
 
         UUID c1ID = dao.create(childEClass, Payload.map(
                 "name", "C1"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         Payload c2Payload = dao.create(childEClass, Payload.map(
                 "name", "C2",
                 "parent", Payload.map(idName, c1ID)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         Payload parentPayload = c2Payload.getAsPayload("asChildType");
         assertNotNull(parentPayload);
@@ -287,7 +287,7 @@ public class InheritanceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -302,21 +302,21 @@ public class InheritanceTest {
         UUID laptopId = dao.create(laptopEClass, Payload.map(
                 "name", "M1 Pro",
                 "modelYear", 2021
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         dao.create(laptopEClass, Payload.map(
                 "name", "M2 Max",
                 "modelYear", 2023
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         UUID gadgetId = dao.create(gadgetEClass, Payload.map(
                 "name", "XDR"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         // create dev without gadget and check empty relations
         Payload devPayload = dao.create(developerEClass, Payload.map(
                 "name", "Dev"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         assertNull(devPayload.getAsPayload("gadget"));
         assertNull(devPayload.getAsPayload("laptop"));
 
@@ -327,7 +327,7 @@ public class InheritanceTest {
         Payload devPayload2 = dao.create(developerEClass, Payload.map(
                 "name", "Dev2",
                 "gadget", Payload.map(idName, laptopId)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         Payload laptopPayload = devPayload2.getAsPayload("laptop");
         assertNotNull(laptopPayload);
@@ -342,7 +342,7 @@ public class InheritanceTest {
         Payload devPayload3 = dao.create(developerEClass, Payload.map(
                 "name", "Dev3",
                 "gadget", Payload.map(idName, gadgetId)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         assertNull(devPayload3.getAsPayload("laptop"));
 
         List<Payload> gadgetReferenceResult = dao.getNavigationResultAt(devPayload3.getAs(idType, idName), gadgetERereference);
@@ -391,7 +391,7 @@ public class InheritanceTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -401,7 +401,7 @@ public class InheritanceTest {
         EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
 
         // create b, delete as a
-        UUID bID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID bID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, bID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());
@@ -414,7 +414,7 @@ public class InheritanceTest {
         assertTrue(dao.getByIdentifier(cEClass, bID).isEmpty());
 
         // create b, delete as b
-        UUID b1ID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID b1ID = dao.create(bEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, b1ID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, b1ID).isPresent());
@@ -427,7 +427,7 @@ public class InheritanceTest {
         assertTrue(dao.getByIdentifier(cEClass, b1ID).isEmpty());
 
         // create c, delete as a
-        UUID cID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID cID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, cID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, cID).isPresent());
@@ -440,7 +440,7 @@ public class InheritanceTest {
         assertTrue(dao.getByIdentifier(cEClass, cID).isEmpty());
 
         // create c, delete as b
-        UUID c1ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID c1ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, c1ID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, c1ID).isPresent());
@@ -453,7 +453,7 @@ public class InheritanceTest {
         assertTrue(dao.getByIdentifier(cEClass, c1ID).isEmpty());
 
         // create c, delete as c
-        UUID c2ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        UUID c2ID = dao.create(cEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, c2ID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, c2ID).isPresent());
