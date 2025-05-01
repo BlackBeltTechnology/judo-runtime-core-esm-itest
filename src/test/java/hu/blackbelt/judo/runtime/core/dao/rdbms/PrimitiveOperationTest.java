@@ -679,7 +679,7 @@ public class PrimitiveOperationTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -690,11 +690,11 @@ public class PrimitiveOperationTest {
 
         UUID helperId = dao.create(helperEClass, Payload.map(
                 "name", "apple"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         Payload testerInstance = dao.create(testerEClass, Payload.map(
                 "name", "t"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
         UUID testerID = testerInstance.getAs(idType, idName);
 
         List<Payload> navigationResultAt = dao.getNavigationResultAt(testerID, likeeEReference);
@@ -1101,11 +1101,11 @@ public class PrimitiveOperationTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         EClass testEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Payload result = dao.create(testEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        Payload result = dao.create(testEClass, Payload.empty(), DAO.QueryCustomizer.builder().build());
 
         assertEquals(17, result.getAs(Long.class, "int35p2"));
         assertEquals(new BigDecimal("17.5"), result.getAs(BigDecimal.class, "dec35p2").stripTrailingZeros());
@@ -1288,7 +1288,7 @@ public class PrimitiveOperationTest {
                 "timestampHM", localDateTimeHM,
                 "timestampHMS", localDateTimeHMS,
                 "timestampHMSF", localDateTimeHMSF
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         // undefined
         assertContainsAndNull(result, "timestampAsStringUndefined");

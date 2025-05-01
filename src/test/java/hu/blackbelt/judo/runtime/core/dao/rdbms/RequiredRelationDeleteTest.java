@@ -77,7 +77,7 @@ public class RequiredRelationDeleteTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -87,7 +87,7 @@ public class RequiredRelationDeleteTest {
 
         Payload aPayload = dao.create(sourceEClass, Payload.map(
                 "t", Payload.empty()
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         UUID sourceID = aPayload.getAs(idType, idName);
         UUID targetID = aPayload.getAsPayload("t").getAs(idType, idName);
@@ -129,7 +129,7 @@ public class RequiredRelationDeleteTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -140,7 +140,7 @@ public class RequiredRelationDeleteTest {
 
         Payload aPayload = dao.create(sourceEClass, Payload.map(
                 "t", Payload.empty()
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         UUID sourceID = aPayload.getAs(idType, idName);
         UUID targetID = dao.getNavigationResultAt(sourceID, tEReference).get(0).getAs(idType, idName);
@@ -192,7 +192,7 @@ public class RequiredRelationDeleteTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
         Class<UUID> idType = idProvider.getType();
         String idName = idProvider.getName();
@@ -203,7 +203,7 @@ public class RequiredRelationDeleteTest {
 
         Payload aPayload = dao.create(aEClass, Payload.map(
                 "b", Payload.empty()
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         UUID aID = aPayload.getAs(idType, idName);
         UUID bID = dao.getNavigationResultAt(aID, bEReference).get(0).getAs(idType, idName);

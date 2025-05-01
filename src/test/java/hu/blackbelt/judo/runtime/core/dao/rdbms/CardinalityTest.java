@@ -161,7 +161,7 @@ public class CardinalityTest {
 
         final UUID targetAID = runtimeFixture.getDao()
                 .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -170,7 +170,7 @@ public class CardinalityTest {
         final UUID ownerID = runtimeFixture.getDao()
                 .create(ownerEClass, Payload.map(ATTRIBUTE_NAME, "Owner",
                                                  RELATION_NAME, Payload.map(runtimeFixture.getIdProvider().getName(), targetAID)),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -182,7 +182,7 @@ public class CardinalityTest {
 
         UUID TargetBID = runtimeFixture.getDao()
                 .createNavigationInstanceAt(ownerID, testEReference, Payload.map(ATTRIBUTE_NAME, "B"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -216,7 +216,7 @@ public class CardinalityTest {
 
         final UUID targetAID = runtimeFixture.getDao()
                 .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -225,7 +225,7 @@ public class CardinalityTest {
         final UUID ownerID = runtimeFixture.getDao()
                 .create(ownerEClass, Payload.map(ATTRIBUTE_NAME, "Owner",
                                                  RELATION_NAME, ImmutableSet.of(Payload.map(runtimeFixture.getIdProvider().getName(), targetAID))),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -271,21 +271,21 @@ public class CardinalityTest {
         final EReference testEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQNAME).orElseThrow();
 
         final UUID targetAID = runtimeFixture.getDao()
-                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "A"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", targetEClass.getName(), targetAID);
 
         final UUID targetBID = runtimeFixture.getDao()
-                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "B"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "B"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", targetEClass.getName(), targetBID);
 
         final UUID targetCID = runtimeFixture.getDao()
-                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "C"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(targetEClass, Payload.map(ATTRIBUTE_NAME, "C"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -295,7 +295,7 @@ public class CardinalityTest {
                 .create(ownerEClass, Payload.map(ATTRIBUTE_NAME, "Owner",
                                                  RELATION_NAME, ImmutableSet.of(Payload.map(runtimeFixture.getIdProvider().getName(), targetAID),
                                                                                 Payload.map(runtimeFixture.getIdProvider().getName(), targetBID))),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -306,7 +306,7 @@ public class CardinalityTest {
 
         transactionStatus = runtimeFixture.beginTransaction();
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().createNavigationInstanceAt(ownerID, testEReference, Payload.map(ATTRIBUTE_NAME, "D"),
-                DAO.QueryCustomizer.<java.io.Serializable>builder()
+                DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build()));
         runtimeFixture.rollbackTransaction(transactionStatus);

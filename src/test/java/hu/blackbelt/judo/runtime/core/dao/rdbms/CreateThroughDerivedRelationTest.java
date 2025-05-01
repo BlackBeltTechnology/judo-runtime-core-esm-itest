@@ -131,7 +131,7 @@ public class CreateThroughDerivedRelationTest {
         final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Base#a").orElseThrow();
 
         final UUID entityBaseID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -146,7 +146,7 @@ public class CreateThroughDerivedRelationTest {
 
         transactionStatus = runtimeFixture.beginTransaction();
         final UUID entityAID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.map("number", 100), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.map("number", 100), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -155,6 +155,7 @@ public class CreateThroughDerivedRelationTest {
         checkEReferenceContentOf(runtimeFixture, entityBaseEClass, entityBaseID, ImmutableSet.of(entityAID));
 
         transactionStatus = runtimeFixture.beginTransaction();
+//        assertEquals(200, runtimeFixture.getOperationImplementations().size());
         assertThrows(IllegalStateException.class, () -> runtimeFixture.getOperationImplementations().get("testOp").apply(Payload.empty()));
         runtimeFixture.rollbackTransaction(transactionStatus);
 

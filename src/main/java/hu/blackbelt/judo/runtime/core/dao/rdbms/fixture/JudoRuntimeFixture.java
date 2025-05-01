@@ -539,7 +539,7 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-    public DAO<Serializable> getDao() {
+    public DAO getDao() {
         return dao;
     }
 

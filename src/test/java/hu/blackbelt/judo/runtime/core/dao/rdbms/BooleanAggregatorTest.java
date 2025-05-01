@@ -210,7 +210,7 @@ public class BooleanAggregatorTest {
     }
 
     private UUID createBooler(Boolean b) {
-        return fixture.getDao().create(boolerEClass, Payload.map("b", b), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+        return fixture.getDao().create(boolerEClass, Payload.map("b", b), DAO.QueryCustomizer.builder().build())
                       .getAs(fixture.getIdProvider().getType(), fixture.getIdProvider().getName());
     }
 
@@ -218,7 +218,7 @@ public class BooleanAggregatorTest {
         return fixture.getDao().update(boolerEClass, Payload.map(
                               fixture.getIdProvider().getName(), boolerId,
                               "b", b
-                      ), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                      ), DAO.QueryCustomizer.builder().build())
                       .getAs(fixture.getIdProvider().getType(), fixture.getIdProvider().getName());
     }
 

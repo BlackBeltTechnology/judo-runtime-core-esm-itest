@@ -164,7 +164,7 @@ public class SubTypeExpressionTest {
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved GALA apple: {}", galaApple);
@@ -172,7 +172,7 @@ public class SubTypeExpressionTest {
 
         final Payload pinkLadyApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "PINK_LADY"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved PINK LADY apple: {}", pinkLadyApple);
@@ -180,7 +180,7 @@ public class SubTypeExpressionTest {
 
         final Payload williamsPear = runtimeFixture.getDao().create(pearType, map(
                 "variety", "WILLIAMS"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved WILLIAMS pear: {}", williamsPear);

@@ -91,7 +91,7 @@ public class PrimitiveTypeValidationTest {
 
         EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
@@ -154,7 +154,7 @@ public class PrimitiveTypeValidationTest {
 
         EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
@@ -223,7 +223,7 @@ public class PrimitiveTypeValidationTest {
 
         EClass precisionValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".PrecisionValidatorEntity").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
@@ -327,7 +327,7 @@ public class PrimitiveTypeValidationTest {
 
         EClass timestampValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimestampValidatorEntity").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         Class<UUID> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
@@ -338,7 +338,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:11:12Z"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=LocalDateTime.of(2022, 12, 1, 10, 11, 12, 0);
@@ -354,7 +354,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:11:00Z"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=LocalDateTime.of(2022, 12, 1, 10, 11, 0, 0);
@@ -370,7 +370,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:11Z"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=LocalDateTime.of(2022, 12, 1, 10, 11, 0, 0);
@@ -386,7 +386,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:01:02.8709Z"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=LocalDateTime.of(2022, 12, 1, 10, 1, 2, 870900000);
@@ -402,7 +402,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:01:02+14:00"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
         );
         simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 1, 2, 0, ZoneOffset.ofHours(14))
                                      .atZoneSameInstant(ZoneOffset.UTC).toLocalDateTime();
@@ -418,7 +418,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-05T10:01:02-12:00"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=OffsetDateTime.of(2022, 12, 5, 10, 1, 2, 0, ZoneOffset.ofHours(-12))
@@ -435,7 +435,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-01T10:01:02.432+14:00"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=OffsetDateTime.of(2022, 12, 1, 10, 1, 2, 432000000, ZoneOffset.ofHours(14))
@@ -452,7 +452,7 @@ public class PrimitiveTypeValidationTest {
         timestampValidatorEntityPayload = assertDoesNotThrow(
                 () -> dao.create(timestampValidatorEntityEClass,
                         Payload.map("timestampAttr", "2022-12-05T10:01:02.432-12:00"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                        DAO.QueryCustomizer.builder().build()
                 )
         );
         simpleDateTime=OffsetDateTime.of(2022, 12, 5, 10, 1, 2, 432000000, ZoneOffset.ofHours(-12))

@@ -234,21 +234,21 @@ public class TwoWayAssociationAlongWithCompositionTest {
 
         UUID myCompanyId = runtimeFixture.getDao()
                 .create(mappedCompanyClass, Payload.map("name", "MyCompany"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Company created: [id={}, name={}]", myCompanyId, "MyCompany");
 
         UUID bankAccountId = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
                         Payload.map("accountNumber", "99999999"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccountId, "99999999");
 
         UUID bankAccount2Id = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
                         Payload.map("accountNumber", "00000000"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccount2Id, "00000000");
 
@@ -263,7 +263,7 @@ public class TwoWayAssociationAlongWithCompositionTest {
         Payload companyPayload = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload.remove("mainBankAccount");
         companyPayload.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccountId));
-        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload, DAO.QueryCustomizer.builder().build());
 
         check(runtimeFixture,
                 bankAccountClass, companyReference, mainBankAccountReference,
@@ -276,7 +276,7 @@ public class TwoWayAssociationAlongWithCompositionTest {
         Payload companyPayload2 = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload2.remove("mainBankAccount");
         companyPayload2.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccount2Id));
-        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload2, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload2, DAO.QueryCustomizer.builder().build());
 
         check(runtimeFixture,
                 bankAccountClass, companyReference, mainBankAccountReference,

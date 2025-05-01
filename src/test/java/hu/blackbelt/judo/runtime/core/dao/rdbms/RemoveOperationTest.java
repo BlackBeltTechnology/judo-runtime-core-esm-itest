@@ -119,21 +119,21 @@ public class RemoveOperationTest {
 
         // init
         final UUID entityBaseEClassID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseEClassID);
 
         final UUID entityA1EClassID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityAEClass.getName(), entityA1EClassID);
 
         final UUID entityA2EClassID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -169,21 +169,21 @@ public class RemoveOperationTest {
 
         // init
         final UUID entityBaseEClassID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseEClassID);
 
         final UUID entityA1EClassID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityAEClass.getName(), entityA1EClassID);
 
         final UUID entityA2EClassID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

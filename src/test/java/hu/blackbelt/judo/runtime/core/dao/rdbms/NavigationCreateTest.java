@@ -134,14 +134,14 @@ public class NavigationCreateTest {
         final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQ_NAME).orElseThrow();
 
         final UUID entityBaseID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseID);
 
         final UUID entityA1ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -155,7 +155,7 @@ public class NavigationCreateTest {
 
         if(relationKind.equals(ASSOCIATION)) {
             assertDoesNotThrow(
-                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                             .mask(Collections.emptyMap())
                             .build()),
                     String.format("Creating another instance of \"%s\" should not cause IllegalArgumentException exception" +
@@ -170,7 +170,7 @@ public class NavigationCreateTest {
                     not(ImmutableSet.of(entityA1ID)));
         } else if (relationKind.equals(COMPOSITION)){
             assertThrows(IllegalArgumentException.class,
-                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                             .mask(Collections.emptyMap())
                             .build()),
                     String.format("Creating another instance of \"%s\" should cause IllegalArgumentException exception" +
@@ -250,14 +250,14 @@ public class NavigationCreateTest {
         final EReference transferEntityAEReference = runtimeFixture.getAsmUtils().resolveReference(TRANSFER_RELATION_FQ_NAME).orElseThrow();
 
         final UUID transferEntityBaseID = runtimeFixture.getDao()
-                .create(transferEntityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(transferEntityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", transferEntityBaseEClass.getName(), transferEntityBaseID);
 
         final UUID transferEntityAID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(transferEntityBaseID, transferEntityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .createNavigationInstanceAt(transferEntityBaseID, transferEntityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());

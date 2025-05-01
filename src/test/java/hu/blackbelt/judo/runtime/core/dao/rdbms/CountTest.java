@@ -311,7 +311,7 @@ public class CountTest {
         final EClass aDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_DTO).orElseThrow();
         final EClass aAdditionDto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + A_ADDITION_DTO).orElseThrow();
 
-        final Payload saved = runtimeFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload saved = runtimeFixture.getDao().create(aDto, a1, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved: {}", saved);
