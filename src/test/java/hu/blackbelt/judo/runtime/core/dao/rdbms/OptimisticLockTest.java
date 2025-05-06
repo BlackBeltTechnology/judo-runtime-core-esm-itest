@@ -22,9 +22,9 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
-import hu.blackbelt.judo.meta.esm.structure.EntityType;
-import hu.blackbelt.judo.meta.esm.structure.MemberType;
+import hu.blackbelt.judo.meta.esm.structure.*;
 import hu.blackbelt.judo.meta.esm.type.BooleanType;
+import hu.blackbelt.judo.meta.esm.type.EnumerationType;
 import hu.blackbelt.judo.meta.esm.type.NumericType;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
@@ -59,6 +59,8 @@ public class OptimisticLockTest {
 
     public static final String MODEL_NAME = "M";
     public static final String NAME = "name";
+    public static final String GENDER = "gender";
+    public static final String GENDERDERIVED = "genderDerived";
     public static final String CLASS = "class";
 
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
@@ -78,27 +80,61 @@ public class OptimisticLockTest {
         final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
         final BooleanType booleanType = newBooleanTypeBuilder().withName("Boolean").build();
 
+        final EnumerationType genderType = newEnumerationTypeBuilder().withName("Gender").withMembers(
+                newEnumerationMemberBuilder().withName("MALE").withOrdinal(0).build(),
+                newEnumerationMemberBuilder().withName("FEMALE").withOrdinal(1).build()
+        ).build();
+
+        final DataMember name = newDataMemberBuilder()
+                .withName(NAME)
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        final DataMember gender = newDataMemberBuilder()
+                .withName(GENDER)
+                .withDataType(genderType)
+                .withMemberType(MemberType.STORED)
+                .withDefaultExpression("0")
+                .build();
+
         final EntityType person = newEntityTypeBuilder()
                 .withName("Person")
-                .withAttributes(newDataMemberBuilder()
-                        .withName(NAME)
-                        .withDataType(stringType)
-                        .withMemberType(MemberType.STORED)
-                        .build())
+                .withAttributes(name)
+                .withAttributes(gender)
                 .build();
         useEntityType(person)
                 .withMapping(newMappingBuilder().withTarget(person).build())
                 .build();
 
+        final TransferObjectType personTransfer = newTransferObjectTypeBuilder()
+                .withMapping(newMappingBuilder().withTarget(person).build())
+                .withName("PersonTransfer")
+                .withAttributes(newDataMemberBuilder()
+                        .withName(NAME)
+                        .withMemberType(MemberType.MAPPED)
+                        .withDataType(stringType)
+                        .withBinding(name)
+                        .build())
+                .withAttributes(newDataMemberBuilder()
+                        .withName(GENDERDERIVED)
+                        .withMemberType(MemberType.DERIVED)
+                        .withDataType(genderType)
+                        .withGetterExpression("(self.gender)")
+                        .build())
+                .build();
+
+
         final Model model = newModelBuilder()
                 .withName(getModelName())
-                .withElements(stringType, integerType, booleanType, person)
+                .withElements(stringType, integerType, booleanType, genderType, person, personTransfer)
                 .build();
 
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
+        final EClass personTransferType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".PersonTransfer").orElseThrow();
         final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final LocalDateTime ts1 = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
@@ -144,20 +180,145 @@ public class OptimisticLockTest {
         assertThat(p3.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
         assertTrue((ts3.isBefore(updatedTs3) || ts3.isEqual(updatedTs3)) && (ts4.isAfter(updatedTs3) || ts4.isEqual(updatedTs3)));
 
+
+        final Payload p4 = runtimeFixture.getDao().update(personType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), p1Id,
+                NAME, "Gipsz Jakab",
+                GENDER, 1,
+                StatementExecutor.ENTITY_VERSION_MAP_KEY, 3
+        ), null);
+        final LocalDateTime ts5 = LocalDateTime.now();
+
+        log.debug("Person #4: {}", p4);
+        final LocalDateTime updatedTs4 = p4.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        assertThat(p4.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(4));
+        assertThat(p4.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertThat(p4.getAs(Integer.class, GENDER), equalTo(1));
+        assertTrue((ts4.isBefore(updatedTs4) || ts4.isEqual(updatedTs4)) && (ts5.isAfter(updatedTs4) || ts5.isEqual(updatedTs4)));
+
         // test update with invalid version
         assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().update(personType, Payload.map(
                 runtimeFixture.getIdProvider().getName(), p1Id,
                 NAME, "Teszt Elek",
                 StatementExecutor.ENTITY_VERSION_MAP_KEY, 2
         ), null));
+        final LocalDateTime ts6 = LocalDateTime.now();
 
         // ensure update is not executed
-        final Payload p4 = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
-        log.debug("Person #4: {}", p4);
-        final LocalDateTime updatedTs4 = p4.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
-        assertThat(p4.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
-        assertThat(p4.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
-        assertTrue((ts3.isBefore(updatedTs4) || ts3.isEqual(updatedTs4)) && (ts4.isAfter(updatedTs4) || ts4.isEqual(updatedTs4)));
+        final Payload p5 = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
+        log.debug("Person #5: {}", p5);
+        final LocalDateTime updatedTs5 = p5.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        assertThat(p5.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(4));
+        assertThat(p5.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertTrue((ts4.isBefore(updatedTs5) || ts4.isEqual(updatedTs5)) && (ts5.isAfter(updatedTs5) || ts5.isEqual(updatedTs5)));
+
+        final LocalDateTime transferts1 = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+
+        final Payload transferp1 = runtimeFixture.getDao().create(personTransferType, Payload.map(
+                NAME, "Gipsz Jakab"
+        ), null);
+        final LocalDateTime transferts2 = LocalDateTime.now();
+
+        log.debug("Person #1: {}", transferp1);
+        final UUID transferp1Id = idExtractor.apply(transferp1);
+        final LocalDateTime transfercreatedTs1 = transferp1.getAs(LocalDateTime.class, StatementExecutor.ENTITY_CREATE_TIMESTAMP_MAP_KEY);
+
+        assertThat(transferp1.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
+        assertThat(transferp1.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertThat(transferp1.getAs(Integer.class, GENDERDERIVED), equalTo(0));
+        assertTrue((transferts1.isBefore(transfercreatedTs1) || transferts1.isEqual(transfercreatedTs1)) && (transferts2.isAfter(transfercreatedTs1) || transferts2.isEqual(transfercreatedTs1)));
+
+        final Payload p1Entity = runtimeFixture.getDao().getByIdentifier(personType, transferp1Id).orElseThrow();
+        assertThat(p1Entity.getAs(Integer.class, GENDER), equalTo(0));
+        assertThat(p1Entity.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertThat(p1Entity.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
+
+        // test update without version
+        final Payload transferp2 = runtimeFixture.getDao().update(personTransferType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), transferp1Id,
+                NAME, "Teszt Elek"
+        ), null);
+        final LocalDateTime transferts3 = LocalDateTime.now();
+
+        log.debug("Person #2: {}", transferp2);
+        final LocalDateTime transferupdatedTs2 = transferp2.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+
+        assertThat(transferp2.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(2));
+        assertThat(transferp2.getAs(String.class, NAME), equalTo("Teszt Elek"));
+        assertThat(transferp2.getAs(Integer.class, GENDERDERIVED), equalTo(0));
+        assertTrue((transferts2.isBefore(transferupdatedTs2) || transferts2.isEqual(transferupdatedTs2)) && (transferts3.isAfter(transferupdatedTs2) || transferts3.isEqual(transferupdatedTs2)));
+
+        final Payload p2Entity = runtimeFixture.getDao().getByIdentifier(personType, transferp1Id).orElseThrow();
+        assertThat(p2Entity.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(2));
+        assertThat(p2Entity.getAs(String.class, NAME), equalTo("Teszt Elek"));
+
+        // test update with valid version
+        final Payload transferp3 = runtimeFixture.getDao().update(personTransferType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), transferp1Id,
+                NAME, "Gipsz Jakab",
+                StatementExecutor.ENTITY_VERSION_MAP_KEY, 2
+        ), null);
+        final LocalDateTime transferts4 = LocalDateTime.now();
+
+        log.debug("Person #3: {}", transferp3);
+        final LocalDateTime transferupdatedTs3 = transferp3.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+
+        assertThat(transferp3.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
+        assertThat(transferp3.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertTrue((transferts3.isBefore(transferupdatedTs3) || transferts3.isEqual(transferupdatedTs3)) && (transferts4.isAfter(transferupdatedTs3) || transferts4.isEqual(transferupdatedTs3)));
+
+        final Payload p3Entity = runtimeFixture.getDao().getByIdentifier(personType, transferp1Id).orElseThrow();
+        assertThat(p3Entity.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(3));
+        assertThat(p3Entity.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+
+        final Payload transferp4 = runtimeFixture.getDao().update(personTransferType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), transferp1Id,
+                NAME, "Teszt Elek",
+                StatementExecutor.ENTITY_VERSION_MAP_KEY, 3
+        ), null);
+        final LocalDateTime transferts5 = LocalDateTime.now();
+
+        log.debug("Person #4: {}", transferp4);
+        final LocalDateTime transferupdatedTs4 = transferp4.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        assertThat(transferp4.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(4));
+        assertThat(transferp4.getAs(String.class, NAME), equalTo("Teszt Elek"));
+
+        final Payload p4Entity = runtimeFixture.getDao().getByIdentifier(personType, transferp1Id).orElseThrow();
+        assertThat(p4Entity.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(4));
+        assertThat(p4Entity.getAs(String.class, NAME), equalTo("Teszt Elek"));
+
+        // test update with invalid version
+        assertThrows(IllegalArgumentException.class, () -> runtimeFixture.getDao().update(personTransferType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), transferp1Id,
+                NAME, "Elek Teszt",
+                StatementExecutor.ENTITY_VERSION_MAP_KEY, 2
+        ), null));
+        final LocalDateTime transferts6 = LocalDateTime.now();
+
+        // ensure update is not executed
+        final Payload transferp5 = runtimeFixture.getDao().getByIdentifier(personTransferType, transferp1Id).orElseThrow();
+        log.debug("Person #5: {}", transferp5);
+        final LocalDateTime transferupdatedTs5 = transferp5.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
+        assertThat(transferp5.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(4));
+        assertThat(transferp5.getAs(String.class, NAME), equalTo("Teszt Elek"));
+        assertTrue((transferts4.isBefore(transferupdatedTs5) || transferts4.isEqual(transferupdatedTs5)) && (transferts5.isAfter(transferupdatedTs5) || transferts5.isEqual(transferupdatedTs5)));
+
+
+        runtimeFixture.getDao().update(personType, Payload.map(
+                runtimeFixture.getIdProvider().getName(), transferp1Id,
+                NAME, "Gipsz Jakab",
+                GENDER, 1
+        ), null);
+
+        final Payload t5AfterEntityUpdate = runtimeFixture.getDao().getByIdentifier(personTransferType, transferp1Id).orElseThrow();
+        assertThat(t5AfterEntityUpdate.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(5));
+        assertThat(t5AfterEntityUpdate.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+        assertThat(t5AfterEntityUpdate.getAs(Integer.class, GENDERDERIVED), equalTo(1));
+
+        final Payload p5AfterEntityUpdate = runtimeFixture.getDao().getByIdentifier(personType, transferp1Id).orElseThrow();
+        assertThat(p5AfterEntityUpdate.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(5));
+        assertThat(p5AfterEntityUpdate.getAs(String.class, NAME), equalTo("Gipsz Jakab"));
+
     }
 
     @Test
