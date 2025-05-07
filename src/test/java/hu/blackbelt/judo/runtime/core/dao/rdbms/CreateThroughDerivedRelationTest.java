@@ -46,6 +46,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.transaction.TransactionStatus;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -130,7 +131,7 @@ public class CreateThroughDerivedRelationTest {
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
         final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(DTO_PACKAGE + ".Base#a").orElseThrow();
 
-        final UUID entityBaseID = runtimeFixture.getDao()
+        final Serializable entityBaseID = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
@@ -145,7 +146,7 @@ public class CreateThroughDerivedRelationTest {
         assertEquals(runtimeFixture.getDao().getAllOf(entityAEClass).size(), 0);
 
         transactionStatus = runtimeFixture.beginTransaction();
-        final UUID entityAID = runtimeFixture.getDao()
+        final Serializable entityAID = runtimeFixture.getDao()
                 .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.map("number", 100), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
@@ -163,8 +164,8 @@ public class CreateThroughDerivedRelationTest {
         assertEquals(runtimeFixture.getDao().getAllOf(entityAEClass).size(), 1);
     }
 
-    private void checkEReferenceContentOf(JudoRuntimeFixture runtimeFixture, EClass entityBaseEClass, UUID entityBaseID, Set<UUID> expectedEntityAID) {
-        final Set<UUID> actualEntityAIDs = runtimeFixture.getDao()
+    private void checkEReferenceContentOf(JudoRuntimeFixture runtimeFixture, EClass entityBaseEClass, Serializable entityBaseID, Set<Serializable> expectedEntityAID) {
+        final Set<Serializable> actualEntityAIDs = runtimeFixture.getDao()
                 .getByIdentifier(entityBaseEClass, entityBaseID)
                 .orElseThrow(() -> new RuntimeException(entityBaseEClass.getName() + " with id: " + entityBaseID + " does not exist"))
                 .getAsCollectionPayload("a").stream()

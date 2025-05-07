@@ -51,6 +51,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.springframework.jdbc.core.namedparam.MapSqlParameterSource;
 import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.concurrent.ConcurrentHashMap;
 
@@ -370,11 +371,11 @@ public class RecursiveCompositionTest {
         final long modelCreated = System.currentTimeMillis();
         log.debug("Instance collector created in {} ms:", (modelCreated - startTs));
         @SuppressWarnings("unchecked")
-        final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(x, Collections.singleton(ids.get(X1)));
+        final Map<Serializable, InstanceGraph> graphs = instanceCollector.collectGraph(x, Collections.singleton(ids.get(X1)));
         final long endTs = System.currentTimeMillis();
         log.debug("Graphs returned in {} ms:\n{}", (endTs - modelCreated), graphs);
 
-        final Optional<InstanceGraph<UUID>> resultX1 = Optional.ofNullable(graphs.get(ids.get(X1)));
+        final Optional<InstanceGraph> resultX1 = Optional.ofNullable(graphs.get(ids.get(X1)));
         assertTrue(resultX1.isPresent());
         assertEquals(resultX1.orElseThrow().getId(), ids.get(X1));
 
@@ -384,19 +385,19 @@ public class RecursiveCompositionTest {
         assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX)).count(), 1);
         assertEquals(resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX)).count(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+        final Optional<InstanceGraph> resultX2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
                 .filter(c -> ids.get(X2).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX6 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+        final Optional<InstanceGraph> resultX6 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
                 .filter(c -> ids.get(X6).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY1 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+        final Optional<InstanceGraph> resultY1 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
                 .filter(c -> ids.get(Y1).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY2 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y2).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY3 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY3 = resultX1.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y3).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX2.isPresent());
@@ -411,13 +412,13 @@ public class RecursiveCompositionTest {
         assertEquals(resultY2.orElseThrow().getContainments().size(), 0);
         assertEquals(resultY3.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX3 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+        final Optional<InstanceGraph> resultX3 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
                 .filter(c -> ids.get(X3).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX4 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+        final Optional<InstanceGraph> resultX4 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
                 .filter(c -> ids.get(X4).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX5 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+        final Optional<InstanceGraph> resultX5 = resultX2.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
                 .filter(c -> ids.get(X5).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX3.isPresent());
@@ -428,24 +429,24 @@ public class RecursiveCompositionTest {
         assertEquals(resultX4.orElseThrow().getContainments().size(), 1);
         assertEquals(resultX5.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultY4 = resultX4.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+        final Optional<InstanceGraph> resultY4 = resultX4.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
                 .filter(c -> ids.get(Y4).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY4.isPresent());
 
         assertEquals(resultY4.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX7 = resultX6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
+        final Optional<InstanceGraph> resultX7 = resultX6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfX))
                 .filter(c -> ids.get(X7).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX7.isPresent());
 
         assertEquals(resultX7.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX8 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+        final Optional<InstanceGraph> resultX8 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
                 .filter(c -> ids.get(X8).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX9 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
+        final Optional<InstanceGraph> resultX9 = resultX7.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfX))
                 .filter(c -> ids.get(X9).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX8.isPresent());
@@ -454,10 +455,10 @@ public class RecursiveCompositionTest {
         assertEquals(resultX8.orElseThrow().getContainments().size(), 0);
         assertEquals(resultX9.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultY5 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY5 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y5).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY6 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY6 = resultX9.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y6).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY5.isPresent());
@@ -466,17 +467,17 @@ public class RecursiveCompositionTest {
         assertEquals(resultY5.orElseThrow().getContainments().size(), 1);
         assertEquals(resultY6.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultX10 = resultY5.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
+        final Optional<InstanceGraph> resultX10 = resultY5.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
                 .filter(c -> ids.get(X10).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX10.isPresent());
 
         assertEquals(resultX10.orElseThrow().getContainments().size(), 2);
 
-        final Optional<InstanceGraph<UUID>> resultY7 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY7 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y7).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultY8 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
+        final Optional<InstanceGraph> resultY8 = resultX10.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), ysOfX))
                 .filter(c -> ids.get(Y8).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY7.isPresent());
@@ -485,17 +486,17 @@ public class RecursiveCompositionTest {
         assertEquals(resultY7.orElseThrow().getContainments().size(), 0);
         assertEquals(resultY8.orElseThrow().getContainments().size(), 1);
 
-        final Optional<InstanceGraph<UUID>> resultX13 = resultY8.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
+        final Optional<InstanceGraph> resultX13 = resultY8.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xOfY))
                 .filter(c -> ids.get(X13).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX13.isPresent());
 
         assertEquals(resultX13.orElseThrow().getContainments().size(), 0);
 
-        final Optional<InstanceGraph<UUID>> resultX11 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
+        final Optional<InstanceGraph> resultX11 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
                 .filter(c -> ids.get(X11).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
-        final Optional<InstanceGraph<UUID>> resultX12 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
+        final Optional<InstanceGraph> resultX12 = resultY6.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), xsOfY))
                 .filter(c -> ids.get(X12).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultX11.isPresent());
@@ -504,7 +505,7 @@ public class RecursiveCompositionTest {
         assertEquals(resultX11.orElseThrow().getContainments().size(), 0);
         assertEquals(resultX12.orElseThrow().getContainments().size(), 1);
 
-        final Optional<InstanceGraph<UUID>> resultY9 = resultX12.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
+        final Optional<InstanceGraph> resultY9 = resultX12.orElseThrow().getContainments().stream().filter(c -> AsmUtils.equals(c.getReference(), yOfX))
                 .filter(c -> ids.get(Y9).equals(c.getReferencedElement().getId())).map(InstanceReference::getReferencedElement)
                 .findAny();
         assertTrue(resultY9.isPresent());

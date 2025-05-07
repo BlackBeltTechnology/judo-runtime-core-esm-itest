@@ -39,6 +39,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
+import java.io.Serializable;
 import java.lang.Class;
 import java.util.*;
 
@@ -239,7 +240,7 @@ public class MaskTest {
         e1.getAsCollectionPayload("manyContainment").stream().forEach(p -> p.remove("__$created"));
 
         @SuppressWarnings("unused")
-        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .build());
@@ -369,46 +370,46 @@ public class MaskTest {
         EReference cToCReference = runtimeFixture.getAsmReferenceOf(cClass, "cs").orElseThrow();
 
         DAO dao = runtimeFixture.getDao();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         /////////////////////////////////////////
         // OPERATIONS AND ASSERTS
-        UUID aId = dao.create(aClass, Payload.map(
+        Serializable aId = dao.create(aClass, Payload.map(
                 "name", "a"
         ), null).getAs(idType, idName);
 
-        UUID bId = dao.createNavigationInstanceAt(aId, aToBReference, Payload.map(
+        Serializable bId = dao.createNavigationInstanceAt(aId, aToBReference, Payload.map(
                 "name", "b"
         ), null).getAs(idType, idName);
-        UUID c1I = dao.createNavigationInstanceAt(aId, aToCReference, Payload.map(
+        Serializable c1I = dao.createNavigationInstanceAt(aId, aToCReference, Payload.map(
                 "name", "c_1"
         ), null).getAs(idType, idName);
-        UUID c11Id = dao.createNavigationInstanceAt(c1I, cToCReference, Payload.map(
+        Serializable c11Id = dao.createNavigationInstanceAt(c1I, cToCReference, Payload.map(
                 "name", "c_1_1"
         ), null).getAs(idType, idName);
 
-        UUID c2Id = dao.createNavigationInstanceAt(bId, bToCReference, Payload.map(
+        Serializable c2Id = dao.createNavigationInstanceAt(bId, bToCReference, Payload.map(
                 "name", "c_2"
         ), null).getAs(idType, idName);
 
-        UUID c21Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c21Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_1"
         ), null).getAs(idType, idName);
-        UUID c22Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c22Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_2"
         ), null).getAs(idType, idName);
-        UUID c23Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c23Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_3"
         ), null).getAs(idType, idName);
 
-        UUID c211Id = dao.createNavigationInstanceAt(c21Id, cToCReference, Payload.map(
+        Serializable c211Id = dao.createNavigationInstanceAt(c21Id, cToCReference, Payload.map(
                 "name", "c_2_1_1"
         ), null).getAs(idType, idName);
-        UUID c221Id = dao.createNavigationInstanceAt(c22Id, cToCReference, Payload.map(
+        Serializable c221Id = dao.createNavigationInstanceAt(c22Id, cToCReference, Payload.map(
                 "name", "c_2_2_1"
         ), null).getAs(idType, idName);
-        UUID c231Id = dao.createNavigationInstanceAt(c23Id, cToCReference, Payload.map(
+        Serializable c231Id = dao.createNavigationInstanceAt(c23Id, cToCReference, Payload.map(
                 "name", "c_2_3_1"
         ), null).getAs(idType, idName);
 

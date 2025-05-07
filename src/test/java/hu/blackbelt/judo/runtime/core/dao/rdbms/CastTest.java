@@ -47,6 +47,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.transaction.TransactionStatus;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -306,7 +307,7 @@ public class CastTest {
         WILLIAMS, ANJOU, BOSC
     }
 
-    private UUID createApple(final AppleVariety appleVariety) {
+    private Serializable createApple(final AppleVariety appleVariety) {
         final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
 
         final Payload apple = runtimeFixture.getDao().create(appleType, map(
@@ -318,7 +319,7 @@ public class CastTest {
                         .build()
         );
 
-        final UUID appleId = apple.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable appleId = apple.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Apple {} created with ID: {}", appleVariety, appleId);
 
@@ -330,7 +331,7 @@ public class CastTest {
         return appleId;
     }
 
-    private UUID createPear(final PearVariety pearVariety) {
+    private Serializable createPear(final PearVariety pearVariety) {
         final EClass pearType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Pear").orElseThrow();
 
         final Payload pear = runtimeFixture.getDao().create(pearType, map(
@@ -342,7 +343,7 @@ public class CastTest {
                         .build()
         );
 
-        final UUID pearId = pear.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable pearId = pear.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Pear {} created with ID: {}", pearVariety, pearId);
 
@@ -378,8 +379,8 @@ public class CastTest {
         final EReference allWilliamsPearRelation = storeType.getEAllReferences().stream().filter(r -> "allWilliamsPears".equals(r.getName())).findAny().orElseThrow();
         final EReference pinkLadyApplesRelation = storeType.getEAllReferences().stream().filter(r -> "pinkLadyApples".equals(r.getName())).findAny().orElseThrow();
 
-        final Multimap<AppleVariety, UUID> applesByVarieties = HashMultimap.create();
-        final Multimap<PearVariety, UUID> pearsByVarieties = HashMultimap.create();
+        final Multimap<AppleVariety, Serializable> applesByVarieties = HashMultimap.create();
+        final Multimap<PearVariety, Serializable> pearsByVarieties = HashMultimap.create();
 
         numberOfApplesByVarieties.forEach((variety, count) -> {
             for (int i = 0; i < count; i++) {
@@ -451,7 +452,7 @@ public class CastTest {
                         .build()
         );
 
-        final UUID newPinkLadyAppleId = newPinkLadyApple.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable newPinkLadyAppleId = newPinkLadyApple.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("New Pink Lady Apple created with ID: {}", newPinkLadyAppleId);
         applesByVarieties.put(AppleVariety.PINK_LADY, newPinkLadyAppleId);
 

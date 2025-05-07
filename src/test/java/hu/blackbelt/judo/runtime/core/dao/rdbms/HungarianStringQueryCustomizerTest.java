@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -90,7 +91,7 @@ public class HungarianStringQueryCustomizerTest {
                 RELATION_TARGET_REFERENCE_NAME, names.stream().map(n -> map(RELATION_TARGET_ATTRIBUTE_NAME, n)).collect(Collectors.toList())
         ), DAO.QueryCustomizer.builder().build());
 
-        UUID testerID = testerPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable testerID = testerPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(testerEClass, RELATION_TARGET_REFERENCE_NAME).orElseThrow();
         EAttribute nameEAttribute = runtimeFixture.getAsmAttributeOf(relationTargetEClass, RELATION_TARGET_ATTRIBUTE_NAME).orElseThrow();
 

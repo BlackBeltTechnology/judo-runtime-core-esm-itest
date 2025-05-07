@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
@@ -160,7 +161,7 @@ public class AggregatedFilterTest {
         final Payload customer = runtimeFixture.getDao().create(customerType, empty(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID customerId = customer.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable customerId = customer.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final Payload order1 = runtimeFixture.getDao().create(orderType, map(
                 "items", Arrays.asList(map(
                         "product", "P1",
@@ -172,7 +173,7 @@ public class AggregatedFilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID order1Id = order1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable order1Id = order1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final Payload order2 = runtimeFixture.getDao().create(orderType, map(
                 "items", Arrays.asList(map(
                         "product", "P3",
@@ -181,7 +182,7 @@ public class AggregatedFilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID order2Id = order2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable order2Id = order2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         runtimeFixture.getDao().addReferences(ordersOfCustomer, customerId, Arrays.asList(order1Id, order2Id));
 

@@ -53,6 +53,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -761,7 +762,7 @@ public class TemporalOperationTest {
         final EClass dto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + TESTER_DTO).orElseThrow();
 
         final Payload saved = testFixture.getDao().create(dto, payload, null);
-        final UUID id = saved.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
+        final Serializable id = saved.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
 
         log.debug("Saved entity: {}", saved.entrySet().stream().map(e -> "\n  - " + e.getKey() + ": " + e.getValue()).collect(Collectors.joining()));
         assertEquals(date, saved.getAs(LocalDate.class, DATE));

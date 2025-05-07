@@ -39,6 +39,8 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+
+import java.io.Serializable;
 import java.lang.Class;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
@@ -93,7 +95,7 @@ public class PrimitiveTypeValidationTest {
 
         DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
@@ -156,7 +158,7 @@ public class PrimitiveTypeValidationTest {
 
         DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
@@ -225,7 +227,7 @@ public class PrimitiveTypeValidationTest {
 
         DAO dao = runtimeFixture.getDao();
         PayloadValidator payloadValidator = runtimeFixture.getPayloadValidator();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         final java.util.Map<String, Object> validationContext = new java.util.TreeMap<>();
@@ -328,7 +330,7 @@ public class PrimitiveTypeValidationTest {
         EClass timestampValidatorEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimestampValidatorEntity").orElseThrow();
 
         DAO dao = runtimeFixture.getDao();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         Payload timestampValidatorEntityPayload;

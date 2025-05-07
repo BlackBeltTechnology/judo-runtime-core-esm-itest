@@ -48,6 +48,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.security.Principal;
 import java.util.*;
 import java.util.function.BiFunction;
@@ -320,15 +321,15 @@ public class ActorTest {
         return model;
     }
 
-    private static UUID a1Id;
-    private static UUID a2Id;
-    private static UUID a3Id;
-    private static UUID user1Id;
-    private static UUID user2Id;
+    private static Serializable a1Id;
+    private static Serializable a2Id;
+    private static Serializable a3Id;
+    private static Serializable user1Id;
+    private static Serializable user2Id;
 
-    private static Collection<UUID> allAs;
-    private static Collection<UUID> xAs;
-    private static Collection<UUID> myAs;
+    private static Collection<Serializable> allAs;
+    private static Collection<Serializable> xAs;
+    private static Collection<Serializable> myAs;
 
     @BeforeAll
     public static void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
@@ -372,7 +373,7 @@ public class ActorTest {
         myAs = ImmutableSet.of(a1Id);
     }
 
-    private static final BiFunction<Collection<Payload>, IdentifierProvider<UUID>, Set<UUID>> EXTRACT_IDS =
+    private static final BiFunction<Collection<Payload>, IdentifierProvider, Set<Serializable>> EXTRACT_IDS =
             (payloadList, identifierProvider) -> payloadList.stream()
                     .map(p -> p.getAs(identifierProvider.getType(), identifierProvider.getName()))
                     .collect(Collectors.toSet());
@@ -446,7 +447,7 @@ public class ActorTest {
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithoutPrincipalType), "XAs", null), runtimeFixture.getIdProvider()), equalTo(xAs));
     }
 
-    private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, UUID id) {
+    private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, Serializable id) {
         final Payload actor = runtimeFixture.getDao().getByIdentifier(actorType, id).orElseThrow();
 
         return JudoPrincipal.builder().name(actor.getAs(String.class, EMAIL))

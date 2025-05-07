@@ -37,6 +37,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
@@ -429,7 +430,7 @@ public class StatisticalTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID product1Id = product1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable product1Id = product1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload product2 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product2",
@@ -437,7 +438,7 @@ public class StatisticalTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID product2Id = product2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable product2Id = product2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload product3 = runtimeFixture.getDao().create(productType, Payload.map(
                 "name", "Product3",
@@ -445,7 +446,7 @@ public class StatisticalTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID product3Id = product3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable product3Id = product3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Saved products: {}", Arrays.asList(product1Id, product2Id, product3Id));
 
         final Payload order1 = runtimeFixture.getDao().create(orderType, Payload.map(

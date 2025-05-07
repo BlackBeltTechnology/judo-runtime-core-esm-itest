@@ -50,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
@@ -69,7 +70,7 @@ public class ParameterizedOperationTest {
     public static final String MODEL_NAME = "M";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
 
-    private Class<UUID> idProviderClass;
+    private Class<? extends Serializable> idProviderClass;
     private String idProviderName;
 
     @BeforeEach
@@ -143,7 +144,7 @@ public class ParameterizedOperationTest {
         final Payload aInstance =
                 runtimeFixture.getDao().create(aEClass, Payload.map("required", 999), DAO.QueryCustomizer.builder().build());
         log.debug("Instance of A (entity) created:\n" + aInstance);
-        final UUID aID = aInstance.getAs(idProviderClass, idProviderName);
+        final Serializable aID = aInstance.getAs(idProviderClass, idProviderName);
 
         final Payload operationCalledWithInstance = runtimeFixture.getOperationImplementations()
                 .get("increase_non_required_parameter")

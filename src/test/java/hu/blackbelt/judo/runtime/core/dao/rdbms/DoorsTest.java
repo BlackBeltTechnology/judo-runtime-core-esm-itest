@@ -41,6 +41,7 @@ import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -203,7 +204,7 @@ public class DoorsTest {
                 "email", "test@employee",
                 "positions", Arrays.asList(p1, p2)
         ), null);
-        final UUID testEmployeeId = testEmployee.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable testEmployeeId = testEmployee.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Set<Payload> set1 = new HashSet<>(runtimeFixture.getDao().getNavigationResultAt(testEmployeeId, rangeOfDivisionsOfEmployee));
         final Set<Payload> set2 = new HashSet<>(runtimeFixture.getDao().searchNavigationResultAt(testEmployeeId, rangeOfDivisionsOfEmployee, DAO.QueryCustomizer.builder()

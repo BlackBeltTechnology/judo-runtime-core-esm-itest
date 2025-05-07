@@ -43,6 +43,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
@@ -282,8 +283,8 @@ public class CountTest {
         final Payload saved1 = runtimeFixture.getDao().create(aDto, a1, null);
         final Payload saved2 = runtimeFixture.getDao().create(aDto, a2, null);
 
-        final UUID id1 = saved1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final UUID id2 = saved2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable id1 = saved1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable id2 = saved2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Entity #1: {}", saved1);
         log.debug("Entity #2: {}", saved2);
@@ -315,7 +316,7 @@ public class CountTest {
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved: {}", saved);
-        final UUID id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload loaded = runtimeFixture.getDao().getByIdentifier(aAdditionDto, id).orElseThrow();
         log.debug("Loaded: {}", loaded);

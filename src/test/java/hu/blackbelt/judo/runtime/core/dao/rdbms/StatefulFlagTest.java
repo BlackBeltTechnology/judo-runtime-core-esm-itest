@@ -38,6 +38,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
@@ -118,13 +119,13 @@ public class StatefulFlagTest {
         final EReference singleOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "single".equals(r.getName())).findAny().orElseThrow();
         final EReference manyOfReferrerReference = referrerType.getEAllReferences().stream().filter(r -> "many".equals(r.getName())).findAny().orElseThrow();
 
-        final UUID referenced1Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.builder()
+        final Serializable referenced1Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final UUID referenced2Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.builder()
+        final Serializable referenced2Id = runtimeFixture.getDao().create(referencedType, empty(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final UUID referrerId = runtimeFixture.getDao().create(referrerType, empty(), DAO.QueryCustomizer.builder()
+        final Serializable referrerId = runtimeFixture.getDao().create(referrerType, empty(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         runtimeFixture.getDao().setReference(singleOfReferrerReference, referrerId, Collections.singleton(referenced1Id));

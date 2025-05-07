@@ -45,6 +45,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.math.BigDecimal;
 import java.math.BigInteger;
 import java.time.*;
@@ -271,7 +272,7 @@ public class ParameterizedQueryTest {
         final EReference motherReference = personType.getEAllReferences().stream().filter(r -> "mother".equals(r.getName())).findAny().orElseThrow();
         final EReference fatherReference = personType.getEAllReferences().stream().filter(r -> "father".equals(r.getName())).findAny().orElseThrow();
 
-        final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Function<Payload, Serializable> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload exam1 = runtimeFixture.getDao().create(examType, Payload.map(
                 "name", "Oracle Certified Professional, Java SE 11 Developer",
@@ -291,7 +292,7 @@ public class ParameterizedQueryTest {
                 "city", "Budapest",
                 "exams", Arrays.asList(exam1, exam2)
         ), null);
-        final UUID p1Id = idExtractor.apply(p1);
+        final Serializable p1Id = idExtractor.apply(p1);
         assertThat(p1.get("overage"), nullValue());
 
         final Optional<Boolean> p1Overage = runtimeFixture.getDao().search(personType, DAO.QueryCustomizer.builder()
@@ -321,7 +322,7 @@ public class ParameterizedQueryTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p2Id = idExtractor.apply(p2);
+        final Serializable p2Id = idExtractor.apply(p2);
         final Boolean p2Overage = runtimeFixture.getDao().search(personType, DAO.QueryCustomizer.builder()
                         .instanceIds(Collections.singleton(p2Id))
                         .parameters(Collections.singletonMap("age", 21))
@@ -336,7 +337,7 @@ public class ParameterizedQueryTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p3Id = idExtractor.apply(p3);
+        final Serializable p3Id = idExtractor.apply(p3);
         final Payload p4 = runtimeFixture.getDao().create(personType, Payload.map(
                 "name", "Kiss Péter",
                 "age", 56,
@@ -344,7 +345,7 @@ public class ParameterizedQueryTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p4Id = idExtractor.apply(p4);
+        final Serializable p4Id = idExtractor.apply(p4);
 
         runtimeFixture.getDao().setReference(motherReference, p1Id, ImmutableSet.of(p3Id));
         runtimeFixture.getDao().setReference(fatherReference, p1Id, ImmutableSet.of(p4Id));
@@ -354,7 +355,7 @@ public class ParameterizedQueryTest {
                 .parameters(ImmutableMap.of(
                         "age", 18
                 )).build());
-        final Set<UUID> over18Ids = over18.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> over18Ids = over18.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(over18Ids, equalTo(ImmutableSet.of(p1Id, p3Id, p4Id)));
 
         final long over18Count = runtimeFixture.getDao().countReferencedInstancesOf(peopleReference, personType, DAO.QueryCustomizer.builder()
@@ -367,7 +368,7 @@ public class ParameterizedQueryTest {
                 .parameters(ImmutableMap.of(
                         "age", 12
                 )).build());
-        final Set<UUID> over12Ids = over12.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> over12Ids = over12.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(over12Ids, equalTo(ImmutableSet.of(p1Id, p2Id, p3Id, p4Id)));
 
         final long over12Count = runtimeFixture.getDao().countReferencedInstancesOf(peopleReference, personType, DAO.QueryCustomizer.builder()
@@ -380,7 +381,7 @@ public class ParameterizedQueryTest {
                 .parameters(ImmutableMap.of(
                         "age", 55
                 )).build());
-        final Set<UUID> peopleWithOldParentIds = peopleWithOldParentRes.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> peopleWithOldParentIds = peopleWithOldParentRes.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(peopleWithOldParentIds, equalTo(ImmutableSet.of(p1Id)));
 
         final long peopleWithOldParentResCount = runtimeFixture.getDao().countReferencedInstancesOf(peopleWithOldParentReference, personType, DAO.QueryCustomizer.builder()
@@ -393,7 +394,7 @@ public class ParameterizedQueryTest {
                 .parameters(ImmutableMap.of(
                         "age", 40
                 )).build());
-        final Set<UUID> peopleWithOldParent2Ids = peopleWithOldParent2.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> peopleWithOldParent2Ids = peopleWithOldParent2.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(peopleWithOldParent2Ids, equalTo(ImmutableSet.of(p1Id, p2Id)));
 
         final long peopleWithOldParent2Count = runtimeFixture.getDao().countReferencedInstancesOf(peopleWithOldParentReference, personType, DAO.QueryCustomizer.builder()
@@ -407,7 +408,7 @@ public class ParameterizedQueryTest {
                         "age", 40,
                         "location", "Debrecen"
                 )).build());
-        final Set<UUID> peopleWithOldParentLivingAtDebrecenIds = peopleWithOldParentLivingAtDebrecen.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> peopleWithOldParentLivingAtDebrecenIds = peopleWithOldParentLivingAtDebrecen.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(peopleWithOldParentLivingAtDebrecenIds, equalTo(ImmutableSet.of(p1Id)));
 
         final long peopleWithOldParentLivingAtDebrecenCount = runtimeFixture.getDao().countReferencedInstancesOf(peopleWithOldParentLivingAtReference, personType, DAO.QueryCustomizer.builder()
@@ -422,7 +423,7 @@ public class ParameterizedQueryTest {
                         "age", 55,
                         "location", "Miskolc"
                 )).build());
-        final Set<UUID> peopleWithOldParentLivingAtMiskolcIds = peopleWithOldParentLivingAtMiskolc.stream().map(idExtractor).collect(Collectors.toSet());
+        final Set<Serializable> peopleWithOldParentLivingAtMiskolcIds = peopleWithOldParentLivingAtMiskolc.stream().map(idExtractor).collect(Collectors.toSet());
         assertThat(peopleWithOldParentLivingAtMiskolcIds, equalTo(Collections.emptySet()));
 
         final long peopleWithOldParentLivingAtMiskolcCount = runtimeFixture.getDao().countReferencedInstancesOf(peopleWithOldParentLivingAtReference, personType, DAO.QueryCustomizer.builder()

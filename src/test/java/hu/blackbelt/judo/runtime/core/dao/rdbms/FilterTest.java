@@ -52,6 +52,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
@@ -253,7 +254,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p1Id = p1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p1Id = p1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #1 ({}): {}", p1Id, p1);
 
@@ -265,7 +266,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p2Id = p2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p2Id = p2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #2 ({}): {}", p2Id, p2);
 
@@ -277,7 +278,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p3Id = p3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p3Id = p3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #3 ({}): {}", p3Id, p3);
 
@@ -499,7 +500,7 @@ public class FilterTest {
                 "integerNum", -1,
                 "doubleNum", 1.0
         ), null);
-        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #1 ({}): {}", e1Id, e1);
 
@@ -508,7 +509,7 @@ public class FilterTest {
                 "integerNum", 1,
                 "doubleNum", 1.0
         ), null);
-        final UUID e2Id = e2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e2Id = e2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #2 ({}): {}", e2Id, e2);
 
@@ -517,7 +518,7 @@ public class FilterTest {
                 "integerNum", 1,
                 "doubleNum", -1.0
         ), null);
-        final UUID e3Id = e3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e3Id = e3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #3 ({}): {}", e3Id, e3);
 
@@ -596,7 +597,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e1Id = example1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = example1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created example entity #1 ({}): {}", e1Id, example1);
 
@@ -612,7 +613,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e2Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e2Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #2 ({}): {}", e2Id, example2);
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
@@ -626,7 +627,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e3Id = example3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e3Id = example3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #3 ({}): {}", e3Id, example3);
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
@@ -640,7 +641,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #4 ({}): {}", e2Id, example2);
         assertThat(
                 runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
@@ -1023,7 +1024,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID system1Id = system1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable system1Id = system1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload productionUrlHolder = runtimeFixture.getDao().getStaticData(productionUrlOfAccessAttribute);
         assertThat(productionUrlHolder.getAs(String.class, productionUrlOfAccessAttribute.getName()), equalTo("http://www.store.com"));
@@ -1031,27 +1032,27 @@ public class FilterTest {
         final Payload developmentUrlHolder = runtimeFixture.getDao().getStaticData(developmentUrlOfAccessAttribute);
         assertThat(developmentUrlHolder.getAs(String.class, developmentUrlOfAccessAttribute.getName()), nullValue());
 
-        final Function<Payload, UUID> extractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final Set<UUID> allSystems1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
+        final Function<Payload, Serializable> extractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Set<Serializable> allSystems1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> system1Only1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
+        final Set<Serializable> system1Only1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(system1Id))
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> noSystem1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
+        final Set<Serializable> noSystem1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(UUID.randomUUID()))
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
 
-        final Set<UUID> system1Only2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
+        final Set<Serializable> system1Only2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> noSystem2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
+        final Set<Serializable> noSystem2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(UUID.randomUUID()))
                         .build())
@@ -1186,7 +1187,7 @@ public class FilterTest {
         ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID ball1Id = ball1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable ball1Id = ball1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info2 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #2: {}", info2);
@@ -1203,7 +1204,7 @@ public class FilterTest {
                 .mask(Collections.emptyMap())
                 .build());
         @SuppressWarnings("unused")
-        final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info3 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #3: {}", info3);
@@ -1216,7 +1217,7 @@ public class FilterTest {
 
         final Payload box1 = runtimeFixture.getDao().create(boxType, Payload.empty(), null);
         log.debug("Box1: {}", box1);
-        final UUID box1Id = box1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable box1Id = box1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         assertThat(box1.get("hasBalls1"), equalTo(false));
         assertThat(box1.get("hasBalls2"), equalTo(false));
         assertThat(box1.get("hasNoBalls1"), equalTo(true));

@@ -38,6 +38,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.temporal.ChronoUnit;
@@ -99,7 +100,7 @@ public class OptimisticLockTest {
         assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
 
         final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
-        final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Function<Payload, Serializable> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final LocalDateTime ts1 = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
 
@@ -109,7 +110,7 @@ public class OptimisticLockTest {
         final LocalDateTime ts2 = LocalDateTime.now();
 
         log.debug("Person #1: {}", p1);
-        final UUID p1Id = idExtractor.apply(p1);
+        final Serializable p1Id = idExtractor.apply(p1);
         final LocalDateTime createdTs1 = p1.getAs(LocalDateTime.class, StatementExecutor.ENTITY_CREATE_TIMESTAMP_MAP_KEY);
 
         assertThat(p1.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
@@ -201,18 +202,18 @@ public class OptimisticLockTest {
 
         final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
         final EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
-        final Function<Payload, UUID> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Function<Payload, Serializable> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload p1 = runtimeFixture.getDao().create(studentType, Payload.map(
                 NAME, "Gipsz Jakab"
         ), null);
-        final UUID p1Id = idExtractor.apply(p1);
+        final Serializable p1Id = idExtractor.apply(p1);
         assertThat(p1.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
         final Payload p2 = runtimeFixture.getDao().create(studentType, Payload.map(
                 NAME, "Teszt Elek",
                 CLASS, "9/C"
         ), null);
-        final UUID p2Id = idExtractor.apply(p2);
+        final Serializable p2Id = idExtractor.apply(p2);
         assertThat(p2.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
 
         final LocalDateTime ts1 = LocalDateTime.now();

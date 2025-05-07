@@ -20,6 +20,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * #L%
  */
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
@@ -498,7 +499,7 @@ public class DefaultsTest {
         EReference referenceEntityEReference = defaultRequiredEntityEClass.getEAllReferences().stream().filter(r -> r.getName().equals("referenceEntity")).findAny().orElseThrow();
 
         DAO dao = runtimeFixture.getDao();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         dao.create(referenceEntityEClass, Payload.map("intAtt", 1), DAO.QueryCustomizer.builder().build());
@@ -509,8 +510,8 @@ public class DefaultsTest {
         assertTrue(exception.getMessage().contains("(name: referenceEntity)"));
 
         // #2
-        UUID refId1 = dao.create(referenceEntityEClass, Payload.map("intAtt", 2), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
-        UUID refId2 = dao.create(referenceEntityEClass, Payload.map("intAtt", 3), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
+        Serializable refId1 = dao.create(referenceEntityEClass, Payload.map("intAtt", 2), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
+        Serializable refId2 = dao.create(referenceEntityEClass, Payload.map("intAtt", 3), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
         Payload defaultRequiredEntityResult = dao.create(defaultRequiredEntityEClass, Payload.empty(), DAO.QueryCustomizer.builder().build());
         assertEquals(LocalDate.of(2022, 11, 4), defaultRequiredEntityResult.getAs(LocalDate.class, "createDate"));
@@ -674,7 +675,7 @@ public class DefaultsTest {
         assertTrue(runtimeFixture.isInitialized());
 
         DAO dao = runtimeFixture.getDao();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();

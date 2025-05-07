@@ -534,7 +534,7 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-    public IdentifierProvider<UUID> getIdProvider() {
+    public IdentifierProvider getIdProvider() {
         return idProvider;
     }
 

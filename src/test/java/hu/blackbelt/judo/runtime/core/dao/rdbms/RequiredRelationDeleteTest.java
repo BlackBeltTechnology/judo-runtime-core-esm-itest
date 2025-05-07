@@ -30,6 +30,7 @@ import org.hamcrest.*;
 import org.junit.jupiter.api.*;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.lang.Class;
 import java.util.UUID;
 
@@ -78,8 +79,8 @@ public class RequiredRelationDeleteTest {
         assertTrue(runtimeFixture.isInitialized());
 
         DAO dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
         String idName = idProvider.getName();
 
         EClass sourceEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Source").orElseThrow();
@@ -89,8 +90,8 @@ public class RequiredRelationDeleteTest {
                 "t", Payload.empty()
         ), DAO.QueryCustomizer.builder().build());
 
-        UUID sourceID = aPayload.getAs(idType, idName);
-        UUID targetID = aPayload.getAsPayload("t").getAs(idType, idName);
+        Serializable sourceID = aPayload.getAs(idType, idName);
+        Serializable targetID = aPayload.getAsPayload("t").getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
@@ -130,8 +131,8 @@ public class RequiredRelationDeleteTest {
         assertTrue(runtimeFixture.isInitialized());
 
         DAO dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
         String idName = idProvider.getName();
 
         EClass sourceEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".Source").orElseThrow();
@@ -142,8 +143,8 @@ public class RequiredRelationDeleteTest {
                 "t", Payload.empty()
         ), DAO.QueryCustomizer.builder().build());
 
-        UUID sourceID = aPayload.getAs(idType, idName);
-        UUID targetID = dao.getNavigationResultAt(sourceID, tEReference).get(0).getAs(idType, idName);
+        Serializable sourceID = aPayload.getAs(idType, idName);
+        Serializable targetID = dao.getNavigationResultAt(sourceID, tEReference).get(0).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(sourceEClass, sourceID).isPresent());
         assertTrue(dao.getByIdentifier(targetEClass, targetID).isPresent());
@@ -193,8 +194,8 @@ public class RequiredRelationDeleteTest {
         assertTrue(runtimeFixture.isInitialized());
 
         DAO dao = runtimeFixture.getDao();
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
         String idName = idProvider.getName();
 
         EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
@@ -205,8 +206,8 @@ public class RequiredRelationDeleteTest {
                 "b", Payload.empty()
         ), DAO.QueryCustomizer.builder().build());
 
-        UUID aID = aPayload.getAs(idType, idName);
-        UUID bID = dao.getNavigationResultAt(aID, bEReference).get(0).getAs(idType, idName);
+        Serializable aID = aPayload.getAs(idType, idName);
+        Serializable bID = dao.getNavigationResultAt(aID, bEReference).get(0).getAs(idType, idName);
 
         assertTrue(dao.getByIdentifier(aEClass, aID).isPresent());
         assertTrue(dao.getByIdentifier(bEClass, bID).isPresent());

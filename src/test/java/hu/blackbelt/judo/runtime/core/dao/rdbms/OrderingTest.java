@@ -42,6 +42,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
+import java.io.Serializable;
 import java.lang.Class;
 import java.time.*;
 import java.util.*;
@@ -435,13 +436,13 @@ public class OrderingTest {
         assertTrue(runtimeFixture.isInitialized());
 
         // Create Watch records
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         EClass watchEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Watch").orElseThrow();
 
         var rolexName = "rolex";
-        UUID rolexId = runtimeFixture.getDao()
+        Serializable rolexId = runtimeFixture.getDao()
                 .create(watchEClass,
                         Payload.map(
                             "name", rolexName,
@@ -454,7 +455,7 @@ public class OrderingTest {
         log.debug("Watch '{}' created with id {}", rolexName, rolexId);
 
         var omegaName = "omega";
-        UUID omegaId = runtimeFixture.getDao()
+        Serializable omegaId = runtimeFixture.getDao()
                 .create(watchEClass,
                         Payload.map(
                             "name", omegaName,
@@ -467,7 +468,7 @@ public class OrderingTest {
         log.debug("Watch '{}' created with id {}", omegaName, omegaId);
 
         var bulgariName = "bulgari";
-        UUID bulgariId = runtimeFixture.getDao()
+        Serializable bulgariId = runtimeFixture.getDao()
                 .create(watchEClass,
                         Payload.map(
                             "name", bulgariName,
@@ -480,7 +481,7 @@ public class OrderingTest {
         log.debug("Watch '{}' created with id {}", bulgariName, bulgariId);
 
         var hamiltonName = "hamilton";
-        UUID hamiltonId = runtimeFixture.getDao()
+        Serializable hamiltonId = runtimeFixture.getDao()
                 .create(watchEClass,
                         Payload.map(
                             "name", hamiltonName,

@@ -44,6 +44,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 import static hu.blackbelt.judo.dao.api.Payload.map;
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.newActorTypeBuilder;
@@ -212,68 +213,68 @@ public class SchoolTest {
         runtimeFixture.dropDatabase();
     }
 
-    private UUID createSchool(String name) {
+    private Serializable createSchool(String name) {
         EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
         Payload school = runtimeFixture.getDao().create(schoolType, map("name", name), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        UUID id = school.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable id = school.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         return id;
     }
 
-    private UUID createClass(String name, UUID schoolId) {
+    private Serializable createClass(String name, Serializable schoolId) {
         EClass schoolType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".School").orElseThrow();
         EReference schoolClasses = schoolType.getEAllReferences().stream().filter(r -> "classes".equals(r.getName())).findAny().orElseThrow();
         Payload classPayload = runtimeFixture.getDao().createNavigationInstanceAt(schoolId, schoolClasses, map("name", name), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        UUID id = classPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable id = classPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created class {} of school {} with ID: {}", new Object[]{name, schoolId, id});
         return id;
     }
 
-    private UUID createStudent(String name, double height, UUID classId) {
+    private Serializable createStudent(String name, double height, Serializable classId) {
         EClass classType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Class").orElseThrow();
         EReference classStudents = classType.getEAllReferences().stream().filter(r -> "students".equals(r.getName())).findAny().orElseThrow();
         Payload studentPayload = runtimeFixture.getDao().createNavigationInstanceAt(classId, classStudents, map("name", name, "height", height), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        UUID id = studentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable id = studentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created student {} of class {} with ID: {}", new Object[]{name, classId, id});
         return id;
     }
 
-    private UUID createParent(String name, double height, int gender, UUID studentId) {
+    private Serializable createParent(String name, double height, int gender, Serializable studentId) {
         EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
         EReference studentParents = studentType.getEAllReferences().stream().filter(r -> "parents".equals(r.getName())).findAny().orElseThrow();
         Payload parentPayload = runtimeFixture.getDao().createNavigationInstanceAt(studentId, studentParents,
                 map("name", name, "height", height, "gender", gender), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
-        UUID id = parentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable id = parentPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created parent {} of student {} with ID: {}", new Object[]{name, studentId, id});
         return id;
     }
 
     @Test
     public void testDerivedHead() {
-        UUID school1 = createSchool("School1");
-        UUID class1 = createClass("Class1/School1", school1);
-        UUID class2 = createClass("Class2/School1", school1);
-        UUID student_1_1 = createStudent("Student1/Class1", 180, class1);
+        Serializable school1 = createSchool("School1");
+        Serializable class1 = createClass("Class1/School1", school1);
+        Serializable class2 = createClass("Class2/School1", school1);
+        Serializable student_1_1 = createStudent("Student1/Class1", 180, class1);
         @SuppressWarnings("unused")
-        UUID father_1_1 = createParent("Father/Student1", 190, 0, student_1_1);
+        Serializable father_1_1 = createParent("Father/Student1", 190, 0, student_1_1);
         @SuppressWarnings("unused")
-        UUID mother_1_1 = createParent("Mother/Student1/Class1", 180, 1, student_1_1);
-        UUID student_2_1 = createStudent("Student2/Class1", 170, class1);
+        Serializable mother_1_1 = createParent("Mother/Student1/Class1", 180, 1, student_1_1);
+        Serializable student_2_1 = createStudent("Student2/Class1", 170, class1);
         @SuppressWarnings("unused")
-        UUID mother_2_1 = createParent("Mother/Student2/Class1", 160, 1, student_2_1);
-        UUID student_3_1 = createStudent("Student2/Class1", 180, class1);
+        Serializable mother_2_1 = createParent("Mother/Student2/Class1", 160, 1, student_2_1);
+        Serializable student_3_1 = createStudent("Student2/Class1", 180, class1);
         @SuppressWarnings("unused")
-        UUID mother_3_1 = createParent("Mother/Student3/Class1", 180, 1, student_3_1);
-        UUID student_1_2 = createStudent("Student1/Class2", 160, class2);
+        Serializable mother_3_1 = createParent("Mother/Student3/Class1", 180, 1, student_3_1);
+        Serializable student_1_2 = createStudent("Student1/Class2", 160, class2);
         @SuppressWarnings("unused")
-        UUID mother_1_2 = createParent("Mother/Student1/Class2", 150, 1, student_1_2);
+        Serializable mother_1_2 = createParent("Mother/Student1/Class2", 150, 1, student_1_2);
 
         EClass apType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".AP").orElseThrow();
         EClass studentType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Student").orElseThrow();
