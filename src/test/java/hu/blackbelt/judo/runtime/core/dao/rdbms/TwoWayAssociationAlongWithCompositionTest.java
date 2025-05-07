@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
 
+import java.io.Serializable;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -232,23 +233,23 @@ public class TwoWayAssociationAlongWithCompositionTest {
 
         check(runtimeFixture, bankAccountClass, companyReference, mainBankAccountReference, new HashMap<>());
 
-        UUID myCompanyId = runtimeFixture.getDao()
+        Serializable myCompanyId = runtimeFixture.getDao()
                 .create(mappedCompanyClass, Payload.map("name", "MyCompany"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Company created: [id={}, name={}]", myCompanyId, "MyCompany");
 
-        UUID bankAccountId = runtimeFixture.getDao()
+        Serializable bankAccountId = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
                         Payload.map("accountNumber", "99999999"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccountId, "99999999");
 
-        UUID bankAccount2Id = runtimeFixture.getDao()
+        Serializable bankAccount2Id = runtimeFixture.getDao()
                 .createNavigationInstanceAt(myCompanyId, mappedBankAccountsReference,
                         Payload.map("accountNumber", "00000000"),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                        DAO.QueryCustomizer.builder().build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("BankAccount created: [id={}, accountNumber={}]", bankAccount2Id, "00000000");
 
@@ -263,7 +264,7 @@ public class TwoWayAssociationAlongWithCompositionTest {
         Payload companyPayload = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload.remove("mainBankAccount");
         companyPayload.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccountId));
-        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload, DAO.QueryCustomizer.builder().build());
 
         check(runtimeFixture,
                 bankAccountClass, companyReference, mainBankAccountReference,
@@ -276,7 +277,7 @@ public class TwoWayAssociationAlongWithCompositionTest {
         Payload companyPayload2 = runtimeFixture.getDao().getByIdentifier(mappedCompanyClass, myCompanyId).orElseThrow();
         companyPayload2.remove("mainBankAccount");
         companyPayload2.put("mainBankAccount", Payload.map(runtimeFixture.getIdProvider().getName(), bankAccount2Id));
-        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload2, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        runtimeFixture.getDao().update(mappedCompanyClass, companyPayload2, DAO.QueryCustomizer.builder().build());
 
         check(runtimeFixture,
                 bankAccountClass, companyReference, mainBankAccountReference,
@@ -294,12 +295,12 @@ public class TwoWayAssociationAlongWithCompositionTest {
      * @param referenceOwner         actual {@link EReference}'s owner
      * @param reference              {@link EReference} from actual reference owner's point of view
      * @param backReference          {@link EReference} from actual reference target's point of view
-     * @param expectedReferencePairs {@link Map} of {@link UUID} pairs in which key is the actual reference owner and
+     * @param expectedReferencePairs {@link Map} of {@link Serializable} pairs in which key is the actual reference owner and
      *                               value is the actual reference target
      */
     private void check(JudoRuntimeFixture runtimeFixture,
                        EClass referenceOwner, EReference reference, EReference backReference,
-                       Map<UUID, UUID> expectedReferencePairs) {
+                       Map<Serializable, Serializable> expectedReferencePairs) {
         assertThat(runtimeFixture.getDao().getAllOf(referenceOwner).stream()
                         .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                         .collect(Collectors.toSet()),

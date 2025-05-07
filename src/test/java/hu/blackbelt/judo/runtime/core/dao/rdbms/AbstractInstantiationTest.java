@@ -87,10 +87,10 @@ public class AbstractInstantiationTest {
 
         String exceptionMessage = "Abstract types cannot be explicitly instantiated: " + b.getName();
 
-        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().create(aEClass, Payload.map("b", Payload.empty()), DAO.QueryCustomizer.<java.io.Serializable>builder().build()));
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().create(aEClass, Payload.map("b", Payload.empty()), DAO.QueryCustomizer.builder().build()));
         assertEquals(exceptionMessage, exception.getMessage());
 
-        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().create(bEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build()));
+        IllegalStateException exception1 = assertThrows(IllegalStateException.class, () -> runtimeFixture.getDao().create(bEClass, Payload.empty(), DAO.QueryCustomizer.builder().build()));
         assertEquals(exceptionMessage, exception1.getMessage());
     }
 

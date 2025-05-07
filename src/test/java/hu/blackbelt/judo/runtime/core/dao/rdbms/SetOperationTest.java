@@ -46,6 +46,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.transaction.TransactionStatus;
 
+import java.io.Serializable;
 import java.util.Collection;
 import java.util.Collections;
 import java.util.UUID;
@@ -139,11 +140,11 @@ public class SetOperationTest {
     }
 
     private void checkEReferenceContentOf(JudoRuntimeFixture runtimeFixture,
-                                          UUID groupID,
+                                          Serializable groupID,
                                           EReference userEReference,
-                                          Collection<UUID> expectedUserEReferenceIDs,
+                                          Collection<Serializable> expectedUserEReferenceIDs,
                                           EReference groupEReference) {
-        Collection<UUID> actualUserEReferenceIDs = runtimeFixture.getDao()
+        Collection<Serializable> actualUserEReferenceIDs = runtimeFixture.getDao()
                 .getNavigationResultAt(groupID, userEReference)
                 .stream()
                 .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
@@ -152,8 +153,8 @@ public class SetOperationTest {
         assertThat(actualUserEReferenceIDs, equalTo(expectedUserEReferenceIDs));
 
         runtimeFixture.getDao().getAllOf(userEReference.getEReferenceType()).forEach(userPayload -> {
-            final UUID userID = userPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-            final Collection<UUID> actualGroupEReferenceIDs = runtimeFixture.getDao()
+            final Serializable userID = userPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+            final Collection<Serializable> actualGroupEReferenceIDs = runtimeFixture.getDao()
                     .getNavigationResultAt(userID, groupEReference).stream()
                     .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                     .collect(Collectors.toSet());
@@ -172,43 +173,43 @@ public class SetOperationTest {
         final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
         final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
 
-        final UUID groupID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", groupEClass.getName(), groupID);
 
-        final UUID user1ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable user1ID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user1ID);
 
-        final UUID user2ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable user2ID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user2ID);
 
-        final UUID user3ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable user3ID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(groupID, userEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user3ID);
 
-        final UUID user4ID = runtimeFixture.getDao()
-                .create(userEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable user4ID = runtimeFixture.getDao()
+                .create(userEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user4ID);
 
-        final UUID user5ID = runtimeFixture.getDao()
-                .create(userEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable user5ID = runtimeFixture.getDao()
+                .create(userEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -248,39 +249,39 @@ public class SetOperationTest {
         final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
         final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
 
-        final UUID groupAID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupAID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", groupEClass.getName(), groupAID);
 
-        final UUID groupBID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupBID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", groupEClass.getName(), groupBID);
 
-        final UUID user1ID = runtimeFixture.getDao()
+        final Serializable user1ID = runtimeFixture.getDao()
                 .create(userEClass, Payload.map(GROUP_RELATION_NAME,
-                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupAID)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupAID)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user1ID);
 
-        final UUID user2ID = runtimeFixture.getDao()
+        final Serializable user2ID = runtimeFixture.getDao()
                 .create(userEClass, Payload.map(GROUP_RELATION_NAME,
-                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupAID)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupAID)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", userEClass.getName(), user2ID);
 
-        final UUID user3ID = runtimeFixture.getDao()
+        final Serializable user3ID = runtimeFixture.getDao()
                 .create(userEClass, Payload.map(GROUP_RELATION_NAME,
-                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupBID)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                Payload.map(runtimeFixture.getIdProvider().getName(), groupBID)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -355,26 +356,26 @@ public class SetOperationTest {
         final EReference groupEReference = runtimeFixture.getAsmUtils().resolveReference(GROUP_RELATION_FQ_NAME).orElseThrow();
         final EReference userEReference = runtimeFixture.getAsmUtils().resolveReference(USER_RELATION_FQ_NAME).orElseThrow();
 
-        final UUID groupAID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.map("name", "A"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupAID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.map("name", "A"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final UUID groupBID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.map("name", "B"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupBID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.map("name", "B"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final UUID groupCID = runtimeFixture.getDao()
-                .create(groupEClass, Payload.map("name", "C"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable groupCID = runtimeFixture.getDao()
+                .create(groupEClass, Payload.map("name", "C"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final UUID userAID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(groupAID, userEReference, Payload.map("name", "A"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable userAID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(groupAID, userEReference, Payload.map("name", "A"), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -384,13 +385,13 @@ public class SetOperationTest {
         checkEReferenceContentOf(runtimeFixture, groupBID, userEReference, ImmutableSet.of(), groupEReference);
         checkEReferenceContentOf(runtimeFixture, groupCID, userEReference, ImmutableSet.of(), groupEReference);
 
-        final UUID userBID = runtimeFixture.getDao()
+        final Serializable userBID = runtimeFixture.getDao()
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
                                             Payload.map("name", "B",
                                                         GROUP_RELATION_NAME, ImmutableSet.of(Payload.map(runtimeFixture.getIdProvider().getName(), groupAID),
                                                                                              Payload.map(runtimeFixture.getIdProvider().getName(), groupBID),
-                                                                                             Payload.map(runtimeFixture.getIdProvider().getName(), groupCID))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                                             Payload.map(runtimeFixture.getIdProvider().getName(), groupCID))), DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -408,7 +409,7 @@ public class SetOperationTest {
                                             userEReference,
                                             Payload.map("name", "C",
                                                         GROUP_RELATION_NAME, ImmutableSet.of(Payload.map(runtimeFixture.getIdProvider().getName(), groupBID),
-                                                                                             Payload.map(runtimeFixture.getIdProvider().getName(), groupCID))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                                             Payload.map(runtimeFixture.getIdProvider().getName(), groupCID))), DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
         runtimeFixture.rollbackTransaction(transactionStatus);
@@ -418,7 +419,7 @@ public class SetOperationTest {
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
                                             Payload.map("name", "D",
-                                                        GROUP_RELATION_NAME, null), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                        GROUP_RELATION_NAME, null), DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
         runtimeFixture.rollbackTransaction(transactionStatus);
@@ -428,7 +429,7 @@ public class SetOperationTest {
                 .createNavigationInstanceAt(groupAID,
                                             userEReference,
                                             Payload.map("name", "E",
-                                                        GROUP_RELATION_NAME, ImmutableSet.of()), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                        GROUP_RELATION_NAME, ImmutableSet.of()), DAO.QueryCustomizer.builder()
                                 .mask(Collections.emptyMap())
                                 .build()));
         runtimeFixture.rollbackTransaction(transactionStatus);

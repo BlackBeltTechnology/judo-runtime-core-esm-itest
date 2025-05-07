@@ -30,6 +30,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.condition.EnabledIfSystemProperty;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -85,19 +86,19 @@ public class HungarianStringQueryCustomizerTest {
                                      "V", "w", "W", "x", "X", "y", "Y", "Z", "zs", "zS", "Zs", "ZS");
         names = names.stream().map(n -> PREFIX + n).collect(Collectors.toList());
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
         Payload testerPayload = dao.create(testerEClass, map(
                 RELATION_TARGET_REFERENCE_NAME, names.stream().map(n -> map(RELATION_TARGET_ATTRIBUTE_NAME, n)).collect(Collectors.toList())
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
-        UUID testerID = testerPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        Serializable testerID = testerPayload.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         EReference relationTargetsEReference = runtimeFixture.getAsmReferenceOf(testerEClass, RELATION_TARGET_REFERENCE_NAME).orElseThrow();
         EAttribute nameEAttribute = runtimeFixture.getAsmAttributeOf(relationTargetEClass, RELATION_TARGET_ATTRIBUTE_NAME).orElseThrow();
 
         // ASC
         List<String> relationTargetNames = dao.searchNavigationResultAt(testerID,
                                                                         relationTargetsEReference,
-                                                                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                        DAO.QueryCustomizer.builder()
                                                                                            .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
                                                                                            .build()).stream()
                                               .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
@@ -107,7 +108,7 @@ public class HungarianStringQueryCustomizerTest {
         // DESC
         List<String> relationTargetNamesDescending = dao.searchNavigationResultAt(testerID,
                                                                                   relationTargetsEReference,
-                                                                                  DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                                  DAO.QueryCustomizer.builder()
                                                                                                      .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).descending(true).build())
                                                                                                      .build()).stream()
                                                         .map(p -> p.getAs(String.class, RELATION_TARGET_ATTRIBUTE_NAME))
@@ -119,7 +120,7 @@ public class HungarianStringQueryCustomizerTest {
         // filter
         List<String> relationTargetNamesFiltered = dao.searchNavigationResultAt(testerID,
                                                                                 relationTargetsEReference,
-                                                                                DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                                DAO.QueryCustomizer.builder()
                                                                                                    .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
                                                                                                    .filter(String.format("'%sa' <= this.%s and this.%s <= '%sÁ'", PREFIX, RELATION_TARGET_ATTRIBUTE_NAME, RELATION_TARGET_ATTRIBUTE_NAME, PREFIX))
                                                                                                    .build()).stream()
@@ -130,7 +131,7 @@ public class HungarianStringQueryCustomizerTest {
         // ilike
         List<String> relationTargetNamesIlike = dao.searchNavigationResultAt(testerID,
                                                                              relationTargetsEReference,
-                                                                             DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                             DAO.QueryCustomizer.builder()
                                                                                                 .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
                                                                                                 .filter("this." + RELATION_TARGET_ATTRIBUTE_NAME + "!ilike('%ű')")
                                                                                                 .build()).stream()
@@ -142,7 +143,7 @@ public class HungarianStringQueryCustomizerTest {
         // page
         List<String> relationTargetNamesPaged = dao.searchNavigationResultAt(testerID,
                                                                              relationTargetsEReference,
-                                                                             DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                                                             DAO.QueryCustomizer.builder()
                                                                                                 .orderBy(DAO.OrderBy.builder().attribute(nameEAttribute).build())
                                                                                                 .seek(DAO.Seek.builder()
                                                                                                               .limit(10)

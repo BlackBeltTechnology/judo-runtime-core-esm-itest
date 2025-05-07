@@ -67,7 +67,7 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 @ExtendWith(MockitoExtension.class)
 public class InsertPayloadDaoProcessorTest {
 
-    InsertPayloadDaoProcessor<UUID> insertPayloadProcessor;
+    InsertPayloadDaoProcessor insertPayloadProcessor;
 
     private AsmModel asmModel;
     private AsmUtils asmUtils;
@@ -91,10 +91,10 @@ public class InsertPayloadDaoProcessorTest {
 
         asmUtils = new AsmUtils(asmModel.getResourceSet());
 
-        insertPayloadProcessor = new InsertPayloadDaoProcessor<UUID>(asmModel.getResourceSet(),
+        insertPayloadProcessor = new InsertPayloadDaoProcessor(asmModel.getResourceSet(),
                 new UUIDIdentifierProvider(),
                 new QueryFactory(asmModel.getResourceSet(), new ResourceSetImpl(), new DefaultCoercer()),
-                new EmptyMapIntstanceCollector<UUID>(),
+                new EmptyMapIntstanceCollector(),
                 (clazz, payload) -> {},
                 Metadata.<UUID>buildMetadata()
                         .timestamp(LocalDateTime.now())
@@ -124,7 +124,7 @@ public class InsertPayloadDaoProcessorTest {
                 .withOrderDate(LocalDateTime.now())
                 .build();
 
-        Collection<Statement<UUID>> statements = insertPayloadProcessor.insert(orderInfoClass.get(), asPayload(((MapHolder) orderInfo).toMap()), true);
+        Collection<Statement> statements = insertPayloadProcessor.insert(orderInfoClass.get(), asPayload(((MapHolder) orderInfo).toMap()), true);
 
         assertThat("Statements must not be empty", statements, hasSize(7));
 

@@ -48,6 +48,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -158,7 +159,7 @@ public class NavigationExpressionTest {
                                 "a", Payload.map("number", 3)),
                                 Payload.map("number", 2,
                                         "a", Payload.map("number", 4)))),
-                        DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        DAO.QueryCustomizer.builder()
                                 .mask(Collections.singletonMap("testAttribute", true))
                                 .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBasePayload);
@@ -223,19 +224,19 @@ public class NavigationExpressionTest {
         final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
         final Payload entityBase1 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 1)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 1)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase1);
 
         final Payload entityBase2 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 2)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 2)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase2);
 
         final Payload entityBase3 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 3)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("a", Payload.map("number", 3)), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase3);
@@ -300,19 +301,19 @@ public class NavigationExpressionTest {
         final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
         final Payload entityBase1 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 1), Payload.map("number", 2))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 1), Payload.map("number", 2))), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase1);
 
         final Payload entityBase2 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 3), Payload.map("number", 4))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 3), Payload.map("number", 4))), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase2);
 
         final Payload entityBase3 = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 5), Payload.map("number", 6))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("bs", of(Payload.map("number", 5), Payload.map("number", 6))), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBase3);
@@ -369,7 +370,7 @@ public class NavigationExpressionTest {
 
         final Payload entityBasePayload = runtimeFixture.getDao()
                 .create(entityBaseEClass, Payload.map("a", Payload.empty(),
-                        "number", 420), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                        "number", 420), DAO.QueryCustomizer.builder()
                         .mask(Collections.singletonMap("testAttribute", true))
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBasePayload);
@@ -436,15 +437,15 @@ public class NavigationExpressionTest {
         final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
 
-        final UUID entityAID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.map("number", 314), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityAID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.map("number", 314), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", entityAEClass.getName(), entityAID);
 
         final Payload entityBasePayload = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.map("a", Payload.map(runtimeFixture.getIdProvider().getName(), entityAID)), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                .create(entityBaseEClass, Payload.map("a", Payload.map(runtimeFixture.getIdProvider().getName(), entityAID)), DAO.QueryCustomizer.builder()
                         .mask(Collections.singletonMap("testAttribute", true))
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBasePayload);
@@ -511,22 +512,22 @@ public class NavigationExpressionTest {
         final EClass entityBaseEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Base").orElseThrow();
         final EClass entityBEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".B").orElseThrow();
 
-        final UUID entityB1ID = runtimeFixture.getDao()
-                .create(entityBEClass, Payload.map("number", 1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityB1ID = runtimeFixture.getDao()
+                .create(entityBEClass, Payload.map("number", 1), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", entityBEClass.getName(), entityB1ID);
 
-        final UUID entityB2ID = runtimeFixture.getDao()
-                .create(entityBEClass, Payload.map("number", 2), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityB2ID = runtimeFixture.getDao()
+                .create(entityBEClass, Payload.map("number", 2), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", entityBEClass.getName(), entityB2ID);
 
-        final UUID entityB3ID = runtimeFixture.getDao()
-                .create(entityBEClass, Payload.map("number", 3), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityB3ID = runtimeFixture.getDao()
+                .create(entityBEClass, Payload.map("number", 3), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -536,7 +537,7 @@ public class NavigationExpressionTest {
                 .create(entityBaseEClass, Payload.map("bs",
                         of(Payload.map(runtimeFixture.getIdProvider().getName(), entityB1ID),
                                 Payload.map(runtimeFixture.getIdProvider().getName(), entityB2ID),
-                                Payload.map(runtimeFixture.getIdProvider().getName(), entityB3ID))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                Payload.map(runtimeFixture.getIdProvider().getName(), entityB3ID))), DAO.QueryCustomizer.builder()
                         .mask(Collections.singletonMap("testAttribute", true))
                         .build());
         log.debug("{} created with payload: {}", entityBaseEClass.getName(), entityBasePayload);
@@ -592,22 +593,22 @@ public class NavigationExpressionTest {
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".A").orElseThrow();
         final EAttribute testEAttribute = runtimeFixture.getAsmUtils().resolveAttribute(MODEL_NAME + ".DerivedAttributeCollector#testAttribute").orElseThrow();
 
-        final UUID entityA1ID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.map("number", 1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA1ID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.map("number", 1), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", entityAEClass.getName(), entityA1ID);
 
-        final UUID entityA2ID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.map("number", 2), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA2ID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.map("number", 2), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", entityAEClass.getName(), entityA2ID);
 
-        final UUID entityA3ID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.map("number", 3), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA3ID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.map("number", 3), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -841,7 +842,7 @@ public class NavigationExpressionTest {
                 .create(entityAEClass, Payload.map("number", 10,
                         "bs", of(Payload.map("number", 1),
                                 Payload.map("number", 2),
-                                Payload.map("number", 3))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                Payload.map("number", 3))), DAO.QueryCustomizer.builder()
                         .mask(ImmutableMap.of(
                                 "testAttribute_from_a", true,
                                 "testAttribute_from_a_to_b", true))
@@ -949,7 +950,7 @@ public class NavigationExpressionTest {
                 .create(entityAEClass, Payload.map("number", 10,
                         "bs", of(Payload.map("number", 1),
                                 Payload.map("number", 2),
-                                Payload.map("number", 3))), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                                Payload.map("number", 3))), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build());
         log.debug("{} created with payload: {}", entityAEClass.getName(), entityAPayload);
@@ -1016,19 +1017,19 @@ public class NavigationExpressionTest {
         EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
         EClass bEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.B").orElseThrow();
 
-        Payload payload = runtimeFixture.getDao().create(aEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        Payload payload = runtimeFixture.getDao().create(aEClass, Payload.empty(), DAO.QueryCustomizer.builder().build());
         assertFalse(payload.getAs(Boolean.class, "containsTest"));
         assertFalse(payload.getAs(Boolean.class, "containsTest1"));
 
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
-        UUID bId = runtimeFixture.getDao().create(bEClass, Payload.map("name", "test"), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+        Serializable bId = runtimeFixture.getDao().create(bEClass, Payload.map("name", "test"), DAO.QueryCustomizer.builder().build())
                                  .getAs(idType, idName);
 
         Payload payload1 = runtimeFixture.getDao().create(aEClass, Payload.map("b", Payload.map(idName, bId),
                                                                                "bs", List.of(Payload.map(idName, bId))),
-                                                          DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+                                                          DAO.QueryCustomizer.builder().build());
         assertTrue(payload1.getAs(Boolean.class, "containsTest"));
         assertTrue(payload1.getAs(Boolean.class, "containsTest1"));
     }
@@ -1093,8 +1094,8 @@ public class NavigationExpressionTest {
         runtimeFixture.init(model, datasourceFixture);
         assertTrue(runtimeFixture.isInitialized());
 
-        IdentifierProvider<UUID> idProvider = runtimeFixture.getIdProvider();
-        Class<UUID> idType = idProvider.getType();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
         String idName = idProvider.getName();
 
         EClass aEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.A").orElseThrow();
@@ -1109,12 +1110,12 @@ public class NavigationExpressionTest {
                                 Payload.map("name", "sameName")
                         )
                 ),
-                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                DAO.QueryCustomizer.builder().build()
         );
 
         Payload testerPayload = runtimeFixture.getDao().create(testerEClass,
                 Payload.empty(),
-                DAO.QueryCustomizer.<java.io.Serializable>builder().build()
+                DAO.QueryCustomizer.builder().build()
         );
 
         List<Payload> anyBFromAnyAPayload = runtimeFixture.getDao().getNavigationResultAt(testerPayload.getAs(idType, idName), anyBFromAnyAReference);

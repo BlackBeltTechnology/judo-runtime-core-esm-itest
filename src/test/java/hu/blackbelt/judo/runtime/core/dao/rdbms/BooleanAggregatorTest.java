@@ -32,6 +32,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.UUID;
 
 import static hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder;
@@ -139,7 +140,7 @@ public class BooleanAggregatorTest {
         assertBoolers(false, true, false, true);
 
         // | U | - | - ||    F    |    F    |    F     |    F     |
-        UUID a = createBooler(null);
+        Serializable a = createBooler(null);
         assertBoolers(false, false, false, false);
 
         // | T | - | - ||    T    |    T    |    F     |    F     |
@@ -152,8 +153,8 @@ public class BooleanAggregatorTest {
 
         // | T | T | T ||    T    |    T    |    F     |    F     |
         a = updateBooler(a, true);
-        UUID b = createBooler(true);
-        UUID c = createBooler(true);
+        Serializable b = createBooler(true);
+        Serializable c = createBooler(true);
         assertBoolers(true, true, false, false);
 
         // | T | T | F ||    T    |    F    |    T     |    F     |
@@ -209,16 +210,16 @@ public class BooleanAggregatorTest {
         assertEquals(allFalse, allFalseGot, String.format("allFalse should be %s, but is %s", allFalse, allFalseGot));
     }
 
-    private UUID createBooler(Boolean b) {
-        return fixture.getDao().create(boolerEClass, Payload.map("b", b), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+    private Serializable createBooler(Boolean b) {
+        return fixture.getDao().create(boolerEClass, Payload.map("b", b), DAO.QueryCustomizer.builder().build())
                       .getAs(fixture.getIdProvider().getType(), fixture.getIdProvider().getName());
     }
 
-    private UUID updateBooler(UUID boolerId, Boolean b) {
+    private Serializable updateBooler(Serializable boolerId, Boolean b) {
         return fixture.getDao().update(boolerEClass, Payload.map(
                               fixture.getIdProvider().getName(), boolerId,
                               "b", b
-                      ), DAO.QueryCustomizer.<java.io.Serializable>builder().build())
+                      ), DAO.QueryCustomizer.builder().build())
                       .getAs(fixture.getIdProvider().getType(), fixture.getIdProvider().getName());
     }
 

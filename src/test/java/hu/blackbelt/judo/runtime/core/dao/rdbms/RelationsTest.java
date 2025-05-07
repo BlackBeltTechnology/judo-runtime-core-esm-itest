@@ -43,6 +43,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.TestInstance;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -688,7 +689,7 @@ public class RelationsTest extends AbstractRelationsTest {
                 .build());
     }
 
-    public DAO<java.io.Serializable> dao() {
+    public DAO dao() {
         return runtimeFixture.getDao();
     }
 
@@ -1202,7 +1203,7 @@ public class RelationsTest extends AbstractRelationsTest {
         log.debug("Instance collector created in {} ms:", (modelCreated - startTs));
 
         @SuppressWarnings("unchecked")
-        final Map<UUID, InstanceGraph<UUID>> graphs = instanceCollector.collectGraph(a, Collections.singleton(a_1_id));
+        final Map<Serializable, InstanceGraph> graphs = instanceCollector.collectGraph(a, Collections.singleton(a_1_id));
         final long endTs = System.currentTimeMillis();
         log.debug("Graphs returned in {} ms:\n{}", (endTs - modelCreated), graphs);
 

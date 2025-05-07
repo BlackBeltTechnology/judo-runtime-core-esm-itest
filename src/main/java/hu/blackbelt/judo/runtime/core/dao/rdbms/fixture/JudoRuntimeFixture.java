@@ -534,12 +534,12 @@ public class JudoRuntimeFixture {
     }
 
     @SuppressWarnings("unchecked")
-    public IdentifierProvider<UUID> getIdProvider() {
+    public IdentifierProvider getIdProvider() {
         return idProvider;
     }
 
     @SuppressWarnings("unchecked")
-    public DAO<Serializable> getDao() {
+    public DAO getDao() {
         return dao;
     }
 

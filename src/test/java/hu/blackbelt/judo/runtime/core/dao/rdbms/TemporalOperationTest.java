@@ -53,6 +53,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.time.*;
 import java.time.format.DateTimeFormatter;
 import java.time.temporal.ChronoUnit;
@@ -761,7 +762,7 @@ public class TemporalOperationTest {
         final EClass dto = testFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + TESTER_DTO).orElseThrow();
 
         final Payload saved = testFixture.getDao().create(dto, payload, null);
-        final UUID id = saved.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
+        final Serializable id = saved.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
 
         log.debug("Saved entity: {}", saved.entrySet().stream().map(e -> "\n  - " + e.getKey() + ": " + e.getValue()).collect(Collectors.joining()));
         assertEquals(date, saved.getAs(LocalDate.class, DATE));
@@ -857,11 +858,11 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         Payload result = dao.create(testerEClass, map(
                 "date", "2023-03-20"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertContainsAndNull(result, "timestampFromDateWithUndefined");
         LocalDateTime expectedTimestamp = LocalDateTime.parse("2023-03-20T00:00");
@@ -917,12 +918,12 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         Payload result = dao.create(testerEClass, map(
                 "date", "2023-03-20",
                 "time", "11:11:11.111"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertContainsAndNull(result, "timestampFromDateAndTimeWithDateUndefinedTimeUndefined");
         assertContainsAndNull(result, "timestampFromDateAndTimeWithDateUndefinedTimeSelf");
@@ -973,11 +974,11 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         Payload result = dao.create(testerEClass, map(
                 "number", 11
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertContainsAndNull(result, "timestampFromConstructorHMSF2");
 
@@ -1027,9 +1028,9 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
-        Payload result = dao.create(testerEClass, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        Payload result = dao.create(testerEClass, empty(), DAO.QueryCustomizer.builder().build());
 
         DefaultCoercer coercer = new DefaultCoercer();
 
@@ -1198,13 +1199,13 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmClassOpt("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
+        DAO dao = runtimeFixture.getDao();
 
         Payload result = dao.create(testerEClass, map(
                 "timestamp", dateTime,
                 "integer", 1,
                 "integerMinus", -1
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears"));
         assertEquals(dateTime.plusYears(1), result.get("timestampPlusYears1"));
@@ -1346,7 +1347,7 @@ public class TemporalOperationTest {
                 "timeHM", timeHM,
                 "timeHMS", timeHMS,
                 "timeHMSF", timeHMSF
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertEquals(timeHM, payload.get("timeHM"));
         long timeHMMillis = timeHM.toNanoOfDay() / 1_000_000;
@@ -1430,7 +1431,7 @@ public class TemporalOperationTest {
                 "dateFriday", "2022-10-07",
                 "dateSaturday", "2022-10-08",
                 "dateSunday", "2022-10-09"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        ), DAO.QueryCustomizer.builder().build());
 
         assertEquals(280L, payload.get("dayOfYear"));
         assertEquals(280L, payload.get("dayOfYear1"));
@@ -1481,7 +1482,7 @@ public class TemporalOperationTest {
 
         EClass testerEClass = runtimeFixture.getAsmUtils().getClassByFQName("M._default_transferobjecttypes.Tester").orElseThrow();
 
-        Payload payload = runtimeFixture.getDao().create(testerEClass, empty(), DAO.QueryCustomizer.<java.io.Serializable>builder().build());
+        Payload payload = runtimeFixture.getDao().create(testerEClass, empty(), DAO.QueryCustomizer.builder().build());
 
         assertEquals(LocalTime.of(11, 11), payload.getAs(LocalTime.class, "timeHM"));
         assertEquals(LocalTime.of(11, 11), payload.getAs(LocalTime.class, "timeHM2"));

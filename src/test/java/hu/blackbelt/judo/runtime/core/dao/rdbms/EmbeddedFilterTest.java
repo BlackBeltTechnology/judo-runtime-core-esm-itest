@@ -42,6 +42,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.*;
 
 import static hu.blackbelt.judo.dao.api.Payload.map;
@@ -237,7 +238,7 @@ public class EmbeddedFilterTest {
 
         final Payload product1 = runtimeFixture.getDao().create(productType, map(
                 "name", "Product1"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -257,10 +258,10 @@ public class EmbeddedFilterTest {
                                 "weight", 15
                         )
                 )
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID bucket1Id = bucket1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable bucket1Id = bucket1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload bucket2 = runtimeFixture.getDao().create(bucketType, map(
                 "items", Arrays.asList(
@@ -277,10 +278,10 @@ public class EmbeddedFilterTest {
                                 "weight", 16.0
                         )
                 )
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID bucket2Id = bucket2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable bucket2Id = bucket2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Running query...");
 
@@ -296,7 +297,7 @@ public class EmbeddedFilterTest {
 //        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers1"), hasSize(1));
 //        assertThat(result1.orElseThrow().getAsCollectionPayload("itemsHeavierThanAvgOfOthers2"), hasSize(1));
 
-        final UUID item1Of1Id = result1.orElseThrow().getAsCollectionPayload("items").iterator().next().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable item1Of1Id = result1.orElseThrow().getAsCollectionPayload("items").iterator().next().getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final List<Payload> otherItems1 = runtimeFixture.getDao().getNavigationResultAt(item1Of1Id, otherItemsReference);
         log.debug("Other items of item #1 / bucket #1: {}", otherItems1);
 

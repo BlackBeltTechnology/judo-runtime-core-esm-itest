@@ -43,6 +43,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.time.*;
 import java.util.Arrays;
 import java.util.UUID;
@@ -264,7 +265,7 @@ public class FruitTest {
         final EClass dto = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + FRUIT_DTO).orElseThrow();
 
         final Payload saved = runtimeFixture.getDao().create(dto, fruit, null);
-        final UUID id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable id = saved.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         // TODO - check daylight saving (JNG-1586)
 

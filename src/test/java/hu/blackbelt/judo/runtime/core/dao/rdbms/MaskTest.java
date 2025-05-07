@@ -39,6 +39,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableMap;
 
+import java.io.Serializable;
 import java.lang.Class;
 import java.util.*;
 
@@ -200,19 +201,19 @@ public class MaskTest {
         final Payload r1 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference1",
                 "number", 100
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload r2 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference2",
                 "number", 200
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload r3 = runtimeFixture.getDao().create(referenceType, Payload.map(
                 "name", "Reference3",
                 "number", 300
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload e1 = runtimeFixture.getDao().create(entityType, Payload.map(
@@ -239,15 +240,15 @@ public class MaskTest {
         e1.getAsCollectionPayload("manyContainment").stream().forEach(p -> p.remove("__$created"));
 
         @SuppressWarnings("unused")
-        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result0 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .build());
         log.debug("Result0: {}", result0);
         assertThat(result0, hasSize(1));
         assertThat(result0.get(0), equalTo(e1));
 
-        final List<Payload> result1 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result1 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .withoutFeatures(true)
                 .build());
         log.debug("Result1: {}", result1);
@@ -256,7 +257,7 @@ public class MaskTest {
         assertThat(result1, hasSize(1));
         assertThat(result1.get(0), equalTo(expected1));
 
-        final List<Payload> result2 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result2 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Result2: {}", result2);
@@ -265,7 +266,7 @@ public class MaskTest {
         assertThat(result2, hasSize(1));
         assertThat(result2.get(0), equalTo(expected2));
 
-        final List<Payload> result3 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result3 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.of(
                         "name", true,
                         "upperName", true
@@ -279,7 +280,7 @@ public class MaskTest {
         assertThat(result3, hasSize(1));
         assertThat(result3.get(0), equalTo(expected3));
 
-        final List<Payload> result4 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result4 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("name", true)
                         .put("upperName", true)
@@ -301,7 +302,7 @@ public class MaskTest {
         assertThat(result4, hasSize(1));
         assertThat(result4.get(0), equalTo(e1));
 
-        final List<Payload> result5 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result5 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("name", true)
                         .put("singleContainment", Collections.emptyMap())
@@ -316,7 +317,7 @@ public class MaskTest {
         assertThat(result5, hasSize(1));
         assertThat(result5.get(0), equalTo(expected5));
 
-        final List<Payload> result6 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> result6 = runtimeFixture.getDao().searchReferencedInstancesOf(entitiesReference, entitiesReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                 .mask(ImmutableMap.<String, Object>builder()
                         .put("singleContainment", Collections.singletonMap("name", true))
                         .build())
@@ -368,47 +369,47 @@ public class MaskTest {
         EReference bToCReference = runtimeFixture.getAsmReferenceOf(bClass, "c").orElseThrow();
         EReference cToCReference = runtimeFixture.getAsmReferenceOf(cClass, "cs").orElseThrow();
 
-        DAO<java.io.Serializable> dao = runtimeFixture.getDao();
-        Class<UUID> idType = runtimeFixture.getIdProvider().getType();
+        DAO dao = runtimeFixture.getDao();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
         String idName = runtimeFixture.getIdProvider().getName();
 
         /////////////////////////////////////////
         // OPERATIONS AND ASSERTS
-        UUID aId = dao.create(aClass, Payload.map(
+        Serializable aId = dao.create(aClass, Payload.map(
                 "name", "a"
         ), null).getAs(idType, idName);
 
-        UUID bId = dao.createNavigationInstanceAt(aId, aToBReference, Payload.map(
+        Serializable bId = dao.createNavigationInstanceAt(aId, aToBReference, Payload.map(
                 "name", "b"
         ), null).getAs(idType, idName);
-        UUID c1I = dao.createNavigationInstanceAt(aId, aToCReference, Payload.map(
+        Serializable c1I = dao.createNavigationInstanceAt(aId, aToCReference, Payload.map(
                 "name", "c_1"
         ), null).getAs(idType, idName);
-        UUID c11Id = dao.createNavigationInstanceAt(c1I, cToCReference, Payload.map(
+        Serializable c11Id = dao.createNavigationInstanceAt(c1I, cToCReference, Payload.map(
                 "name", "c_1_1"
         ), null).getAs(idType, idName);
 
-        UUID c2Id = dao.createNavigationInstanceAt(bId, bToCReference, Payload.map(
+        Serializable c2Id = dao.createNavigationInstanceAt(bId, bToCReference, Payload.map(
                 "name", "c_2"
         ), null).getAs(idType, idName);
 
-        UUID c21Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c21Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_1"
         ), null).getAs(idType, idName);
-        UUID c22Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c22Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_2"
         ), null).getAs(idType, idName);
-        UUID c23Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
+        Serializable c23Id = dao.createNavigationInstanceAt(c2Id, cToCReference, Payload.map(
                 "name", "c_2_3"
         ), null).getAs(idType, idName);
 
-        UUID c211Id = dao.createNavigationInstanceAt(c21Id, cToCReference, Payload.map(
+        Serializable c211Id = dao.createNavigationInstanceAt(c21Id, cToCReference, Payload.map(
                 "name", "c_2_1_1"
         ), null).getAs(idType, idName);
-        UUID c221Id = dao.createNavigationInstanceAt(c22Id, cToCReference, Payload.map(
+        Serializable c221Id = dao.createNavigationInstanceAt(c22Id, cToCReference, Payload.map(
                 "name", "c_2_2_1"
         ), null).getAs(idType, idName);
-        UUID c231Id = dao.createNavigationInstanceAt(c23Id, cToCReference, Payload.map(
+        Serializable c231Id = dao.createNavigationInstanceAt(c23Id, cToCReference, Payload.map(
                 "name", "c_2_3_1"
         ), null).getAs(idType, idName);
 
@@ -437,8 +438,8 @@ public class MaskTest {
                 )
         );
 
-        Optional<Payload> result = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<java.io.Serializable>builder().build());
-        Optional<Payload> resultWithMask = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.<java.io.Serializable>builder().mask(mask).build());
+        Optional<Payload> result = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.builder().build());
+        Optional<Payload> resultWithMask = dao.searchByIdentifier(aClass, aId, DAO.QueryCustomizer.builder().mask(mask).build());
 
         assertTrue(result.isPresent());
         assertTrue(resultWithMask.isPresent());

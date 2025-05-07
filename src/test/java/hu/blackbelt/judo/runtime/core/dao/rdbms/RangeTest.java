@@ -227,7 +227,7 @@ public class RangeTest {
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved GALA apple: {}", galaApple);
@@ -235,7 +235,7 @@ public class RangeTest {
 
         final Payload pinkLadyApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "PINK_LADY"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved PINK LADY apple: {}", pinkLadyApple);
@@ -243,13 +243,13 @@ public class RangeTest {
 
         final Payload williamsPear = runtimeFixture.getDao().create(pearType, map(
                 "variety", "WILLIAMS"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved WILLIAMS pear: {}", williamsPear);
         final UUID williamsPearId = williamsPear.getAs(UUID.class, runtimeFixture.getIdProvider().getName());
 
-        final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Collection<Payload> rangeOfBreakfast = runtimeFixture.getDao().getRangeOf(breakfastInBasket, null, DAO.QueryCustomizer.builder()
                 .withoutFeatures(true)
                 .build(),
                 true,
@@ -346,7 +346,7 @@ public class RangeTest {
 
         final Payload galaApple = runtimeFixture.getDao().create(appleType, map(
                 "variety", "GALA"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         log.debug("Saved GALA apple: {}", galaApple);
