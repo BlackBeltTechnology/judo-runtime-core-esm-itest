@@ -42,6 +42,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.Set;
 import java.util.UUID;
@@ -118,29 +119,29 @@ public class RemoveOperationTest {
                 .orElseThrow(() -> new RuntimeException(ENTITY_A_RELATION_FQ_NAME + " cannot be found"));
 
         // init
-        final UUID entityBaseEClassID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityBaseEClassID = runtimeFixture.getDao()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseEClassID);
 
-        final UUID entityA1EClassID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA1EClassID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityAEClass.getName(), entityA1EClassID);
 
-        final UUID entityA2EClassID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA2EClassID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(entityBaseEClassID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityAEClass.getName(), entityA2EClassID);
 
-        Set<UUID> actualEntityAEReferenceContentIDs = getEReferenceContentIDs(runtimeFixture, entityBaseEClass, entityBaseEClassID, ENTITY_A_RELATION_NAME);
-        Set<UUID> expectedEntityAEReferenceContentIDs = ImmutableSet.of(entityA1EClassID, entityA2EClassID);
+        Set<Serializable> actualEntityAEReferenceContentIDs = getEReferenceContentIDs(runtimeFixture, entityBaseEClass, entityBaseEClassID, ENTITY_A_RELATION_NAME);
+        Set<Serializable> expectedEntityAEReferenceContentIDs = ImmutableSet.of(entityA1EClassID, entityA2EClassID);
 
         assertThat(actualEntityAEReferenceContentIDs, equalTo(expectedEntityAEReferenceContentIDs));
 
@@ -168,22 +169,22 @@ public class RemoveOperationTest {
                 .orElseThrow(() -> new RuntimeException(ENTITY_A_RELATION_FQ_NAME + " cannot be found"));
 
         // init
-        final UUID entityBaseEClassID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityBaseEClassID = runtimeFixture.getDao()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseEClassID);
 
-        final UUID entityA1EClassID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA1EClassID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityAEClass.getName(), entityA1EClassID);
 
-        final UUID entityA2EClassID = runtimeFixture.getDao()
-                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA2EClassID = runtimeFixture.getDao()
+                .create(entityAEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -191,8 +192,8 @@ public class RemoveOperationTest {
 
         runtimeFixture.getDao().setReference(entityAEReference, entityBaseEClassID, asList(entityA1EClassID, entityA2EClassID));
 
-        Set<UUID> actualEntityAEReferenceContentIDs = getEReferenceContentIDs(runtimeFixture, entityBaseEClass, entityBaseEClassID, ENTITY_A_RELATION_NAME);
-        Set<UUID> expectedEntityAEReferenceContentIDs = ImmutableSet.of(entityA1EClassID, entityA2EClassID);
+        Set<Serializable> actualEntityAEReferenceContentIDs = getEReferenceContentIDs(runtimeFixture, entityBaseEClass, entityBaseEClassID, ENTITY_A_RELATION_NAME);
+        Set<Serializable> expectedEntityAEReferenceContentIDs = ImmutableSet.of(entityA1EClassID, entityA2EClassID);
 
         assertThat(actualEntityAEReferenceContentIDs, equalTo(expectedEntityAEReferenceContentIDs));
 
@@ -206,7 +207,7 @@ public class RemoveOperationTest {
 
     }
 
-    private Set<UUID> getEReferenceContentIDs(JudoRuntimeFixture runtimeFixture, EClass ownerEClass, UUID ownerEClassID, String eReferenceName) {
+    private Set<Serializable> getEReferenceContentIDs(JudoRuntimeFixture runtimeFixture, EClass ownerEClass, Serializable ownerEClassID, String eReferenceName) {
         return runtimeFixture.getDao()
                 .getByIdentifier(ownerEClass, ownerEClassID)
                 .orElseThrow(() -> new RuntimeException(ownerEClass.getName() + " cannot be found"))

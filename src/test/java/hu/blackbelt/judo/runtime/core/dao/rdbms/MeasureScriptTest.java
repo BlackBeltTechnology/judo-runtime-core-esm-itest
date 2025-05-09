@@ -50,6 +50,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.Collections;
 import java.util.HashSet;
 import java.util.Set;
@@ -131,35 +132,35 @@ public class MeasureScriptTest {
 
         final EClass testEntityEClass = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Test").orElseThrow();
 
-        final UUID testEntityID1 = runtimeFixture.getDao()
-                .create(testEntityEClass, Payload.map("lengthIn_dm", 0), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable testEntityID1 = runtimeFixture.getDao()
+                .create(testEntityEClass, Payload.map("lengthIn_dm", 0), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", testEntityEClass.getName(), testEntityID1);
 
-        final UUID testEntityID2 = runtimeFixture.getDao()
-                .create(testEntityEClass, Payload.map("lengthIn_dm", 1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable testEntityID2 = runtimeFixture.getDao()
+                .create(testEntityEClass, Payload.map("lengthIn_dm", 1), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", testEntityEClass.getName(), testEntityID2);
 
-        final UUID testEntityID3 = runtimeFixture.getDao()
-                .create(testEntityEClass, Payload.map("lengthIn_dm", 1000), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable testEntityID3 = runtimeFixture.getDao()
+                .create(testEntityEClass, Payload.map("lengthIn_dm", 1000), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", testEntityEClass.getName(), testEntityID3);
 
-        final UUID testEntityID4 = runtimeFixture.getDao()
-                .create(testEntityEClass, Payload.map("lengthIn_dm", 15000), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable testEntityID4 = runtimeFixture.getDao()
+                .create(testEntityEClass, Payload.map("lengthIn_dm", 15000), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with id: {}", testEntityEClass.getName(), testEntityID4);
 
-        final Set<UUID> testOperationOutputIDs = runtimeFixture.getOperationImplementations()
+        final Set<Serializable> testOperationOutputIDs = runtimeFixture.getOperationImplementations()
                 .get("testOperation").apply(Payload.empty())
                 .getAsCollectionPayload("output").stream()
                 .map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))

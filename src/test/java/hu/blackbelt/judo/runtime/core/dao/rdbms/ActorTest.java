@@ -48,6 +48,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.security.Principal;
 import java.util.*;
 import java.util.function.BiFunction;
@@ -320,15 +321,15 @@ public class ActorTest {
         return model;
     }
 
-    private static UUID a1Id;
-    private static UUID a2Id;
-    private static UUID a3Id;
-    private static UUID user1Id;
-    private static UUID user2Id;
+    private static Serializable a1Id;
+    private static Serializable a2Id;
+    private static Serializable a3Id;
+    private static Serializable user1Id;
+    private static Serializable user2Id;
 
-    private static Collection<UUID> allAs;
-    private static Collection<UUID> xAs;
-    private static Collection<UUID> myAs;
+    private static Collection<Serializable> allAs;
+    private static Collection<Serializable> xAs;
+    private static Collection<Serializable> myAs;
 
     @BeforeAll
     public static void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
@@ -339,28 +340,28 @@ public class ActorTest {
         final EClass userType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".User").orElseThrow();
         final EReference asOfUserReference = userType.getEAllReferences().stream().filter(r -> AS.equals(r.getName())).findAny().orElseThrow();
 
-        final Payload a1 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a1", GROUP, "Y"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a1 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a1", GROUP, "Y"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a1Id = a1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload a2 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a2", GROUP, "Y"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a2 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a2", GROUP, "Y"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a2Id = a2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload a3 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a3", GROUP, "X"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload a3 = runtimeFixture.getDao().create(entityAType, Payload.map(NAME, "a3", GROUP, "X"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         a3Id = a3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User1", EMAIL, "user1@example.com"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload user1 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User1", EMAIL, "user1@example.com"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         user1Id = user1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         runtimeFixture.getDao().addReferences(asOfUserReference, user1Id, Collections.singleton(a1Id));
 
-        final Payload user2 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User2", EMAIL, "user2@example.com"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload user2 = runtimeFixture.getDao().create(userType, Payload.map(NAME, "User2", EMAIL, "user2@example.com"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         user2Id = user2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -372,7 +373,7 @@ public class ActorTest {
         myAs = ImmutableSet.of(a1Id);
     }
 
-    private static final BiFunction<Collection<Payload>, IdentifierProvider<UUID>, Set<UUID>> EXTRACT_IDS =
+    private static final BiFunction<Collection<Payload>, IdentifierProvider, Set<Serializable>> EXTRACT_IDS =
             (payloadList, identifierProvider) -> payloadList.stream()
                     .map(p -> p.getAs(identifierProvider.getType(), identifierProvider.getName()))
                     .collect(Collectors.toSet());
@@ -446,7 +447,7 @@ public class ActorTest {
         assertThat(EXTRACT_IDS.apply(getAccessElements(runtimeFixture.getDispatcher(), AsmUtils.getClassifierFQName(anonymousWithoutPrincipalType), "XAs", null), runtimeFixture.getIdProvider()), equalTo(xAs));
     }
 
-    private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, UUID id) {
+    private JudoPrincipal getPrincipal(JudoRuntimeFixture runtimeFixture, EClass actorType, Serializable id) {
         final Payload actor = runtimeFixture.getDao().getByIdentifier(actorType, id).orElseThrow();
 
         return JudoPrincipal.builder().name(actor.getAs(String.class, EMAIL))

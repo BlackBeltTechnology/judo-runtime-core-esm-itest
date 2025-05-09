@@ -41,6 +41,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Set;
@@ -427,7 +428,7 @@ public class StaticDataTest {
         assertThat(testerResult.get("itemX"), nullValue());
         assertThat(testerResult.get("items"), equalTo(Arrays.asList(a, b, c, d)));
 
-        final List<Payload> mapped1Result = runtimeFixture.getDao().search(mapped1Type, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> mapped1Result = runtimeFixture.getDao().search(mapped1Type, DAO.QueryCustomizer.builder()
                 .orderBy(DAO.OrderBy.builder()
                         .attribute(nameOfMapped1Attribute)
                         .descending(true)
@@ -441,7 +442,7 @@ public class StaticDataTest {
         assertThat(mapped1Result.get(2).getAs(String.class, "name"), equalTo("b"));
         assertThat(mapped1Result.get(3).getAs(String.class, "name"), equalTo("a"));
 
-        final List<Payload> mapped2Result = runtimeFixture.getDao().search(mapped2Type, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> mapped2Result = runtimeFixture.getDao().search(mapped2Type, DAO.QueryCustomizer.builder()
                 .filter("this.name!matches('[ad]')")
                 .orderBy(DAO.OrderBy.builder()
                         .attribute(nameOfMapped2Attribute)
@@ -535,16 +536,16 @@ public class StaticDataTest {
         final EClass testerType = (EClass) runtimeFixture.getAsmUtils().resolve(MODEL_NAME + ".Tester").orElseThrow();
 
         final Payload a = runtimeFixture.getDao().create(referencedType, Payload.map("name", "A"), null);
-        final UUID aId = a.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable aId = a.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final Payload b = runtimeFixture.getDao().create(referencedType, Payload.map("name", "B"), null);
-        final UUID bId = b.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable bId = b.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload x = runtimeFixture.getDao().create(referrerType, Payload.map("name", "X"), null);
-        final UUID xId = x.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable xId = x.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         final Payload y = runtimeFixture.getDao().create(referrerType, Payload.map("name", "Y"), null);
-        final UUID yId = y.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable yId = y.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final List<Payload> referencedList = runtimeFixture.getDao().search(testerType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> referencedList = runtimeFixture.getDao().search(testerType, DAO.QueryCustomizer.builder()
                         .orderBy(DAO.OrderBy.builder()
                                 .attribute(testerType.getEAllAttributes().stream().filter(attr -> "name".equals(attr.getName())).findAny().orElseThrow())
                                 .descending(true)
@@ -554,11 +555,11 @@ public class StaticDataTest {
                                 .build())
                 .build());
         log.debug("Referenced list: {}", referencedList);
-        final Set<UUID> xy = referencedList.stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+        final Set<Serializable> xy = referencedList.stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
         assertThat(xy, equalTo(ImmutableSet.of(xId, yId)));
 
         referencedList.forEach(item -> {
-            final Set<UUID> ab = item.getAsCollectionPayload("referencedList").stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
+            final Set<Serializable> ab = item.getAsCollectionPayload("referencedList").stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toSet());
             assertThat(ab, equalTo(ImmutableSet.of(aId, bId)));
         });
     }

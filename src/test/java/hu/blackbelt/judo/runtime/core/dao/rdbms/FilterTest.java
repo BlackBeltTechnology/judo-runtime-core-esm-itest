@@ -52,6 +52,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.time.LocalDate;
 import java.util.*;
 import java.util.function.Function;
@@ -250,10 +251,10 @@ public class FilterTest {
                 "lastName", "Gipsz",
                 "email", "gipsz.jakab@example.com",
                 "birthDate", LocalDate.of(2001, 2, 3)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p1Id = p1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p1Id = p1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #1 ({}): {}", p1Id, p1);
 
@@ -262,10 +263,10 @@ public class FilterTest {
                 "lastName", "Teszt",
                 "email", "teszt.elek@example.com",
                 "birthDate", LocalDate.of(2001, 3, 1)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p2Id = p2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p2Id = p2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #2 ({}): {}", p2Id, p2);
 
@@ -274,74 +275,74 @@ public class FilterTest {
                 "lastName", "Nagy",
                 "email", "nagyanyo@example.com",
                 "birthDate", LocalDate.of(1972, 9, 10)
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID p3Id = p3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable p3Id = p3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created person #3 ({}): {}", p3Id, p3);
 
         runtimeFixture.getDao().setReference(childrenOfAccessTokenReference, p3Id, Collections.singleton(p2Id));
 
-        final List<Payload> peopleByEmail = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> peopleByEmail = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.email == 'teszt.elek@example.com'")
                 .build());
         log.debug("People by email: {}", peopleByEmail);
         assertThat(peopleByEmail, hasSize(1));
         assertThat(peopleByEmail.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p2Id));
 
-        final long peopleByEmailCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long peopleByEmailCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.email == 'teszt.elek@example.com'")
                 .build());
         log.debug("People by email count: {}", peopleByEmailCount);
         assertThat(peopleByEmailCount, equalTo(1L));
 
-        final List<Payload> peopleByName = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> peopleByName = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.fullName == 'Jakab Gipsz'")
                 .build());
         log.debug("People by name: {}", peopleByName);
         assertThat(peopleByName, hasSize(1));
         assertThat(peopleByName.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p1Id));
 
-        final List<Payload> noChildrenByName = runtimeFixture.getDao().searchNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> noChildrenByName = runtimeFixture.getDao().searchNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.builder()
                 .filter("this.fullName == 'Teszt, Elek'")
                 .build());
         log.debug("Children by name: {}", noChildrenByName);
         assertThat(noChildrenByName, hasSize(0));
 
-        final long noChildrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long noChildrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.builder()
                 .filter("this.fullName == 'Teszt, Elek'")
                 .build());
         log.debug("Children by name count: {}", noChildrenByNameCount);
         assertThat(noChildrenByNameCount, equalTo(0L));
 
-        final List<Payload> childrenByName = runtimeFixture.getDao().searchNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> childrenByName = runtimeFixture.getDao().searchNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.builder()
                 .filter("this.fullName == 'Elek Teszt'")
                 .build());
         log.debug("Children by name: {}", childrenByName);
         assertThat(childrenByName, hasSize(1));
         assertThat(childrenByName.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p2Id));
 
-        final long childrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long childrenByNameCount = runtimeFixture.getDao().countNavigationResultAt(p3Id, childrenOfAccessTokenReference, DAO.QueryCustomizer.builder()
                 .filter("this.fullName == 'Elek Teszt'")
                 .build());
         log.debug("Children by name count: {}", childrenByNameCount);
         assertThat(childrenByNameCount, equalTo(1L));
 
-        final List<Payload> peopleByBirthDate = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> peopleByBirthDate = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.birthDate >= `2001-02-01` and this.birthDate < `2001-03-01`")
                 .build());
         log.debug("People by birth date: {}", peopleByBirthDate);
         assertThat(peopleByBirthDate, hasSize(1));
         assertThat(peopleByBirthDate.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()), equalTo(p1Id));
 
-        final long peopleByBirthDateCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long peopleByBirthDateCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.birthDate >= `2001-02-01` and this.birthDate < `2001-03-01`")
                 .build());
         log.debug("People by birth date count: {}", peopleByBirthDateCount);
         assertThat(peopleByBirthDateCount, equalTo(1L));
 
-        final List<Payload> peopleOver18a = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> peopleOver18a = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.ageAt2020 >= 18.0")
                 .orderByList(Arrays.asList(
                         DAO.OrderBy.builder().attribute(firstNameOfPersonTokenAttribute).descending(false).build(),
@@ -350,7 +351,7 @@ public class FilterTest {
                 .build());
         log.debug("People over 18 at 2020 (ordered): {}", peopleOver18a);
         assertThat(peopleOver18a.stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList()), equalTo(Arrays.asList(p3Id, p2Id, p1Id)));
-        final List<Payload> peopleOver18b = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> peopleOver18b = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.ageAt2020 >= 18.0")
                 .orderByList(Arrays.asList(
                         DAO.OrderBy.builder().attribute(firstNameOfPersonTokenAttribute).descending(true).build(),
@@ -360,26 +361,26 @@ public class FilterTest {
         log.debug("People over 18 at 2020 (reverse ordered): {}", peopleOver18b);
         assertThat(peopleOver18b.stream().map(p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName())).collect(Collectors.toList()), equalTo(Arrays.asList(p1Id, p2Id, p3Id)));
 
-        final List<Payload> examplePeople = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> examplePeople = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.email!matches('.*@example.com')")
                 .build());
         log.debug("Example people: {}", examplePeople);
         assertThat(examplePeople, hasSize(3));
 
 
-        final long examplePeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long examplePeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.email!matches('.*@example.com')")
                 .build());
         log.debug("Example people count: {}", examplePeopleCount);
         assertThat(examplePeopleCount, equalTo(3L));
 
-        final List<Payload> kPeople = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final List<Payload> kPeople = runtimeFixture.getDao().search(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.fullName!matches('.*k.*')")
                 .build());
         log.debug("People with name containing k: {}", kPeople);
         assertThat(kPeople, hasSize(2));
 
-        final long kPeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final long kPeopleCount = runtimeFixture.getDao().count(accessTokenType, DAO.QueryCustomizer.builder()
                 .filter("this.fullName!matches('.*k.*')")
                 .build());
         log.debug("People with name containing k count: {}", kPeopleCount);
@@ -499,7 +500,7 @@ public class FilterTest {
                 "integerNum", -1,
                 "doubleNum", 1.0
         ), null);
-        final UUID e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = e1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #1 ({}): {}", e1Id, e1);
 
@@ -508,7 +509,7 @@ public class FilterTest {
                 "integerNum", 1,
                 "doubleNum", 1.0
         ), null);
-        final UUID e2Id = e2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e2Id = e2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #2 ({}): {}", e2Id, e2);
 
@@ -517,11 +518,11 @@ public class FilterTest {
                 "integerNum", 1,
                 "doubleNum", -1.0
         ), null);
-        final UUID e3Id = e3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e3Id = e3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created entity #3 ({}): {}", e3Id, e3);
 
-        List<Payload> listOfNegativeIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        List<Payload> listOfNegativeIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.builder()
                 .filter("this.integerNum == -1")
                 .build());
 
@@ -529,7 +530,7 @@ public class FilterTest {
         assertThat(listOfNegativeIntegerNum.size(), equalTo(1));
         assertEquals(e1Id, listOfNegativeIntegerNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
 
-        List<Payload> listOfNegativeDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        List<Payload> listOfNegativeDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.builder()
                 .filter("this.doubleNum == -1.0")
                 .build());
 
@@ -537,7 +538,7 @@ public class FilterTest {
         assertThat(listOfNegativeDoubleNum.size(), equalTo(1));
         assertEquals(e3Id, listOfNegativeDoubleNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
 
-        List<Payload> listOfNegativeDerivedIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        List<Payload> listOfNegativeDerivedIntegerNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.builder()
                 .filter("this.derivedIntegerNum == -1")
                 .build());
 
@@ -545,7 +546,7 @@ public class FilterTest {
         assertThat(listOfNegativeDerivedIntegerNum.size(), equalTo(1));
         assertEquals(e1Id, listOfNegativeDerivedIntegerNum.get(0).getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
 
-        List<Payload> listOfNegativeDerivedDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        List<Payload> listOfNegativeDerivedDoubleNum = runtimeFixture.getDao().search(transferType, DAO.QueryCustomizer.builder()
                 .filter("this.derivedDoubleNum == -1.0")
                 .build());
 
@@ -593,15 +594,15 @@ public class FilterTest {
 
         final Payload example1 = runtimeFixture.getDao().create(exampleType, Payload.map(
                 "stringAttr", "\\apple"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e1Id = example1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e1Id = example1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Created example entity #1 ({}): {}", e1Id, example1);
 
         assertThat(
-                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
                         .filter("this.stringAttr!like('%\\\\apple%')")
                         .build()),
                 equalTo(1L)
@@ -609,13 +610,13 @@ public class FilterTest {
 
         final Payload example2 = runtimeFixture.getDao().create(exampleType, Payload.map(
                 "stringAttr", "\\a\n"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e2Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e2Id = example2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #2 ({}): {}", e2Id, example2);
         assertThat(
-                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
                         .filter("this.stringAttr!like('%\\\\a\n%')")
                         .build()),
                 equalTo(1L)
@@ -623,13 +624,13 @@ public class FilterTest {
 
         final Payload example3 = runtimeFixture.getDao().create(exampleType, Payload.map(
                 "stringAttr", "\t\r\n\b\f"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e3Id = example3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e3Id = example3.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #3 ({}): {}", e3Id, example3);
         assertThat(
-                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
                         .filter("this.stringAttr!like('%\t\r\n\b\f%')")
                         .build()),
                 equalTo(1L)
@@ -637,13 +638,13 @@ public class FilterTest {
 
         final Payload example4 = runtimeFixture.getDao().create(exampleType, Payload.map(
                 "stringAttr", "\\napple"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable e4Id = example4.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("Created example entity #4 ({}): {}", e2Id, example2);
         assertThat(
-                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+                runtimeFixture.getDao().count(exampleType, DAO.QueryCustomizer.builder()
                         .filter("this.stringAttr!like('%\\\\napple%')")
                         .build()),
                 equalTo(1L)
@@ -731,25 +732,25 @@ public class FilterTest {
                 .findAny()
                 .orElseThrow(() -> new IllegalStateException("RedBalls reference of actor not found in ASM model"));
 
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "red"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "red"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "blue"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "blue"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "green"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "green"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "red"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "red"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        runtimeFixture.getDao().create(ballType, Payload.map("color", "yellow"), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
 
@@ -911,19 +912,19 @@ public class FilterTest {
         final EReference carsInHungaryReference = testerType.getEAllReferences().stream().filter(r -> "carsInHungary".equals(r.getName())).findAny().orElseThrow();
         final EReference carsOfKnownContinentsReference = testerType.getEAllReferences().stream().filter(r -> "carsOfKnownContinents".equals(r.getName())).findAny().orElseThrow();
 
-        final Payload country1 = runtimeFixture.getDao().create(countryType, Payload.map("name", "Hungary", "continent", 2), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload country1 = runtimeFixture.getDao().create(countryType, Payload.map("name", "Hungary", "continent", 2), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final Payload city1 = runtimeFixture.getDao().create(cityType, Payload.map("name", "Budapest", "country", country1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload city1 = runtimeFixture.getDao().create(cityType, Payload.map("name", "Budapest", "country", country1), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final Payload city2 = runtimeFixture.getDao().create(cityType, Payload.map("name", "Debrecen", "country", country1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload city2 = runtimeFixture.getDao().create(cityType, Payload.map("name", "Debrecen", "country", country1), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final Payload p1 = runtimeFixture.getDao().create(personType, Payload.map("name", "Gipsz Jakab", "city", city1), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload p1 = runtimeFixture.getDao().create(personType, Payload.map("name", "Gipsz Jakab", "city", city1), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final Payload p2 = runtimeFixture.getDao().create(personType, Payload.map("name", "Teszt Elek", "city", city2), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload p2 = runtimeFixture.getDao().create(personType, Payload.map("name", "Teszt Elek", "city", city2), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         final Payload c1 = runtimeFixture.getDao().create(carType, Payload.map("licensePlate", "ABC-123", "owner", p1), null);
@@ -1020,10 +1021,10 @@ public class FilterTest {
         final Payload system1 = runtimeFixture.getDao().create(systemType, Payload.map(
                 "production", true,
                 "url", "http://www.store.com"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID system1Id = system1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable system1Id = system1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload productionUrlHolder = runtimeFixture.getDao().getStaticData(productionUrlOfAccessAttribute);
         assertThat(productionUrlHolder.getAs(String.class, productionUrlOfAccessAttribute.getName()), equalTo("http://www.store.com"));
@@ -1031,27 +1032,27 @@ public class FilterTest {
         final Payload developmentUrlHolder = runtimeFixture.getDao().getStaticData(developmentUrlOfAccessAttribute);
         assertThat(developmentUrlHolder.getAs(String.class, developmentUrlOfAccessAttribute.getName()), nullValue());
 
-        final Function<Payload, UUID> extractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
-        final Set<UUID> allSystems1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Function<Payload, Serializable> extractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Set<Serializable> allSystems1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> system1Only1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Set<Serializable> system1Only1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(system1Id))
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> noSystem1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Set<Serializable> noSystem1 = runtimeFixture.getDao().search(systemType, DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(UUID.randomUUID()))
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
 
-        final Set<UUID> system1Only2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Set<Serializable> system1Only2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .stream().map(extractor).collect(Collectors.toSet());
-        final Set<UUID> noSystem2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Set<Serializable> noSystem2 = runtimeFixture.getDao().searchReferencedInstancesOf(systemsOfAccessReference, systemsOfAccessReference.getEReferenceType(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .instanceIds(Collections.singleton(UUID.randomUUID()))
                         .build())
@@ -1183,10 +1184,10 @@ public class FilterTest {
 
         final Payload ball1 = runtimeFixture.getDao().create(ballType, Payload.map(
                 "color", "BLUE"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID ball1Id = ball1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable ball1Id = ball1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info2 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #2: {}", info2);
@@ -1199,11 +1200,11 @@ public class FilterTest {
 
         final Payload ball2 = runtimeFixture.getDao().create(ballType, Payload.map(
                 "color", "RED"
-        ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
         @SuppressWarnings("unused")
-        final UUID ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable ball2Id = ball2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload info3 = runtimeFixture.getDao().getStaticFeatures(accessType);
         log.debug("info #3: {}", info3);
@@ -1216,7 +1217,7 @@ public class FilterTest {
 
         final Payload box1 = runtimeFixture.getDao().create(boxType, Payload.empty(), null);
         log.debug("Box1: {}", box1);
-        final UUID box1Id = box1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable box1Id = box1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         assertThat(box1.get("hasBalls1"), equalTo(false));
         assertThat(box1.get("hasBalls2"), equalTo(false));
         assertThat(box1.get("hasNoBalls1"), equalTo(true));

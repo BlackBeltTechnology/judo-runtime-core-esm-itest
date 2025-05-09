@@ -47,6 +47,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
+import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -279,53 +280,53 @@ public class TenderTest {
         runtimeFixture.dropDatabase();
     }
 
-    private UUID createCompany(final String name) {
+    private Serializable createCompany(final String name) {
         final EClass companyType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Company").orElseThrow();
 
         final Payload company = runtimeFixture.getDao().create(companyType, map(
                 "name", name
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );
 
-        final UUID companyId = company.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable companyId = company.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Company {} created with ID: {}", name, companyId);
 
         return companyId;
     }
 
-    private UUID createTender(final String subject) {
+    private Serializable createTender(final String subject) {
         final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").orElseThrow();
 
         final Payload tender = runtimeFixture.getDao().create(tenderType, map(
                 "subject", subject
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );
 
-        final UUID tenderId = tender.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable tenderId = tender.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Tender {} created with ID: {}", subject, tenderId);
 
         return tenderId;
     }
 
-    private UUID createParticipant(final UUID tender, final UUID company, final int score) {
+    private Serializable createParticipant(final Serializable tender, final Serializable company, final int score) {
         final EClass tenderType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Tender").orElseThrow();
         final EReference participantsOfTender = tenderType.getEAllReferences().stream().filter(r -> "participants".equals(r.getName())).findAny().orElseThrow();
 
         final Payload participant = runtimeFixture.getDao().createNavigationInstanceAt(tender, participantsOfTender, map(
                 "company", map(runtimeFixture.getIdProvider().getName(), company),
                 "score", score
-                ), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                ), DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build()
         );
 
-        final UUID participantId = participant.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable participantId = participant.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         log.debug("Participant {} of tender {} with score {} created with ID: {}", company, tender, score, participantId);
 
@@ -381,8 +382,8 @@ public class TenderTest {
                         "      GROUP BY p.`M.Tender#participants`) AS winner ON (winner.ID = p0.ID)")
                 .build());
 
-        final Map<Tender, UUID> tenders = new HashMap<>();
-        final Map<Company, UUID> companies = new HashMap<>();
+        final Map<Tender, Serializable> tenders = new HashMap<>();
+        final Map<Company, Serializable> companies = new HashMap<>();
 
         for (Tender t : Tender.values()) {
             tenders.put(t, createTender(t.name()));
@@ -428,7 +429,7 @@ public class TenderTest {
         assertThat(customWinnerIdOfTender1.orElseThrow(), equalTo(companies.get(Company.COMPANY2)));
 
         if (TEST_AGGREGATIONS) {
-            final Set<UUID> winnersIdsOfTender1 = tender1.filter(t -> t.get("winners") != null)
+            final Set<? extends Serializable> winnersIdsOfTender1 = tender1.filter(t -> t.get("winners") != null)
                     .map(t -> t.getAsCollectionPayload("winners").stream()
                             .map(w -> w.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                             .collect(Collectors.toSet()))
@@ -436,12 +437,12 @@ public class TenderTest {
             assertThat(winnersIdsOfTender1, equalTo(ImmutableSet.of(
                     companies.get(Company.COMPANY2)
             )));
-            final Optional<UUID> lastIdOfTender1 = tender1
+            final Optional<Serializable> lastIdOfTender1 = tender1
                     .filter(t -> t.get("last") != null)
                     .map(t -> t.getAsPayload("last").getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()));
             assertThat(lastIdOfTender1.isPresent(), equalTo(Boolean.TRUE));
             assertThat(lastIdOfTender1.orElseThrow(), equalTo(companies.get(Company.COMPANY3)));
-            final Set<UUID> lastsIdsOfTender1 = tender1.filter(t -> t.get("lasts") != null)
+            final Set<? extends Serializable> lastsIdsOfTender1 = tender1.filter(t -> t.get("lasts") != null)
                     .map(t -> t.getAsCollectionPayload("lasts").stream()
                             .map(l -> l.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                             .collect(Collectors.toSet()))
@@ -505,7 +506,7 @@ public class TenderTest {
         )));
 
         if (TEST_AGGREGATIONS) {
-            final Set<UUID> winnersIdsOfTender3 = tender3.filter(t -> t.get("winners") != null)
+            final Set<? extends Serializable> winnersIdsOfTender3 = tender3.filter(t -> t.get("winners") != null)
                     .map(t -> t.getAsCollectionPayload("winners").stream()
                             .map(w -> w.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                             .collect(Collectors.toSet()))
@@ -515,7 +516,7 @@ public class TenderTest {
                     companies.get(Company.COMPANY7)
             )));
 
-            final Set<UUID> customWinnersIdsOfTender3 = tender3.filter(t -> t.get("customWinners") != null)
+            final Set<? extends Serializable> customWinnersIdsOfTender3 = tender3.filter(t -> t.get("customWinners") != null)
                     .map(t -> t.getAsCollectionPayload("customWinners").stream()
                             .map(w -> w.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName()))
                             .collect(Collectors.toSet()))

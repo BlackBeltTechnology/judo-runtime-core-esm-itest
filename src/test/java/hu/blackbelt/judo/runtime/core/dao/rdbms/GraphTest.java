@@ -39,6 +39,7 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.Optional;
@@ -158,22 +159,22 @@ public class GraphTest {
         final EReference targets = nodeDto.getEAllReferences().stream().filter(a -> TARGETS_RELATION.equals(a.getName())).findAny().orElseThrow();
 
         log.debug("Saving source1...");
-        final Payload savedSource1 = testFixture.getDao().create(nodeDto, source1, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedSource1 = testFixture.getDao().create(nodeDto, source1, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID source1Id = savedSource1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
+        final Serializable source1Id = savedSource1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
         log.debug("  - saved source1: {}", source1Id);
         log.debug("Saving target1...");
-        final Payload savedTarget1 = testFixture.getDao().create(nodeDto, target1, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedTarget1 = testFixture.getDao().create(nodeDto, target1, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID node1Id = savedTarget1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
+        final Serializable node1Id = savedTarget1.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
         log.debug("  - saved target1: {}", node1Id);
         log.debug("Saving target2...");
-        final Payload savedTarget2 = testFixture.getDao().create(nodeDto, target2, DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Payload savedTarget2 = testFixture.getDao().create(nodeDto, target2, DAO.QueryCustomizer.builder()
                 .mask(Collections.emptyMap())
                 .build());
-        final UUID node2Id = savedTarget2.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
+        final Serializable node2Id = savedTarget2.getAs(testFixture.getIdProvider().getType(), testFixture.getIdProvider().getName());
         log.debug("  - saved target2: {}", node2Id);
 
         testFixture.getDao().addReferences(targets, source1Id, Arrays.asList(node1Id, node2Id));

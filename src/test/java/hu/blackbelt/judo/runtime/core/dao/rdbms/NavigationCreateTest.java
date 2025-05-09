@@ -46,6 +46,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.UUID;
@@ -133,15 +134,15 @@ public class NavigationCreateTest {
         final EClass entityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(ENTITY_A_FQ_NAME).orElseThrow();
         final EReference entityAEReference = runtimeFixture.getAsmUtils().resolveReference(RELATION_FQ_NAME).orElseThrow();
 
-        final UUID entityBaseID = runtimeFixture.getDao()
-                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityBaseID = runtimeFixture.getDao()
+                .create(entityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", entityBaseEClass.getName(), entityBaseID);
 
-        final UUID entityA1ID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable entityA1ID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -155,7 +156,7 @@ public class NavigationCreateTest {
 
         if(relationKind.equals(ASSOCIATION)) {
             assertDoesNotThrow(
-                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                             .mask(Collections.emptyMap())
                             .build()),
                     String.format("Creating another instance of \"%s\" should not cause IllegalArgumentException exception" +
@@ -170,7 +171,7 @@ public class NavigationCreateTest {
                     not(ImmutableSet.of(entityA1ID)));
         } else if (relationKind.equals(COMPOSITION)){
             assertThrows(IllegalArgumentException.class,
-                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+                    () -> runtimeFixture.getDao().createNavigationInstanceAt(entityBaseID, entityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                             .mask(Collections.emptyMap())
                             .build()),
                     String.format("Creating another instance of \"%s\" should cause IllegalArgumentException exception" +
@@ -249,15 +250,15 @@ public class NavigationCreateTest {
         final EClass transferEntityAEClass = runtimeFixture.getAsmUtils().getClassByFQName(TRANSFER_ENTITY_A_FQ_NAME).orElseThrow();
         final EReference transferEntityAEReference = runtimeFixture.getAsmUtils().resolveReference(TRANSFER_RELATION_FQ_NAME).orElseThrow();
 
-        final UUID transferEntityBaseID = runtimeFixture.getDao()
-                .create(transferEntityBaseEClass, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable transferEntityBaseID = runtimeFixture.getDao()
+                .create(transferEntityBaseEClass, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
         log.debug("{} created with ID: {}", transferEntityBaseEClass.getName(), transferEntityBaseID);
 
-        final UUID transferEntityAID = runtimeFixture.getDao()
-                .createNavigationInstanceAt(transferEntityBaseID, transferEntityAEReference, Payload.empty(), DAO.QueryCustomizer.<java.io.Serializable>builder()
+        final Serializable transferEntityAID = runtimeFixture.getDao()
+                .createNavigationInstanceAt(transferEntityBaseID, transferEntityAEReference, Payload.empty(), DAO.QueryCustomizer.builder()
                         .mask(Collections.emptyMap())
                         .build())
                 .getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
@@ -265,7 +266,7 @@ public class NavigationCreateTest {
 
         final Payload navigationResult = runtimeFixture.getDao()
                 .getNavigationResultAt(transferEntityBaseID, transferEntityAEReference).get(0);
-        final UUID relationContentID = navigationResult.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable relationContentID = navigationResult.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         assertThat(relationContentID, equalTo(transferEntityAID));
     }

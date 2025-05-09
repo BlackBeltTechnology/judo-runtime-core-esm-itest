@@ -39,6 +39,7 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.junit.jupiter.MockitoExtension;
 
+import java.io.Serializable;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Optional;
@@ -160,11 +161,11 @@ public class SelfNavigationTest {
 
         final Payload entity1 = runtimeFixture.getDao().create(entityType, map("name", "Entity1"), null);
         log.debug("Saved entity #1: {}", entity1);
-        final UUID entity1Id = entity1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable entity1Id = entity1.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final Payload entity2 = runtimeFixture.getDao().create(entityType, map("name", "Entity2"), null);
         log.debug("Saved entity #2: {}", entity2);
-        final UUID entity2Id = entity2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
+        final Serializable entity2Id = entity2.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
         final List<Payload> selfOfEntity1 = runtimeFixture.getDao().getNavigationResultAt(entity1Id, selfOfE);
         log.debug("Self of E #1: {}", selfOfEntity1);

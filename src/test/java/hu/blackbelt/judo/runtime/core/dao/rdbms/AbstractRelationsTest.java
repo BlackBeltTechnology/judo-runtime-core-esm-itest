@@ -477,7 +477,7 @@ public abstract class AbstractRelationsTest {
     }
 
     protected JudoRuntimeFixture runtimeFixture;
-    protected IdentifierProvider<UUID> uuid;
+    protected IdentifierProvider uuid;
     protected JudoDatasourceFixture datasourceFixture;
 
     void init(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
