@@ -63,10 +63,7 @@ import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStrin
 import static org.hamcrest.CoreMatchers.equalTo;
 import static org.hamcrest.CoreMatchers.notNullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertFalse;
-import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
+import static org.junit.jupiter.api.Assertions.*;
 
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -718,6 +715,201 @@ public class DefaultsTest {
         assertEquals("defaultTarget1", instanceOfRTC1.getAs(String.class, "transferStr"));
         Payload instanceOfRTC2 = instanceOfBT.getAsPayload("transferC2");
         assertEquals("defaultTarget2", instanceOfRTC2.getAs(String.class, "transferStr"));
+    }
+
+    @Test
+    public void testDefaultOfFunction(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        // C
+        DataMember strAttrC = newDataMemberBuilder()
+                .withName("strAttr")
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        EntityType entityC = newEntityTypeBuilder()
+                .withName("C")
+                .withAttributes(strAttrC)
+                .build();
+        entityC.setMappedEntity(entityC);
+
+        TransferObjectType transferC = newTransferObjectTypeBuilder()
+                .withName("CT")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("strAttr")
+                        .withDataType(stringType)
+                        .withBinding(strAttrC)
+                        .withMemberType(MemberType.MAPPED)
+                        .build())
+                .withMappedEntity(entityC)
+                .build();
+
+        // B
+        DataMember strAttrB = newDataMemberBuilder()
+                .withName("strAttr")
+                .withDataType(stringType)
+                .withMemberType(MemberType.STORED)
+                .build();
+
+        EntityType entityB = newEntityTypeBuilder()
+                .withName("B")
+                .withAttributes(strAttrB)
+                .build();
+        entityB.setMappedEntity(entityB);
+
+        TransferObjectType transferB = newTransferObjectTypeBuilder()
+                .withName("BT")
+                .withAttributes(newDataMemberBuilder()
+                        .withName("strAttr")
+                        .withDataType(stringType)
+                        .withBinding(strAttrB)
+                        .withMemberType(MemberType.MAPPED)
+                        .build())
+                .withMappedEntity(entityB)
+                .build();
+
+        // A
+        OneWayRelationMember relationC = newOneWayRelationMemberBuilder()
+                .withName("c")
+                .withTarget(entityC)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withLower(0).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withDefaultExpression(MODEL_NAME + "::C!filter(c | c.strAttr == 'C')!any()")
+                .build();
+
+        OneWayRelationMember relationB = newOneWayRelationMemberBuilder()
+                .withName("b")
+                .withTarget(entityB)
+                .withCreateable(true)
+                .withUpdateable(true)
+                .withDeleteable(true)
+                .withLower(0).withUpper(1)
+                .withMemberType(MemberType.STORED)
+                .withRelationKind(RelationKind.ASSOCIATION)
+                .withDefaultExpression(MODEL_NAME + "::B!filter(b | b.strAttr == 'B')!any()")
+                .build();
+
+        EntityType entityA = newEntityTypeBuilder().withName("A").withRelations(relationB, relationC).build();
+        entityA.setMappedEntity(entityA);
+
+        TransferObjectType transferAWithEntityDefaults = newTransferObjectTypeBuilder()
+                .withName("ATWithEntityDefaults")
+                .withRelations(newOneWayRelationMemberBuilder()
+                            .withName("b")
+                            .withCreateable(true)
+                            .withUpdateable(true)
+                            .withDeleteable(true)
+                            .withTarget(transferB)
+                            .withBinding(relationB)
+                            .withLower(0).withUpper(1)
+                            .withMemberType(MemberType.MAPPED)
+                            .withRelationKind(RelationKind.ASSOCIATION)
+                            .build(),
+                        newOneWayRelationMemberBuilder()
+                                .withName("c")
+                                .withCreateable(true)
+                                . withUpdateable(true)
+                                .withDeleteable(true)
+                                .withTarget(transferC)
+                                .withBinding(relationC)
+                                .withLower(0).withUpper(1)
+                                .withMemberType(MemberType.MAPPED)
+                                .withRelationKind(RelationKind.AGGREGATION)
+                                .build())
+                .withMappedEntity(entityA)
+                .build();
+
+        TransferObjectType transferAWithTransferDefaults = newTransferObjectTypeBuilder()
+                .withName("ATWithTransferDefaults")
+                .withRelations(newOneWayRelationMemberBuilder()
+                                .withName("b")
+                                .withCreateable(true)
+                                .withUpdateable(true)
+                                .withDeleteable(true)
+                                .withTarget(transferB)
+                                .withBinding(relationB)
+                                .withLower(0).withUpper(1)
+                                .withMemberType(MemberType.MAPPED)
+                                .withRelationKind(RelationKind.ASSOCIATION)
+                                .withDefaultExpression(MODEL_NAME + "::B!filter(b | b.strAttr == 'B1')!any()")
+                                .build(),
+                        newOneWayRelationMemberBuilder()
+                                .withName("c")
+                                .withCreateable(true)
+                                . withUpdateable(true)
+                                .withDeleteable(true)
+                                .withTarget(transferC)
+                                .withBinding(relationC)
+                                .withLower(0).withUpper(1)
+                                .withMemberType(MemberType.MAPPED)
+                                .withRelationKind(RelationKind.AGGREGATION)
+                                .withDefaultExpression(MODEL_NAME + "::C!filter(c | c.strAttr == 'C1')!any()")
+                                .build())
+                .withMappedEntity(entityA)
+                .build();
+
+        Model model = newModelBuilder()
+                .withName(MODEL_NAME)
+                .withElements(stringType, entityA, entityB, entityC, transferAWithEntityDefaults, transferAWithTransferDefaults, transferB, transferC)
+                .build();
+
+        //runtimeFixture.setValidateModels(true);
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        DAO dao = runtimeFixture.getDao();
+        Class<? extends Serializable> idType = runtimeFixture.getIdProvider().getType();
+        String idName = runtimeFixture.getIdProvider().getName();
+
+        EClass aEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".A").orElseThrow();
+        EClass bEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".B").orElseThrow();
+        EClass cEClass = runtimeFixture.getAsmClassOpt(DTO_PACKAGE + ".C").orElseThrow();
+        EReference cReference = runtimeFixture.getAsmReferenceOf(aEClass, "c").orElseThrow();
+        EReference bReference = runtimeFixture.getAsmReferenceOf(aEClass, "b").orElseThrow();
+        EClass transferAWithEntityDefaultsEClass = runtimeFixture.getAsmClassOpt(MODEL_NAME + ".ATWithEntityDefaults").orElseThrow();
+        EClass transferAWithTransferDefaultsEClass = runtimeFixture.getAsmClassOpt(MODEL_NAME + ".ATWithTransferDefaults").orElseThrow();
+
+        Payload b = dao.create(bEClass, Payload.map(
+                "strAttr", "B"
+        ), DAO.QueryCustomizer.builder().build());
+        Payload c = dao.create(cEClass, Payload.map(
+                "strAttr", "C"
+        ), DAO.QueryCustomizer.builder().build());
+
+        // Check transfer defaults
+        Payload defaultsOfATWithAssociations = dao.getDefaultsOf(transferAWithEntityDefaultsEClass);
+
+        assertEquals(b.getAs(idType, idName), defaultsOfATWithAssociations.getAsPayload("b").getAs(idType, idName));
+        assertEquals(c.getAs(idType, idName), defaultsOfATWithAssociations.getAsPayload("c").getAs(idType, idName));
+
+        Payload defaultsOfATWithoutAssociations = dao.getDefaultsOf(transferAWithEntityDefaultsEClass, false);
+
+        assertNull(defaultsOfATWithoutAssociations.getAsPayload("b"));
+        assertEquals(c.getAs(idType, idName), defaultsOfATWithoutAssociations.getAsPayload("c").getAs(idType, idName));
+
+        // Check transfer defaults
+        Payload b1 = dao.create(bEClass, Payload.map(
+                "strAttr", "B1"
+        ), DAO.QueryCustomizer.builder().build());
+        Payload c1 = dao.create(cEClass, Payload.map(
+                "strAttr", "C1"
+        ), DAO.QueryCustomizer.builder().build());
+
+        Payload defaultsOfATWithAssociationsInTransfer = dao.getDefaultsOf(transferAWithTransferDefaultsEClass);
+
+        assertEquals(b1.getAs(idType, idName), defaultsOfATWithAssociationsInTransfer.getAsPayload("b").getAs(idType, idName));
+        assertEquals(c1.getAs(idType, idName), defaultsOfATWithAssociationsInTransfer.getAsPayload("c").getAs(idType, idName));
+
+        Payload defaultsOfATWithoutAssociationsInTransfer = dao.getDefaultsOf(transferAWithTransferDefaultsEClass, false);
+
+        assertNull(defaultsOfATWithoutAssociationsInTransfer.getAsPayload("b"));
+        assertEquals(c1.getAs(idType, idName), defaultsOfATWithoutAssociationsInTransfer.getAsPayload("c").getAs(idType, idName));
+
     }
 
 }
