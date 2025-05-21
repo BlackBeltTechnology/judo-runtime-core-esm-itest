@@ -881,7 +881,7 @@ public class DefaultsTest {
                 "strAttr", "C"
         ), DAO.QueryCustomizer.builder().build());
 
-        // Check transfer defaults
+        // Check entity  defaults
         Payload defaultsOfATWithAssociations = dao.getDefaultsOf(transferAWithEntityDefaultsEClass);
 
         assertEquals(b.getAs(idType, idName), defaultsOfATWithAssociations.getAsPayload("b").getAs(idType, idName));
