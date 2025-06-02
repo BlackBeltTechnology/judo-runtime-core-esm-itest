@@ -25,7 +25,6 @@ import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.structure.EntityType;
 import hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember;
 import hu.blackbelt.judo.meta.esm.structure.util.builder.EntityTypeBuilder;
-import hu.blackbelt.judo.meta.esm.type.Primitive;
 import hu.blackbelt.judo.meta.esm.type.StringType;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.*;
 import lombok.extern.slf4j.Slf4j;
@@ -204,7 +203,7 @@ public class ContainmentTest {
     }
 
     @Test
-    public void testContainmentCreatedBeforeContainer() {
+    public void testContainmentCannotBeCreatedBeforeContainer() {
         DAO dao = runtimeFixture.getDao();
         IdentifierProvider idProvider = runtimeFixture.getIdProvider();
         Class<? extends Serializable> idType = idProvider.getType();
@@ -238,10 +237,13 @@ public class ContainmentTest {
         Serializable containmentTarget1Id = dao.create(containmentTargetType, map("containmentTargetName", "CT1"), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
         Serializable containmentTarget2Id = dao.create(containmentTargetType, map("containmentTargetName", "CT2"), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
 
-        dao.create(container1Type, map(
+        IllegalStateException exception = assertThrows(IllegalStateException.class, () -> dao.create(container1Type, map(
                 "container1Name", "CO",
                 "containmentOptional", dao.getByIdentifier(containmentTargetType, containmentTarget2Id).orElseThrow()
-        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName);
+        ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName));
+
+        assertTrue(exception.getMessage().contains("Identifier cannot be set on new composition reference element"));
+        assertTrue(exception.getMessage().contains("containmentOptional"));
 
         dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(containmentTargetId));
         dao.setReference(containmentMultiEReference, container1Id, Arrays.asList(containmentTargetId, containmentTarget1Id, d1Id, d2Id));

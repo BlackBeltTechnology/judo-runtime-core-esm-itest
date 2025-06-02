@@ -138,7 +138,7 @@ public class ScriptTest {
     }
 
     @Test
-    public void entityContainmentSingleCreate(JudoRuntimeFixture fixture, JudoDatasourceFixture datasourceFixture) {
+    public void entitySetContainmentSingle(JudoRuntimeFixture fixture, JudoDatasourceFixture datasourceFixture) {
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addEntity("ProductDetails")
                 .withAttribute("String", "text");
@@ -148,14 +148,15 @@ public class ScriptTest {
                 .withAttribute("String", "text");
         modelBuilder.addMappedTransferObject("ProductInfo", "Product")
                 .withContainment("ProductDetailsInfo", "details", cardinality(0, 1));
-        modelBuilder.addUnboundOperation("init").withBody(
-                "var demo::services::ProductInfo pi = new demo::services::ProductInfo(details = new demo::services::ProductDetailsInfo(text = 'textValue'))\n" +
-                        "return pi")
-                .withOutput("ProductInfo", cardinality(1, 1));
+        modelBuilder.addUnboundOperation("init").withBody("""
+                        var demo::services::ProductInfo pi = new demo::services::ProductInfo()
+                        pi.details = new demo::services::ProductDetailsInfo(text = 'textValue')
+                        return pi
+                        """).withOutput("ProductInfo", cardinality(1, 1));
         fixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(fixture.isInitialized(), "DAO initialized");
         Payload output = run(fixture).getAsPayload(OUTPUT);
-        assertThat(fixture.getContents(DTO + "ProductDetails").size(), is(2));
+        assertThat(fixture.getContents(DTO + "ProductDetails").size(), is(1));
         assertThat(fixture.getContents(DTO + "Product").size(), is(1));
         assertThat(output.get("__entityType"), is("entities.Product"));
         assertThat(output.getAsPayload("details").get("__entityType"), is("entities.ProductDetails"));
