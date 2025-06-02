@@ -242,7 +242,7 @@ public class ContainmentTest {
                 "containmentOptional", dao.getByIdentifier(containmentTargetType, containmentTarget2Id).orElseThrow()
         ), DAO.QueryCustomizer.builder().build()).getAs(idType, idName));
 
-        assertTrue(exception.getMessage().contains("Identifier cannot be set on new composition reference element"));
+        assertTrue(exception.getMessage().contains("Existing reference element cannot be set as a composition"));
         assertTrue(exception.getMessage().contains("containmentOptional"));
 
         dao.setReference(containmentOptionalEReference, container1Id, Collections.singleton(containmentTargetId));
