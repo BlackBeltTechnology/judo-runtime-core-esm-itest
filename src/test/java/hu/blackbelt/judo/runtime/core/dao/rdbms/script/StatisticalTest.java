@@ -136,12 +136,13 @@ public class StatisticalTest {
                 .withProperty("Double", "sum", "self.containment!sum(m | m.number)")
                 .withProperty("Integer", "count", "self.containment!count(c)");
 
-        modelBuilder.addUnboundOperation("init").withBody(
-                "var demo::entities::Container TCr = new demo::entities::Container(" +
-                        "new demo::entities::Contained[]{" +
-                        "new demo::entities::Contained(5), " +
-                        "new demo::entities::Contained(55), " +
-                        "new demo::entities::Contained(45)});");
+        modelBuilder.addUnboundOperation("init").withBody("""
+                        var demo::entities::Container TCr = new demo::entities::Container();
+                        TCr.containment += new demo::entities::Contained(5);
+                        TCr.containment += new demo::entities::Contained(55);
+                        TCr.containment += new demo::entities::Contained(45);
+                """
+        );
 
         testFixture.init(modelBuilder.build(), datasourceFixture);
         assertTrue(testFixture.isInitialized(), "DAO initialized");
