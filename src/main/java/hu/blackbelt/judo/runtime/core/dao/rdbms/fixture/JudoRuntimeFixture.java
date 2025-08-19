@@ -266,8 +266,6 @@ public class JudoRuntimeFixture {
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                             .psmModel(psmModel)
                             .ignorePsm2MeasureTrace(true)
-                            .ignoreAsm2jaxrsapi(true)
-                            .ignoreAsm2Openapi(true)
                             .ignoreAsm2Keycloak(true)
                             .ignoreScript2Operation(true)
                             .validateModels(validateModels)

@@ -80,8 +80,6 @@ public class InsertPayloadDaoProcessorTest {
                     DefaultWorkflowSetupParameters.defaultWorkflowSetupParameters()
                         .psmModel(psmModel)
                         .ignoreAsm2Rdbms(true)
-                        .ignoreAsm2jaxrsapi(true)
-                        .ignoreAsm2Openapi(true)
                         .ignoreAsm2Keycloak(true)
                         .dialectList(Collections.singletonList("hsqldb")));
         final WorkReport workReport = defaultWorkflow.startDefaultWorkflow();

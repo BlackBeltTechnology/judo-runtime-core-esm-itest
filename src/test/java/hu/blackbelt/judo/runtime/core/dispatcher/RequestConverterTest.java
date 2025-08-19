@@ -398,8 +398,6 @@ public class RequestConverterTest {
                         .ignoreAsm2Rdbms(true)
                         .ignoreRdbms2Liquibase(true)
                         .ignoreAsm2Expression(true)
-                        .ignoreAsm2jaxrsapi(true)
-                        .ignoreAsm2Openapi(true)
                         .ignoreAsm2Keycloak(true)
                         .ignoreScript2Operation(true)
                         .validateModels(false)
