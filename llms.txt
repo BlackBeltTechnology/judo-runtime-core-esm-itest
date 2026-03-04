@@ -18,6 +18,25 @@ Key facts:
 - [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines
 - [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD workflow documentation with Mermaid diagrams
 
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): models/judo-meta-asm
+- [judo-meta-esm](../../models/judo-meta-esm): models/judo-meta-esm
+- [judo-meta-expression](../../models/judo-meta-expression): models/judo-meta-expression
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): models/judo-meta-expression-asm
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): models/judo-meta-liquibase
+- [judo-meta-measure](../../models/judo-meta-measure): models/judo-meta-measure
+- [judo-meta-psm](../../models/judo-meta-psm): models/judo-meta-psm
+- [judo-meta-query](../../models/judo-meta-query): models/judo-meta-query
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): models/judo-meta-rdbms
+- [judo-runtime-core](../judo-runtime-core): runtime/judo-runtime-core
+- [judo-tatami](../judo-tatami): runtime/judo-tatami
+- [judo-tatami-base](../judo-tatami-base): runtime/judo-tatami-base
+- [judo-tatami-core](../judo-tatami-core): runtime/judo-tatami-core
+- [judo-psm-generator-sdk-core](../../template/judo-psm-generator-sdk-core): template/judo-psm-generator-sdk-core
+- [epsilon-runtime](../../tools/epsilon-runtime): tools/epsilon-runtime
+- [java-embedded-compiler](../../tools/java-embedded-compiler): tools/java-embedded-compiler
+
 ## Optional
 
 - [pom.xml](pom.xml): Maven build configuration with dependencies, plugins, and profiles
