@@ -1,0 +1,46 @@
+# JUDO Runtime Core ESM ITest
+
+> Integration test suite for the JUDO runtime framework's RDBMS data access layer, validating the complete ESM (Editor Specific Model) to RDBMS transformation pipeline.
+
+Key facts:
+- Java 21, Maven 3.9.4+ (single-module project)
+- Tests the full JUDO transformation pipeline: ESM → PSM (Platform Specific Model) → ASM (Architecture Specific Model) → RDBMS → Liquibase
+- ~75 integration test classes covering CRUD, relations, inheritance, filtering, pagination, expressions, and scripts
+- Supports HSQLDB (in-memory, default), PostgreSQL, and YugabyteDB via TestContainers
+- Uses Eclipse EMF/Ecore, JUDO Tatami, Google Guice, Spring JDBC, and Liquibase
+- Custom JUnit 5 extensions for dependency injection of runtime fixtures and datasources
+- License: EPL-2.0 / GPL 2.0 with Classpath Exception
+
+## Docs
+
+- [README.md](README.md): Project overview with architecture diagrams and test fixture details
+- [AGENTS.md](AGENTS.md): Developer guide with build commands, directory structure, and coding conventions
+- [CONTRIBUTING.md](CONTRIBUTING.md): Contribution guidelines
+- [.github/CIFLOW.md](.github/CIFLOW.md): CI/CD workflow documentation with Mermaid diagrams
+
+## Depends on
+
+- [judo-meta-asm](../../models/judo-meta-asm): ASM metamodel — Ecore-based architecture model with builders and validation
+- [judo-meta-esm](../../models/judo-meta-esm): ESM metamodel — business entities, operations, access points, and UI structures
+- [judo-meta-expression](../../models/judo-meta-expression): Expression metamodel — type-safe numeric, string, temporal, and collection expressions
+- [judo-meta-expression-asm](../../models/judo-meta-expression-asm): Bridges Expression metamodel with ASM for symbolic reference resolution
+- [judo-meta-liquibase](../../models/judo-meta-liquibase): Liquibase database change management metamodel
+- [judo-meta-measure](../../models/judo-meta-measure): SI units metamodel — measures, units, and conversion rates
+- [judo-meta-psm](../../models/judo-meta-psm): PSM metamodel — foundational platform-specific data model
+- [judo-meta-query](../../models/judo-meta-query): Query metamodel — expression-based RDBMS query generation
+- [judo-meta-rdbms](../../models/judo-meta-rdbms): RDBMS schema metamodel with incremental evolution tracking
+- [judo-runtime-core](../judo-runtime-core): Multi-module runtime engine — data access, business logic, REST, and security
+- [judo-tatami](../judo-tatami): Model transformation pipeline — ESM/PSM to deployable application artifacts
+- [judo-tatami-base](../judo-tatami-base): PSM transformation pipeline — models to schemas, expressions, and configurations
+- [judo-tatami-core](../judo-tatami-core): EMF transformation trace tracking and composable workflow engine
+- [judo-psm-generator-sdk-core](../../template/judo-psm-generator-sdk-core): Generates SDK core layer — DAOs, DTOs, builders, and DI wiring from PSM
+- [epsilon-runtime](../../tools/epsilon-runtime): Eclipse Epsilon runtime for Maven and OSGi environments
+- [java-embedded-compiler](../../tools/java-embedded-compiler): Runtime Java compilation with JDK javac and Eclipse ECJ backends
+
+## Optional
+
+- [pom.xml](pom.xml): Maven build configuration with dependencies, plugins, and profiles
+- [.github/workflows/build.yml](.github/workflows/build.yml): Main CI workflow — build, test, deploy, tag
+- [.github/workflows/release.yml](.github/workflows/release.yml): Manual release workflow
+- [LICENSE.txt](LICENSE.txt): EPL 2.0 / GPL 2.0 dual license text
+- [Dockerfile](Dockerfile): Container image build configuration
