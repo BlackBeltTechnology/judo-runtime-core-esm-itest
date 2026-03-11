@@ -495,4 +495,111 @@ public class CastTest {
         assertTrue(unchangedPinkLadyApple.isPresent());
         assertThat(unchangedPinkLadyApple.orElseThrow(), equalTo(updatedPinkLadyApple));
     }
+
+    @Test
+    public void testKindOf() {
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+
+        createApple(AppleVariety.GALA);
+        createPear(PearVariety.WILLIAMS);
+
+        final List<Payload> fruits = runtimeFixture.getDao().getAllOf(fruitType);
+        assertEquals(2, fruits.size());
+
+        final Payload apple = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "appleKind")))
+                .findFirst().orElseThrow();
+        final Payload pear = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "pearKind")))
+                .findFirst().orElseThrow();
+
+        // Apple: kindOf Apple=true, kindOf Fruit=true, kindOf Pear=false
+        assertTrue(apple.getAs(Boolean.class, "appleKind"));
+        assertTrue(apple.getAs(Boolean.class, "fruitKind"));
+        assertFalse(apple.getAs(Boolean.class, "pearKind"));
+
+        // Pear: kindOf Pear=true, kindOf Fruit=true, kindOf Apple=false
+        assertTrue(pear.getAs(Boolean.class, "pearKind"));
+        assertTrue(pear.getAs(Boolean.class, "fruitKind"));
+        assertFalse(pear.getAs(Boolean.class, "appleKind"));
+    }
+
+    @Test
+    public void testTypeOf() {
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+
+        createApple(AppleVariety.GALA);
+        createPear(PearVariety.WILLIAMS);
+
+        final List<Payload> fruits = runtimeFixture.getDao().getAllOf(fruitType);
+        assertEquals(2, fruits.size());
+
+        final Payload apple = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "appleType")))
+                .findFirst().orElseThrow();
+        final Payload pear = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "pearType")))
+                .findFirst().orElseThrow();
+
+        // Apple: typeOf Apple=true, typeOf Fruit=false (abstract base), typeOf Pear=false
+        assertTrue(apple.getAs(Boolean.class, "appleType"));
+        assertFalse(apple.getAs(Boolean.class, "fruitType"));
+        assertFalse(apple.getAs(Boolean.class, "pearType"));
+
+        // Pear: typeOf Pear=true, typeOf Fruit=false, typeOf Apple=false
+        assertTrue(pear.getAs(Boolean.class, "pearType"));
+        assertFalse(pear.getAs(Boolean.class, "fruitType"));
+        assertFalse(pear.getAs(Boolean.class, "appleType"));
+    }
+
+    @Test
+    public void testAsType() {
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+
+        createApple(AppleVariety.GALA);
+        createPear(PearVariety.WILLIAMS);
+
+        final List<Payload> fruits = runtimeFixture.getDao().getAllOf(fruitType);
+
+        final Payload apple = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "appleType")))
+                .findFirst().orElseThrow();
+        final Payload pear = fruits.stream()
+                .filter(f -> Boolean.TRUE.equals(f.getAs(Boolean.class, "pearType")))
+                .findFirst().orElseThrow();
+
+        // Apple: asType(Apple) defined, asType(Pear) not defined
+        assertTrue(apple.getAs(Boolean.class, "appleKind2"));
+        assertFalse(apple.getAs(Boolean.class, "pearKind2"));
+
+        // Pear: asType(Pear) defined, asType(Apple) not defined
+        assertTrue(pear.getAs(Boolean.class, "pearKind2"));
+        assertFalse(pear.getAs(Boolean.class, "appleKind2"));
+    }
+
+    @Test
+    public void testAsCollection() {
+        final EClass appleType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Apple").orElseThrow();
+        final EClass fruitType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Fruit").orElseThrow();
+        final EClass storeType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".Store").orElseThrow();
+        final EReference allGalaApplesRef = storeType.getEAllReferences().stream()
+                .filter(r -> "allGalaApples".equals(r.getName())).findAny().orElseThrow();
+        final EReference allWilliamsPearsRef = storeType.getEAllReferences().stream()
+                .filter(r -> "allWilliamsPears".equals(r.getName())).findAny().orElseThrow();
+
+        createApple(AppleVariety.GALA);
+        createApple(AppleVariety.GALA);
+        createApple(AppleVariety.PINK_LADY);
+        createPear(PearVariety.WILLIAMS);
+        createPear(PearVariety.ANJOU);
+
+        // allGalaApples uses Fruit!asCollection(Apple)!filter(variety == GALA)
+        final List<Payload> galaApples = runtimeFixture.getDao().getAllReferencedInstancesOf(allGalaApplesRef, appleType);
+        assertEquals(2, galaApples.size());
+        galaApples.forEach(a -> assertThat(a.getAs(Integer.class, "variety"), equalTo(AppleVariety.GALA.ordinal())));
+
+        // allWilliamsPears uses Fruit!filter(f | f!asType(Pear).variety == PearVariety#WILLIAMS)
+        final List<Payload> williamsPears = runtimeFixture.getDao().getAllReferencedInstancesOf(allWilliamsPearsRef, fruitType);
+        assertEquals(1, williamsPears.size());
+    }
 }

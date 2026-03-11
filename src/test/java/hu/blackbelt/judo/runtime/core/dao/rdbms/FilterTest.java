@@ -54,6 +54,8 @@ import org.testcontainers.shaded.com.google.common.collect.ImmutableSet;
 
 import java.io.Serializable;
 import java.time.LocalDate;
+import java.time.LocalDateTime;
+import java.time.LocalTime;
 import java.util.*;
 import java.util.function.Function;
 import java.util.stream.Collectors;
@@ -72,6 +74,7 @@ import static org.hamcrest.CoreMatchers.nullValue;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.hamcrest.collection.IsCollectionWithSize.hasSize;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @ExtendWith(MockitoExtension.class)
@@ -1240,5 +1243,273 @@ public class FilterTest {
         assertThat(box2.get("hasNoBalls1"), equalTo(true));
         assertThat(box2.get("hasNoBalls2"), equalTo(true));
         assertThat(box2.get("hasNoBalls3"), equalTo(true));
+    }
+
+    @Test
+    public void testScaledNumberFilter(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final NumericType scaledType = newNumericTypeBuilder().withName("Scaled").withPrecision(9).withScale(2).build();
+
+        final DataMember nameAttr = newDataMemberBuilder().withName("name").withDataType(stringType).withRequired(true).withMemberType(MemberType.STORED).build();
+        final DataMember scaledAttr = newDataMemberBuilder().withName("scaledAttr").withDataType(scaledType).withMemberType(MemberType.STORED).build();
+
+        final EntityType entity = newEntityTypeBuilder().withName("ScaledEntity").withAttributes(nameAttr, scaledAttr).build();
+        useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity).build()).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(stringType, scaledType, entity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".ScaledEntity").orElseThrow();
+
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "A", "scaledAttr", 1.23), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "B", "scaledAttr", 2.34), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "C"), null); // undefined
+
+        // Equality
+        List<Payload> results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr == 1.23").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        // Range
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr >= 1 and this.scaledAttr <= 2").build());
+        assertThat(results, hasSize(1));
+
+        // Inequality
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr != 1.23").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("B"));
+
+        // Greater than / less than
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr >= 1.23").build());
+        assertThat(results, hasSize(2));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr > 1.23").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("B"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr <= 2.34").build());
+        assertThat(results, hasSize(2));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr < 2.34").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        // isDefined / isUndefined
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr!isUndefined()").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("C"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.scaledAttr!isDefined()").build());
+        assertThat(results, hasSize(2));
+    }
+
+    @Test
+    public void testTimestampFilter(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final TimestampType timestampType = newTimestampTypeBuilder().withName("Timestamp").withBaseUnit(DurationType.SECOND).build();
+
+        final DataMember nameAttr = newDataMemberBuilder().withName("name").withDataType(stringType).withRequired(true).withMemberType(MemberType.STORED).build();
+        final DataMember tsAttr = newDataMemberBuilder().withName("tsAttr").withDataType(timestampType).withMemberType(MemberType.STORED).build();
+
+        final EntityType entity = newEntityTypeBuilder().withName("TsEntity").withAttributes(nameAttr, tsAttr).build();
+        useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity).build()).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(stringType, timestampType, entity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TsEntity").orElseThrow();
+
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "A", "tsAttr", LocalDateTime.of(2022, 7, 11, 19, 9, 33)), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "B", "tsAttr", LocalDateTime.of(1999, 9, 19, 9, 9, 9)), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "C"), null); // undefined
+
+        // Equality
+        List<Payload> results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr == `2022-07-11T19:09:33`").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        // Inequality
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr != `2022-07-11T19:09:33`").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("B"));
+
+        // Range
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr >= `1999-09-19T09:09:09`").build());
+        assertThat(results, hasSize(2));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr <= `2022-07-11T19:09:33`").build());
+        assertThat(results, hasSize(2));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr > `1999-09-19T09:09:09`").build());
+        assertThat(results, hasSize(1));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr < `2022-07-11T19:09:33`").build());
+        assertThat(results, hasSize(1));
+
+        // isDefined / isUndefined
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr!isUndefined()").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("C"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.tsAttr!isDefined()").build());
+        assertThat(results, hasSize(2));
+    }
+
+    @Test
+    public void testTimeFilter(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final TimeType timeType = newTimeTypeBuilder().withName("Time").withBaseUnit(DurationType.SECOND).build();
+
+        final DataMember nameAttr = newDataMemberBuilder().withName("name").withDataType(stringType).withRequired(true).withMemberType(MemberType.STORED).build();
+        final DataMember timeAttr = newDataMemberBuilder().withName("timeAttr").withDataType(timeType).withMemberType(MemberType.STORED).build();
+
+        final EntityType entity = newEntityTypeBuilder().withName("TimeEntity").withAttributes(nameAttr, timeAttr).build();
+        useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity).build()).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(stringType, timeType, entity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".TimeEntity").orElseThrow();
+
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "A", "timeAttr", LocalTime.of(23, 59, 59)), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "B", "timeAttr", LocalTime.of(12, 34, 56)), null);
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "C"), null); // undefined
+
+        // Equality
+        List<Payload> results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr == `23:59:59`").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        // Range
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr >= `12:34:56`").build());
+        assertThat(results, hasSize(2));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr <= `23:59:59`").build());
+        assertThat(results, hasSize(2));
+
+        // Greater than / less than
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr > `12:34:56`").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr < `23:59:59`").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("B"));
+
+        // isDefined / isUndefined
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr!isUndefined()").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("C"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.timeAttr!isDefined()").build());
+        assertThat(results, hasSize(2));
+    }
+
+    @Test
+    public void testEnumFilter(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+        final EnumerationType myEnum = newEnumerationTypeBuilder().withName("MyEnum")
+                .withMembers(
+                        newEnumerationMemberBuilder().withName("Atomic").withOrdinal(0).build(),
+                        newEnumerationMemberBuilder().withName("Bombastic").withOrdinal(1).build(),
+                        newEnumerationMemberBuilder().withName("Crazy").withOrdinal(2).build())
+                .build();
+
+        final DataMember nameAttr = newDataMemberBuilder().withName("name").withDataType(stringType).withRequired(true).withMemberType(MemberType.STORED).build();
+        final DataMember enumAttr = newDataMemberBuilder().withName("enumAttr").withDataType(myEnum).withMemberType(MemberType.STORED).build();
+
+        final EntityType entity = newEntityTypeBuilder().withName("EnumEntity").withAttributes(nameAttr, enumAttr).build();
+        useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity).build()).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(stringType, myEnum, entity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".EnumEntity").orElseThrow();
+
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "A", "enumAttr", 1), null); // Bombastic
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "B", "enumAttr", 0), null); // Atomic
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "C"), null); // undefined
+
+        // Equality
+        List<Payload> results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.enumAttr == " + MODEL_NAME + "::MyEnum#Bombastic").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("A"));
+
+        // Not equal
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.enumAttr != " + MODEL_NAME + "::MyEnum#Bombastic").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("B"));
+
+        // isDefined / isUndefined
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.enumAttr!isUndefined()").build());
+        assertThat(results, hasSize(1));
+        assertThat(results.get(0).getAs(String.class, "name"), equalTo("C"));
+
+        results = runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                .filter("this.enumAttr!isDefined()").build());
+        assertThat(results, hasSize(2));
+    }
+
+    @Test
+    public void testFilterByNameWithNonExistName(final JudoRuntimeFixture runtimeFixture, final JudoDatasourceFixture datasourceFixture) {
+        final StringType stringType = newStringTypeBuilder().withName("String").withMaxLength(255).build();
+
+        final DataMember nameAttr = newDataMemberBuilder().withName("name").withDataType(stringType).withRequired(true).withMemberType(MemberType.STORED).build();
+        final EntityType entity = newEntityTypeBuilder().withName("SimpleEntity").withAttributes(nameAttr).build();
+        useEntityType(entity).withMapping(newMappingBuilder().withTarget(entity).build()).build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(stringType, entity).build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized(), "DAO initialized");
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".SimpleEntity").orElseThrow();
+
+        runtimeFixture.getDao().create(entityType, Payload.map("name", "Test"), null);
+
+        // Filtering by a non-existent attribute should throw
+        assertThrows(Exception.class, () ->
+                runtimeFixture.getDao().search(entityType, DAO.QueryCustomizer.builder()
+                        .filter("this.nonExistent == 'foo'").build()));
     }
 }
