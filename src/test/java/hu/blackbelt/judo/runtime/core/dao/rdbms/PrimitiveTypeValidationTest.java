@@ -255,6 +255,94 @@ public class PrimitiveTypeValidationTest {
     }
 
     @Test
+    public void testNotValidDefaultValueValidation(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        final NumericType integerType = newNumericTypeBuilder().withName("Integer").withPrecision(9).withScale(0).build();
+        final NumericType scaledType = newNumericTypeBuilder().withName("Scaled").withPrecision(9).withScale(2).build();
+        final StringType smallStringType = newStringTypeBuilder().withName("SmallString").withMaxLength(128).build();
+        final StringType phoneNumberType = newStringTypeBuilder().withName("PhoneNumber").withMaxLength(32)
+                .withRegExp("^(\\+\\d{1,2}\\s)?\\(\\d{2,3}\\)[\\s.-]\\d{3}[\\s.-]\\d{4}$").build();
+
+        // Single entity with all attribute types for validation
+        final EntityType validationEntity = newEntityTypeBuilder().withName("ValidationEntity")
+                .withAttributes(
+                        newDataMemberBuilder().withName("integerAttr").withDataType(integerType).withMemberType(MemberType.STORED).build(),
+                        newDataMemberBuilder().withName("scaledAttr").withDataType(scaledType).withMemberType(MemberType.STORED).build(),
+                        newDataMemberBuilder().withName("stringAttr").withDataType(smallStringType).withMemberType(MemberType.STORED).build(),
+                        newDataMemberBuilder().withName("regexAttr").withDataType(phoneNumberType).withMemberType(MemberType.STORED).build())
+                .build();
+        validationEntity.setMappedEntity(validationEntity);
+
+        // Transfer mapped to validation entity
+        final TransferObjectType mappedTransfer = newTransferObjectTypeBuilder()
+                .withName("MappedValidation").withMappedEntity(validationEntity)
+                .withAttributes(
+                        newDataMemberBuilder().withName("regexAttr").withDataType(phoneNumberType)
+                                .withMemberType(MemberType.MAPPED)
+                                .withBinding(validationEntity.getAttributes().stream()
+                                        .filter(a -> "regexAttr".equals(a.getName())).findFirst().orElseThrow())
+                                .build())
+                .build();
+
+        final Model model = newModelBuilder().withName(MODEL_NAME)
+                .withElements(integerType, scaledType, smallStringType, phoneNumberType,
+                        validationEntity, mappedTransfer)
+                .build();
+
+        runtimeFixture.init(model, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+
+        final EClass entityType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".ValidationEntity").orElseThrow();
+        final PayloadValidator validator = runtimeFixture.getPayloadValidator();
+        final java.util.Map<String, Object> ctx = new java.util.TreeMap<>();
+        ctx.put("location", "");
+        ctx.put("validateForCreateOrUpdate", true);
+
+        // Integer precision overflow (10 digits > 9 precision)
+        ValidationException thrown = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(entityType, Payload.map("integerAttr", 1234567890), ctx, true));
+        assertThat(thrown.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("PRECISION_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("integerAttr")))));
+
+        // Scaled precision overflow
+        ValidationException thrown1 = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(entityType, Payload.map("scaledAttr", 123456789.34), ctx, true));
+        assertThat(thrown1.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("PRECISION_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("scaledAttr")))));
+
+        // Scaled scale overflow (4 decimals > 2 scale)
+        ValidationException thrown2 = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(entityType, Payload.map("scaledAttr", 2.3466), ctx, true));
+        assertThat(thrown2.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("SCALE_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("scaledAttr")))));
+
+        // String max length overflow
+        ValidationException thrown3 = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(entityType, Payload.map("stringAttr",
+                        "Too large string literal. Too large string literal. Too large string literal. Too large string literal. Too large string literal. Too large"), ctx, true));
+        assertThat(thrown3.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("MAX_LENGTH_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("stringAttr")))));
+
+        // Regex pattern failure on entity
+        ValidationException thrown4 = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(entityType, Payload.map("regexAttr", "+36-30 123 1234"), ctx, true));
+        assertThat(thrown4.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("PATTERN_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("regexAttr")))));
+
+        // Regex pattern failure through mapped transfer
+        final EClass transferType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + ".MappedValidation").orElseThrow();
+        ValidationException thrown5 = assertThrows(ValidationException.class,
+                () -> validator.validatePayload(transferType, Payload.map("regexAttr", "+36-30 123 1234"), ctx, true));
+        assertThat(thrown5.getValidationResults(), hasItem(allOf(
+                hasProperty("code", equalTo("PATTERN_VALIDATION_FAILED")),
+                hasProperty("location", equalTo("regexAttr")))));
+    }
+
+    @Test
     public void testValidTimestampFormats(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
 
         TimestampType timestampType = newTimestampTypeBuilder().create().withName("Timestamp").build();
