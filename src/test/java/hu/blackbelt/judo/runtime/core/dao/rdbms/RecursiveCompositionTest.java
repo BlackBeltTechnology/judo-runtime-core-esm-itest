@@ -22,6 +22,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import com.google.common.collect.ImmutableMap;
 import hu.blackbelt.judo.dao.api.DAO;
+import hu.blackbelt.judo.dao.api.IdentifierProvider;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.psm.data.Attribute;
@@ -706,5 +707,630 @@ public class RecursiveCompositionTest {
 
         assertNull(resultY3.get(pOfQ.getName()));
         assertEquals(Collections.emptySet(), resultY3.get(psOfQ.getName()));
+    }
+
+    // =========================================================================
+    // ESM-based tests for inherited and multi-level recursive compositions
+    // =========================================================================
+
+    private void reinitWithEsmModel(hu.blackbelt.judo.meta.esm.namespace.Model esmModel,
+                                     JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        runtimeFixture.dropDatabase();
+        runtimeFixture.init(esmModel, datasourceFixture);
+        assertTrue(runtimeFixture.isInitialized());
+    }
+
+    @Test
+    public void testRecursiveCompositionOnInheritedEntity(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.StringType stringType =
+                hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder()
+                        .withName("String").withMaxLength(255).build();
+
+        hu.blackbelt.judo.meta.esm.structure.DataMember nameAttrA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("a").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aListComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("alist").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityA")
+                        .withAttributes(nameAttrA)
+                        .withRelations(aComposition, aListComposition)
+                        .build();
+        entityA.setMappedEntity(entityA);
+
+        // Self-recursive targets
+        aComposition.setTarget(entityA);
+        aListComposition.setTarget(entityA);
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember baComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("ba").withTarget(entityA).withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember basComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("bas").withTarget(entityA).withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityB =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityB")
+                        .withGeneralizations(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newGeneralizationBuilder().withTarget(entityA).build())
+                        .withRelations(baComposition, basComposition)
+                        .build();
+        entityB.setMappedEntity(entityB);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model esmModel =
+                hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder()
+                        .withName("M")
+                        .withElements(stringType, entityA, entityB)
+                        .build();
+
+        reinitWithEsmModel(esmModel, runtimeFixture, datasourceFixture);
+
+        DAO dao = runtimeFixture.getDao();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        String dtoPackage = "M._default_transferobjecttypes";
+        EClass entityBEClass = runtimeFixture.getAsmClassOpt(dtoPackage + ".EntityB").orElseThrow();
+        EClass entityAEClass = runtimeFixture.getAsmClassOpt(dtoPackage + ".EntityA").orElseThrow();
+
+        // Create EntityB with nested EntityA compositions via inherited 'a' and own 'ba'
+        Payload b = dao.create(entityBEClass, Payload.map(
+                "name", "B1",
+                "a", Payload.map("name", "A_via_inherited",
+                        "a", Payload.map("name", "A_nested")),
+                "ba", Payload.map("name", "A_via_ba"),
+                "alist", com.google.common.collect.ImmutableList.of(
+                        Payload.map("name", "AL1"),
+                        Payload.map("name", "AL2")),
+                "bas", com.google.common.collect.ImmutableList.of(
+                        Payload.map("name", "BAS1"))
+        ), null);
+
+        // Verify the inherited composition 'a'
+        assertNotNull(b.getAsPayload("a"));
+        assertEquals("A_via_inherited", b.getAsPayload("a").getAs(String.class, "name"));
+
+        // Verify nested composition a.a
+        assertNotNull(b.getAsPayload("a").getAsPayload("a"));
+        assertEquals("A_nested", b.getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+
+        // Verify own composition 'ba'
+        assertNotNull(b.getAsPayload("ba"));
+        assertEquals("A_via_ba", b.getAsPayload("ba").getAs(String.class, "name"));
+
+        // Verify inherited collection composition 'alist'
+        @SuppressWarnings("unchecked")
+        Collection<Payload> alist = (Collection<Payload>) b.get("alist");
+        assertEquals(2, alist.size());
+
+        // Verify own collection composition 'bas'
+        @SuppressWarnings("unchecked")
+        Collection<Payload> bas = (Collection<Payload>) b.get("bas");
+        assertEquals(1, bas.size());
+
+        // Verify cascade delete — deleting B should delete all nested entities
+        Serializable bId = b.getAs(idType, idName);
+        dao.delete(entityBEClass, bId);
+        assertFalse(dao.existsById(entityBEClass, bId));
+        assertEquals(0, dao.countAllOf(entityAEClass));
+    }
+
+    @Test
+    public void testForMultiLevelSingleComposition(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.StringType stringType =
+                hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder()
+                        .withName("String").withMaxLength(255).build();
+
+        hu.blackbelt.judo.meta.esm.structure.DataMember nameAttr =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("a").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aListComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("alist").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityA")
+                        .withAttributes(nameAttr)
+                        .withRelations(aComposition, aListComposition)
+                        .build();
+        entityA.setMappedEntity(entityA);
+        aComposition.setTarget(entityA);
+        aListComposition.setTarget(entityA);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model esmModel =
+                hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder()
+                        .withName("M")
+                        .withElements(stringType, entityA)
+                        .build();
+
+        reinitWithEsmModel(esmModel, runtimeFixture, datasourceFixture);
+
+        DAO dao = runtimeFixture.getDao();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        String dtoPackage = "M._default_transferobjecttypes";
+        EClass entityAEClass = runtimeFixture.getAsmClassOpt(dtoPackage + ".EntityA").orElseThrow();
+
+        // Create 4-level chain: level1 → level2 → level3 → level4
+        Payload level1 = dao.create(entityAEClass, Payload.map(
+                "name", "level1",
+                "a", Payload.map(
+                        "name", "level2",
+                        "a", Payload.map(
+                                "name", "level3",
+                                "a", Payload.map("name", "level4")
+                        )
+                )
+        ), null);
+
+        // Verify nested structure
+        assertNotNull(level1.getAsPayload("a"));
+        assertEquals("level2", level1.getAsPayload("a").getAs(String.class, "name"));
+        assertNotNull(level1.getAsPayload("a").getAsPayload("a"));
+        assertEquals("level3", level1.getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+
+        // Total entities created: 4
+        assertEquals(4, dao.countAllOf(entityAEClass));
+
+        // Delete level1 — cascade deletes all
+        dao.delete(entityAEClass, level1.getAs(idType, idName));
+        assertEquals(0, dao.countAllOf(entityAEClass));
+    }
+
+    @Test
+    public void testForInheritedMultiLevelSingleComposition(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.StringType stringType =
+                hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder()
+                        .withName("String").withMaxLength(255).build();
+
+        hu.blackbelt.judo.meta.esm.structure.DataMember nameAttr =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("a").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aListCompositionI =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("alist").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityA")
+                        .withAttributes(nameAttr)
+                        .withRelations(aComposition, aListCompositionI)
+                        .build();
+        entityA.setMappedEntity(entityA);
+        aComposition.setTarget(entityA);
+        aListCompositionI.setTarget(entityA);
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember baComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("ba").withTarget(entityA).withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember basComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("bas").withTarget(entityA).withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED)
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityB =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityB")
+                        .withGeneralizations(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newGeneralizationBuilder().withTarget(entityA).build())
+                        .withRelations(baComposition, basComposition)
+                        .build();
+        entityB.setMappedEntity(entityB);
+
+        hu.blackbelt.judo.meta.esm.namespace.Model esmModel =
+                hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder()
+                        .withName("M")
+                        .withElements(stringType, entityA, entityB)
+                        .build();
+
+        reinitWithEsmModel(esmModel, runtimeFixture, datasourceFixture);
+
+        DAO dao = runtimeFixture.getDao();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        String dtoPackage = "M._default_transferobjecttypes";
+        EClass entityBEClass = runtimeFixture.getAsmClassOpt(dtoPackage + ".EntityB").orElseThrow();
+        EClass entityAEClass = runtimeFixture.getAsmClassOpt(dtoPackage + ".EntityA").orElseThrow();
+
+        // Create EntityB with both inherited 'a' path and own 'ba' path, each 3 levels deep
+        Payload b = dao.create(entityBEClass, Payload.map(
+                "name", "B1",
+                "a", Payload.map("name", "A1",
+                        "a", Payload.map("name", "A2",
+                                "a", Payload.map("name", "A3"))),
+                "ba", Payload.map("name", "BA1",
+                        "a", Payload.map("name", "BA2",
+                                "a", Payload.map("name", "BA3")))
+        ), null);
+
+        // Verify inherited path: B1.a → A1, B1.a.a → A2, B1.a.a.a → A3
+        assertNotNull(b.getAsPayload("a"));
+        assertEquals("A1", b.getAsPayload("a").getAs(String.class, "name"));
+        assertEquals("A2", b.getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+        assertEquals("A3", b.getAsPayload("a").getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+
+        // Verify own path: B1.ba → BA1, B1.ba.a → BA2, B1.ba.a.a → BA3
+        assertNotNull(b.getAsPayload("ba"));
+        assertEquals("BA1", b.getAsPayload("ba").getAs(String.class, "name"));
+        assertEquals("BA2", b.getAsPayload("ba").getAsPayload("a").getAs(String.class, "name"));
+        assertEquals("BA3", b.getAsPayload("ba").getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+
+        // Total: 1 EntityB + 6 EntityA = 7 entities (EntityB counted under EntityA too via inheritance)
+        assertEquals(1, dao.countAllOf(entityBEClass));
+
+        // Delete B — cascade deletes all compositions
+        dao.delete(entityBEClass, b.getAs(idType, idName));
+        assertEquals(0, dao.countAllOf(entityBEClass));
+        assertEquals(0, dao.countAllOf(entityAEClass));
+    }
+
+    @Test
+    public void testRecursiveCompositionOnMappedTo(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.StringType stringType =
+                hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder()
+                        .withName("String").withMaxLength(255).build();
+
+        // EntityX with self-recursive and cross-entity compositions
+        hu.blackbelt.judo.meta.esm.structure.DataMember xNameAttr =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember x_x =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("x").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember x_xs =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("xs").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember x_y =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("y").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember x_ys =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("ys").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityX =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityX")
+                        .withAttributes(xNameAttr)
+                        .withRelations(x_x, x_xs, x_y, x_ys)
+                        .build();
+        entityX.setMappedEntity(entityX);
+        x_x.setTarget(entityX);
+        x_xs.setTarget(entityX);
+
+        // EntityY with cross-entity compositions to EntityX
+        hu.blackbelt.judo.meta.esm.structure.DataMember yNameAttr =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember y_x =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("yx").withTarget(entityX).withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember y_xs =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("yxs").withTarget(entityX).withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityY =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityY")
+                        .withAttributes(yNameAttr)
+                        .withRelations(y_x, y_xs)
+                        .build();
+        entityY.setMappedEntity(entityY);
+        x_y.setTarget(entityY);
+        x_ys.setTarget(entityY);
+
+        // Transfer types
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType transferXTO =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder()
+                        .withName("TransferXTO")
+                        .withMappedEntity(entityX)
+                        .withAttributes(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newDataMemberBuilder().withName("name").withDataType(stringType)
+                                .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED)
+                                .withBinding(xNameAttr).build())
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType transferYTO =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder()
+                        .withName("TransferYTO")
+                        .withMappedEntity(entityY)
+                        .withAttributes(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newDataMemberBuilder().withName("name").withDataType(stringType)
+                                .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED)
+                                .withBinding(yNameAttr).build())
+                        .build();
+
+        // Transfer relations
+        transferXTO.getRelations().addAll(java.util.List.of(
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("x").withTarget(transferXTO).withLower(0).withUpper(1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(x_x)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build(),
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("xs").withTarget(transferXTO).withLower(0).withUpper(-1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(x_xs)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build(),
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("y").withTarget(transferYTO).withLower(0).withUpper(1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(x_y)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build(),
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("ys").withTarget(transferYTO).withLower(0).withUpper(-1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(x_ys)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build()));
+
+        transferYTO.getRelations().addAll(java.util.List.of(
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("yx").withTarget(transferXTO).withLower(0).withUpper(1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(y_x)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build(),
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("yxs").withTarget(transferXTO).withLower(0).withUpper(-1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(y_xs)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build()));
+
+        hu.blackbelt.judo.meta.esm.namespace.Model esmModel =
+                hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder()
+                        .withName("M")
+                        .withElements(stringType, entityX, entityY, transferXTO, transferYTO)
+                        .build();
+
+        reinitWithEsmModel(esmModel, runtimeFixture, datasourceFixture);
+
+        DAO dao = runtimeFixture.getDao();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass xtoEClass = runtimeFixture.getAsmUtils().getClassByFQName("M.TransferXTO").orElseThrow();
+
+        // Create recursive structure: x1 → x2 (via x), y1 (via y)
+        // y1 → x3 (via yx)
+        Payload x1 = dao.create(xtoEClass, Payload.map(
+                "name", "x1",
+                "x", Payload.map("name", "x2"),
+                "y", Payload.map("name", "y1",
+                        "yx", Payload.map("name", "x3"))
+        ), null);
+
+        // Verify recursive structure
+        assertEquals("x1", x1.getAs(String.class, "name"));
+        assertNotNull(x1.getAsPayload("x"));
+        assertEquals("x2", x1.getAsPayload("x").getAs(String.class, "name"));
+        assertNotNull(x1.getAsPayload("y"));
+        assertEquals("y1", x1.getAsPayload("y").getAs(String.class, "name"));
+        assertNotNull(x1.getAsPayload("y").getAsPayload("yx"));
+        assertEquals("x3", x1.getAsPayload("y").getAsPayload("yx").getAs(String.class, "name"));
+
+        // Cascade delete — all nested entities deleted
+        dao.delete(xtoEClass, x1.getAs(idType, idName));
+        assertEquals(0, dao.countAllOf(xtoEClass));
+    }
+
+    @Test
+    public void testRecursiveCompositionOnInheritedEntityTransfer(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
+        hu.blackbelt.judo.meta.esm.type.StringType stringType =
+                hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder()
+                        .withName("String").withMaxLength(255).build();
+
+        hu.blackbelt.judo.meta.esm.structure.DataMember nameAttrA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newDataMemberBuilder()
+                        .withName("name").withDataType(stringType)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("a").withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember aListCompositionT =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("alist").withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityA =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityA")
+                        .withAttributes(nameAttrA)
+                        .withRelations(aComposition, aListCompositionT)
+                        .build();
+        entityA.setMappedEntity(entityA);
+        aComposition.setTarget(entityA);
+        aListCompositionT.setTarget(entityA);
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember baComposition =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("ba").withTarget(entityA).withLower(0).withUpper(1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.OneWayRelationMember basCompositionT =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("bas").withTarget(entityA).withLower(0).withUpper(-1)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.COMPOSITION)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.STORED).build();
+
+        hu.blackbelt.judo.meta.esm.structure.EntityType entityB =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newEntityTypeBuilder()
+                        .withName("EntityB")
+                        .withGeneralizations(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newGeneralizationBuilder().withTarget(entityA).build())
+                        .withRelations(baComposition, basCompositionT)
+                        .build();
+        entityB.setMappedEntity(entityB);
+
+        // Transfer types
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType transferATO =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder()
+                        .withName("TransferATO")
+                        .withMappedEntity(entityA)
+                        .withAttributes(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newDataMemberBuilder().withName("name").withDataType(stringType)
+                                .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED)
+                                .withBinding(nameAttrA).build())
+                        .build();
+
+        // Self-recursive transfer relations (single + collection)
+        transferATO.getRelations().add(
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("a").withTarget(transferATO).withLower(0).withUpper(1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(aComposition)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build());
+        transferATO.getRelations().add(
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                        .withName("alist").withTarget(transferATO).withLower(0).withUpper(-1)
+                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(aListCompositionT)
+                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                        .withCreateable(true).build());
+
+        hu.blackbelt.judo.meta.esm.structure.TransferObjectType transferBTO =
+                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newTransferObjectTypeBuilder()
+                        .withName("TransferBTO")
+                        .withMappedEntity(entityB)
+                        .withAttributes(hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders
+                                .newDataMemberBuilder().withName("name").withDataType(stringType)
+                                .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED)
+                                .withBinding(nameAttrA).build())
+                        .withRelations(
+                                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                                        .withName("a").withTarget(transferATO).withLower(0).withUpper(1)
+                                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(aComposition)
+                                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                                        .withCreateable(true).build(),
+                                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                                        .withName("ba").withTarget(transferATO).withLower(0).withUpper(1)
+                                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(baComposition)
+                                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                                        .withCreateable(true).build(),
+                                hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.newOneWayRelationMemberBuilder()
+                                        .withName("bas").withTarget(transferATO).withLower(0).withUpper(-1)
+                                        .withMemberType(hu.blackbelt.judo.meta.esm.structure.MemberType.MAPPED).withBinding(basCompositionT)
+                                        .withRelationKind(hu.blackbelt.judo.meta.esm.structure.RelationKind.AGGREGATION)
+                                        .withCreateable(true).build())
+                        .build();
+
+        hu.blackbelt.judo.meta.esm.namespace.Model esmModel =
+                hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders.newModelBuilder()
+                        .withName("M")
+                        .withElements(stringType, entityA, entityB, transferATO, transferBTO)
+                        .build();
+
+        reinitWithEsmModel(esmModel, runtimeFixture, datasourceFixture);
+
+        DAO dao = runtimeFixture.getDao();
+        IdentifierProvider idProvider = runtimeFixture.getIdProvider();
+        Class<? extends Serializable> idType = idProvider.getType();
+        String idName = idProvider.getName();
+
+        EClass btoEClass = runtimeFixture.getAsmUtils().getClassByFQName("M.TransferBTO").orElseThrow();
+
+        // Create TransferBTO with inherited 'a' and own 'ba' composition paths
+        Payload b = dao.create(btoEClass, Payload.map(
+                "name", "B1",
+                "a", Payload.map("name", "A_inherited",
+                        "a", Payload.map("name", "A_nested")),
+                "ba", Payload.map("name", "A_via_ba")
+        ), null);
+
+        // Verify inherited composition via transfer
+        assertNotNull(b.getAsPayload("a"));
+        assertEquals("A_inherited", b.getAsPayload("a").getAs(String.class, "name"));
+        assertNotNull(b.getAsPayload("a").getAsPayload("a"));
+        assertEquals("A_nested", b.getAsPayload("a").getAsPayload("a").getAs(String.class, "name"));
+
+        // Verify own composition via transfer
+        assertNotNull(b.getAsPayload("ba"));
+        assertEquals("A_via_ba", b.getAsPayload("ba").getAs(String.class, "name"));
+
+        // Cascade delete
+        dao.delete(btoEClass, b.getAs(idType, idName));
+        assertEquals(0, dao.countAllOf(btoEClass));
     }
 }
