@@ -190,9 +190,19 @@
 - [ ] 5.1 `./mvnw test -Dtest='*locale.*'` — all four test classes green with HSQLDB
   (14 test methods total: 6 in class 1, 2 in class 2, 2 in class 3, 4 in class 4).
 - [ ] 5.2 `./mvnw test` at repo root — no other test regressed by the version bump.
-- [ ] 5.3 Optional (Docker required): `./mvnw test -Dtest='*locale.*' -Ddialect=postgresql`
+- [~] 5.3 Optional (Docker required): `./mvnw test -Dtest='LocaleProviderInjectabilityTest,I18nServiceInjectabilityTest,LocaleKeyPrecedenceTest,PrincipalLocaleAttributeCustomizationTest' -Ddialect=postgresql`
   — the persistence-guard and attribute-customization tests in particular are DB-agnostic
   and worth a smoke run on Postgres.
+
+  **Status: attempted on local dev host, blocked on env, deferred to CI.** TestContainers
+  errored at `DockerClientProviderStrategy` initialisation with `client version 1.32 is
+  too old. Minimum supported API version is 1.40` — a transitive docker-java version
+  mismatch with the local Docker daemon. The four test classes never got to run; zero
+  test-level information gained. This block is project-wide, not change-scoped: any
+  Postgres-mode CI run on this host would hit the same failure. Belongs to a separate
+  infra task (upgrade the docker-java client transitive dep, or align the Docker daemon
+  version). Leaving CI's own `postgresql-docker-build` profile as the authoritative
+  Postgres validation.
 
 ## 6. Cross-repo bookkeeping
 
