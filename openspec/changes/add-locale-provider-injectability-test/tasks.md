@@ -188,8 +188,26 @@
 ## 5. Verify
 
 - [ ] 5.1 `./mvnw test -Dtest='*locale.*'` — all four test classes green with HSQLDB
-  (14 test methods total: 6 in class 1, 2 in class 2, 2 in class 3, 4 in class 4).
+  (16 test methods total: 6 in class 1, 2 in class 2, 2 in class 3, 6 in class 4).
 - [ ] 5.2 `./mvnw test` at repo root — no other test regressed by the version bump.
+- [ ] 4d.9 `testActorPayloadPreferredOverPrincipalAttributes` (added post-hoc during
+  PR-prep coverage review, task 6.5 below). Origin spec `PrincipalLocaleProvider reads
+  directly from Context (no dispatch)`, scenario "Actor payload is preferred over
+  principal attributes". Setup: actor payload with `preferredLanguage=hu-HU` (real DAO
+  round-trip), principal with `attributes.preferredLanguage=de-DE`, both put on Context.
+  Assert `getLocale() == hu-HU`.
+- [ ] 4d.10 `testPrincipalAttributesUsedWhenActorPayloadHasNoLocale` (counter-proof to
+  4d.9). Setup: actor payload without preferredLanguage, principal with
+  `attributes.preferredLanguage=hu-HU`. Assert `getLocale() == hu-HU`. Proves the
+  principal-attributes fallback branch is reachable through the wired provider;
+  without it, 4d.9 alone couldn't distinguish "actor wins per precedence" from
+  "actor wins because principal path is dead."
+
+- [x] 6.5 Coverage-review gap closure. Late in the change (post class-4 + full-suite
+  green) a coverage-matrix review identified one itest-reachable gap not yet covered:
+  actor-payload-vs-principal-attributes precedence. Added tasks 4d.9 + 4d.10 above
+  (2 methods, ~40 LOC) to triangulate the contract. Test count 14 -> 16.
+
 - [~] 5.3 Optional (Docker required): `./mvnw test -Dtest='LocaleProviderInjectabilityTest,I18nServiceInjectabilityTest,LocaleKeyPrecedenceTest,PrincipalLocaleAttributeCustomizationTest' -Ddialect=postgresql`
   — the persistence-guard and attribute-customization tests in particular are DB-agnostic
   and worth a smoke run on Postgres.

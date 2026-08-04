@@ -73,13 +73,13 @@ as-is via the existing `extraModule` seam.
 
 ## Impact
 
-- Four new test classes (~600-800 LOC total, 14 test methods) plus one small shared
+- Four new test classes (~600-900 LOC total, 16 test methods) plus one small shared
   Guice-module helper (a `LocaleTestModule` in a shared test util package, ~40 LOC).
-  Class breakdown: 6 methods in class 1, 2 in class 2, 2 in class 3, 4 in class 4.
+  Class breakdown: 6 methods in class 1, 2 in class 2, 2 in class 3, 6 in class 4.
 - One `pom.xml` version-property bump for `judo-runtime-core-version`.
 - Zero production code changes (the fixture already exposes `setExtraModule` and
   `getDispatcherFunctionProvider().getSdkFunctions()`).
-- Adds ~14 integration test methods to the CI matrix — each spins the full
+- Adds ~16 integration test methods to the CI matrix — each spins the full
   ESM→PSM→ASM→RDBMS→Liquibase pipeline, so wall-clock impact is measurable (roughly
   10× a typical unit test). Class-per-scenario keeps failure diagnosis clean.
 - Cross-repo: once merged, the origin change's `tasks.md` §0.2 / §0.3 in

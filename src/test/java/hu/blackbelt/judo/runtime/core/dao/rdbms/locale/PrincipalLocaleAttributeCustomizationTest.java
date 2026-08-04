@@ -24,6 +24,7 @@ import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.dispatcher.api.Context;
 import hu.blackbelt.judo.dispatcher.api.Dispatcher;
+import hu.blackbelt.judo.dispatcher.api.JudoPrincipal;
 import hu.blackbelt.judo.meta.psm.PsmTestModelBuilder;
 import hu.blackbelt.judo.runtime.core.RequestLocaleHolder;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
@@ -39,7 +40,9 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
+import java.util.HashMap;
 import java.util.Locale;
+import java.util.Map;
 import java.util.Optional;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -157,6 +160,23 @@ public class PrincipalLocaleAttributeCustomizationTest {
         Context ctx = fixture.getInjector().getInstance(Context.class);
         ctx.removeAll();
         ctx.put(Dispatcher.ACTOR_KEY, actor);
+    }
+
+    private void bindActorAndPrincipal(JudoRuntimeFixture fixture, Payload actor, JudoPrincipal principal) {
+        Context ctx = fixture.getInjector().getInstance(Context.class);
+        ctx.removeAll();
+        ctx.put(Dispatcher.ACTOR_KEY, actor);
+        ctx.put(Dispatcher.PRINCIPAL_KEY, principal);
+    }
+
+    private JudoPrincipal principalWithAttribute(String key, Object value) {
+        Map<String, Object> attrs = new HashMap<>();
+        attrs.put(key, value);
+        return JudoPrincipal.builder()
+                .name("test-principal")
+                .attributes(attrs)
+                .client("test-client")
+                .build();
     }
 
     private void clearContext(JudoRuntimeFixture fixture) {
@@ -291,5 +311,60 @@ public class PrincipalLocaleAttributeCustomizationTest {
                 "email in the persisted row must be unchanged after getLocale() reads");
         assertEquals(preferredBefore, afterCall.get(PREFERRED_LANGUAGE),
                 "preferredLanguage in the persisted row must be unchanged (still absent) after getLocale() reads");
+    }
+
+    // -----------------------------------------------------------------------
+    // Task 4d.9 (added post-hoc during PR-prep coverage review): actor
+    // payload preferred over principal token attributes. Origin spec
+    // `PrincipalLocaleProvider reads directly from Context (no dispatch)`,
+    // scenario "Actor payload is preferred over principal attributes".
+    // -----------------------------------------------------------------------
+    @Test
+    public void testActorPayloadPreferredOverPrincipalAttributes(JudoRuntimeFixture rt, JudoDatasourceFixture ds) {
+        setupUserModel(rt, ds, LocaleResolutionLevel.PRINCIPAL, PREFERRED_LANGUAGE);
+
+        EClass user = rt.getAsmUtils().getClassByFQName(USER_TO_FQ_NAME).orElseThrow();
+        // Actor payload from DAO round-trip carries hu-HU.
+        Payload actor = seedAndFetch(rt, user, Payload.map(
+                EMAIL, "dave@example.com",
+                PREFERRED_LANGUAGE, "hu-HU"));
+        // Principal token attributes carry a DIFFERENT locale (de-DE). This is the
+        // typical shape of an OIDC login where the IdP claim and the persisted actor
+        // row disagree; the resolver's precedence rule says the actor row wins.
+        JudoPrincipal principal = principalWithAttribute(PREFERRED_LANGUAGE, "de-DE");
+
+        bindActorAndPrincipal(rt, actor, principal);
+
+        assertEquals(Optional.of(Locale.forLanguageTag("hu-HU")), resolveLocale(rt),
+                "Origin spec: actor payload is preferred over principal token attributes. "
+                        + "Actor has preferredLanguage=hu-HU, principal has preferredLanguage=de-DE -> hu-HU wins.");
+    }
+
+    // -----------------------------------------------------------------------
+    // Task 4d.10 (added post-hoc during PR-prep coverage review): principal
+    // token attributes ARE consulted when the actor payload has no usable
+    // value for the configured attribute. Counter-proof to method 4d.9:
+    // without this, a hypothetically-broken principal-attributes read path
+    // would still let 4d.9 pass (actor wins for a different reason).
+    // Together they triangulate the actor-vs-principal precedence contract.
+    // -----------------------------------------------------------------------
+    @Test
+    public void testPrincipalAttributesUsedWhenActorPayloadHasNoLocale(JudoRuntimeFixture rt, JudoDatasourceFixture ds) {
+        setupUserModel(rt, ds, LocaleResolutionLevel.PRINCIPAL, PREFERRED_LANGUAGE);
+
+        EClass user = rt.getAsmUtils().getClassByFQName(USER_TO_FQ_NAME).orElseThrow();
+        // Actor payload has no preferredLanguage value (attribute exists on the
+        // entity but was not set at create time).
+        Payload actor = seedAndFetch(rt, user, Payload.map(EMAIL, "eve@example.com"));
+        // Principal token attributes carry hu-HU. Under the origin spec's
+        // precedence rule, this should now be observed because the actor path
+        // yielded null.
+        JudoPrincipal principal = principalWithAttribute(PREFERRED_LANGUAGE, "hu-HU");
+
+        bindActorAndPrincipal(rt, actor, principal);
+
+        assertEquals(Optional.of(Locale.forLanguageTag("hu-HU")), resolveLocale(rt),
+                "When the actor payload has no usable locale value, the principal token attributes must be consulted. "
+                        + "Principal.attributes[preferredLanguage]=hu-HU -> hu-HU.");
     }
 }
