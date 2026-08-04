@@ -228,8 +228,15 @@
 - [ ] 6.2 In the origin `judo-runtime-core` branch, update
   `openspec/changes/replace-browser-check-with-resolution-level/tasks.md` §0.2 to point at this
   repo's PR (replacing the `judo-runtime-core-guice-hsqldb` host note) and tick §0.3.
-- [ ] 6.3 After the origin `1.0.6-SNAPSHOT` is released, restore the CI-qualified
+- [x] 6.3 After the origin `1.0.6-SNAPSHOT` is released, restore the CI-qualified
   `judo-runtime-core-version` in `pom.xml` before merging this repo's PR to `develop`.
+  **Done:** pinned to `1.0.6.20260804_115044_172f2c9a_feature_JNG_6415_MultiLanguageSupport`
+  — the origin CI build of commit `172f2c9a` on `feature/JNG-6415_MultiLanguageSupport`
+  which includes the Position A fix (`332c8edd`) and the finding-doc status update
+  (`cb1f64e8`). All 16 locale tests remain green against this build. Note this is
+  still a feature-branch qualified string, not `develop`; when origin merges to
+  develop, this repo should be re-bumped to the develop-tagged build before final
+  merge here (or accept the feature-branch pin if that's the project convention).
 - [x] 6.4 Link the shadowing-finding doc
   (`judo-runtime-core/docs/JNG-6415-dispatcher-locale-key-shadowing.md`) in the PR
   description and in the `LocaleProviderInjectabilityTest` class javadoc. **Status:
