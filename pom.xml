@@ -675,6 +675,12 @@
             <scope>test</scope>
         </dependency>
 
+        <!-- ETL Esm2Psm entry used by JudoRuntimeFixture (split-etl-artifacts) -->
+        <dependency>
+            <groupId>hu.blackbelt.judo.tatami</groupId>
+            <artifactId>judo-tatami-esm2psm-etl</artifactId>
+            <version>${judo-tatami-version}</version>
+        </dependency>
         <dependency>
             <groupId>hu.blackbelt.judo.tatami</groupId>
             <artifactId>judo-tatami-asm2script</artifactId>

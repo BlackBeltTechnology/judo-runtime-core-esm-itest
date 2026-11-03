@@ -75,7 +75,7 @@ What this one POM contributes beyond a plain test build:
 **Test harness (`src/main/java/.../dao/rdbms/fixture`).** `JudoRuntimeFixture`
 is the centre: its `init(model, datasourceFixture)` runs the transformation
 workflow, keeps the `LiquibaseModel` and the `Asm2RdbmsTransformationTrace`, and
-builds the Guice `Injector` that hands tests their `DAO`. `JudoRuntimeExtension`
+builds the Guice `Injector` that hands tests their `DAO`. The ESM→PSM step uses the ETL entry `hu.blackbelt.judo.tatami.esm2psm.etl.Esm2Psm` (also `dispatcher/RequestConverterTest`), so the pom depends on add-on `judo-tatami-esm2psm-etl` (`${judo-tatami-version}`); core `judo-tatami-esm2psm` alone is Zeta-only. See change: split-etl-artifacts. `JudoRuntimeExtension`
 is the JUnit 5 `ParameterResolver` + `BeforeEachCallback` that injects it into
 test methods. `JudoDatasourceFixture` owns the JDBC `DataSource` lifecycle and
 reads the `dialect` / `container` / `tz` system properties; it is exposed either
