@@ -54,7 +54,7 @@
         <judo-meta-esm-version>1.2.0.20261105_084617_6be5c643_feature_JNG_6349_AddZetaValidatiob</judo-meta-esm-version>
         <judo-meta-psm-version>1.3.0.20261103_233608_4a6ea90e_feature_JNG_6349_AddZetaValidatiob</judo-meta-psm-version>
 
-        <judo-tatami-version>1.1.0.20261105_091557_a3c6c289_feature_JNG_6349_AddZetaValidatiob</judo-tatami-version>
+        <judo-tatami-version>1.1.0.20261105_100722_ee30c180_feature_JNG_6349_AddZetaValidatiob</judo-tatami-version>
         <judo-psm-generator-sdk-core-version>1.0.0.20261105_084608_6d9755c7_feature_JNG_6349_AddZetaValidatiob</judo-psm-generator-sdk-core-version>
         <java-embedded-compiler-version>1.1.0.20260312_044623_dcc18ab8_develop</java-embedded-compiler-version>
 
