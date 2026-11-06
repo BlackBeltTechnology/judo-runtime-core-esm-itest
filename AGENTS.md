@@ -64,7 +64,12 @@ What this one POM contributes beyond a plain test build:
 - **`maven-surefire-plugin`** — forces `-Dfile.encoding=UTF-8` and the Java 21
   `--add-opens java.base/{java.lang,java.util,java.time}=ALL-UNNAMED` flags
   needed by the reflective fixture wiring; `trimStackTrace` is off so failures
-  carry full traces.
+  carry full traces. It runs the suite **twice** (persisted-query-model, TP-28):
+  `default-test` in query model mode `build`, and the execution `query-model-load`
+  with `judo.queryModel.mode=load` (strict restore from the saved
+  `<name>-query.model`; reports in `target/surefire-reports-query-model-load`).
+  `-DskipQueryModelLoadRun=true` leaves out the second run; a single mode:
+  `-Djudo.queryModel.mode=<mode> -DskipQueryModelLoadRun=true`.
 - **`flatten-maven-plugin`** — resolves `${revision}` into the deployed POM.
 - **`jacoco-maven-plugin`** / **`sonar-maven-plugin`** — coverage and static
   analysis; `lombok-maven-plugin` and `maven-javadoc-plugin` complete the
@@ -82,7 +87,10 @@ reads the `dialect` / `container` / `tz` system properties; it is exposed either
 as a shared singleton (`JudoDatasourceSingletonExtension`) or per test class
 (`JudoDatasourceByClassExtension`). `YugabytedbSQLContainer` is the
 TestContainers binding for YugabyteDB, and a composite classloader supports
-loading dynamically generated code.
+loading dynamically generated code. The fixture obtains its `QueryFactory`
+through `QueryModelLoadOrBuild` (`judo.queryModel.mode` / `setQueryModelMode`:
+`build` default, strict `load` forces the save-and-reload path); see
+`fixture/AGENTS.md`. See change: persisted-query-model.
 
 **Test suites (`src/test/java`).** Roughly 75 test classes. The bulk sit under
 `dao/rdbms/` and cover CRUD, relations, containment, inheritance, filtering,
@@ -91,8 +99,7 @@ measures, temporal types, sequences, sets, ranges and masks; `dao/rdbms/script/`
 covers script evaluation (decimal division, escaped characters, fully-qualified
 names, statistics, transient features, unset, whitespace); `dao/rdbms/rdbms/`
 covers the RDBMS resolver and `dao/rdbms/custom/` custom type converters;
-`dispatcher/` covers HTTP request conversion; `expression/` covers expression
-and relation-expression binding; `query/` covers the query factory and
+`dispatcher/` covers HTTP request conversion; `tatami/asm2query/` covers the transfer-object binding collector and relation binding (moved from `runtime/core/expression/`); `query/` covers the query factory and
 recursive composition.
 
 **Model & metamodel stack.** Eclipse EMF/Ecore carries the ESM, PSM, ASM and

@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.runtime.core.expression;
+package hu.blackbelt.judo.tatami.asm2query;
 
 /*-
  * #%L
