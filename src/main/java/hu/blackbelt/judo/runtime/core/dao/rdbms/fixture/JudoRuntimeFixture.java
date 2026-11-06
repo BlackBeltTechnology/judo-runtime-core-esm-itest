@@ -52,6 +52,7 @@ import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.postgresql.JudoPostgresqlM
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.hsqldb.HsqldbDialect;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.postgresql.PostgresqlDialect;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.liquibase.SimpleLiquibaseExecutor;
 import hu.blackbelt.judo.runtime.core.dispatcher.DispatcherFunctionProvider;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
@@ -333,7 +334,7 @@ public class JudoRuntimeFixture {
                         .override(JudoHsqldbModule.builder().build())
                         .with(datasourceModule);
             } else if (rdbmsDatasourceFixture.getDialect().equals("postgresql")) {
-                dialect = new HsqldbDialect();
+                dialect = new PostgresqlDialect();
                 databaseModule = Modules
                         .override(JudoPostgresqlModule.builder().build())
                         .with(datasourceModule);
