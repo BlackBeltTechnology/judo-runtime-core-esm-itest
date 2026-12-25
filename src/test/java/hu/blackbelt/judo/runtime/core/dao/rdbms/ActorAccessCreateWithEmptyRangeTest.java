@@ -49,6 +49,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.junit.jupiter.api.function.Executable;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.transaction.PlatformTransactionManager;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.UnexpectedRollbackException;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import java.io.Serializable;
 import java.security.Principal;
@@ -276,6 +280,25 @@ public class ActorAccessCreateWithEmptyRangeTest {
 
         callWithInput(runtimeFixture, operation, new HashMap<>(), Payload.map("name", "yellow", "color", "YELLOW"));
         assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore + 1));
+    }
+
+    @Test
+    public void testRejectedCreateRollsBackEnclosingTransaction(JudoRuntimeFixture runtimeFixture) {
+        final int ballsBefore = getAllBalls(runtimeFixture).size();
+        final PlatformTransactionManager transactionManager = runtimeFixture.getRdbmsDatasourceFixture().getTransactionManager();
+
+        // Caller has its own transaction, swallows the rejection and tries to commit
+        final TransactionStatus transaction = transactionManager.getTransaction(new DefaultTransactionDefinition());
+        try {
+            assertNotAcceptedByGetter(
+                    () -> createBallThroughAccess(runtimeFixture, Payload.map("name", "green", "color", "GREEN")));
+        } catch (Throwable t) {
+            transactionManager.rollback(transaction);
+            throw t;
+        }
+        assertThrows(UnexpectedRollbackException.class, () -> transactionManager.commit(transaction));
+
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore));
     }
 
     private static void assertNotAcceptedByGetter(final Executable executable) {
