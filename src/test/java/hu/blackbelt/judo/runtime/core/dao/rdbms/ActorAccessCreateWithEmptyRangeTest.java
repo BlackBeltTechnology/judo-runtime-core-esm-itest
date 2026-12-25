@@ -22,6 +22,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
 
 import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
+import hu.blackbelt.judo.dao.api.ValidationResult;
 import hu.blackbelt.judo.dispatcher.api.Dispatcher;
 import hu.blackbelt.judo.dispatcher.api.JudoPrincipal;
 import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
@@ -38,12 +39,15 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
+import hu.blackbelt.judo.runtime.core.exception.ValidationException;
+import hu.blackbelt.judo.runtime.core.validator.Validator;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.api.function.Executable;
 import org.mockito.junit.jupiter.MockitoExtension;
 
 import java.io.Serializable;
@@ -66,7 +70,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
  * only YELLOW balls are visible, and only when the {@code canSeeYellow} environment variable is true.
  * There are no yellow balls, so the list (range) is empty for the user. These tests check
  * that the user can create balls through the access that fit the getter, and that creating a ball
- * outside the getter is rejected (currently fails: CreateInstanceCall does not check the getter).
+ * outside the getter is rejected, both by create and by validate create.
  *
  * Note: {@code canSeeYellow} is read via {@code getVariable('ENVIRONMENT', ...)} because referring to the
  * principal ({@code self.canSeeYellow}) inside the filter lambda currently generates invalid SQL
@@ -81,7 +85,10 @@ public class ActorAccessCreateWithEmptyRangeTest {
     public static final String MODEL_NAME = "M";
     public static final String DTO_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
     private static final String ACTOR_NAME = "BallActor";
+    private static final String ANONYMOUS_ACTOR_NAME = "PublicActor";
     private static final String ACCESS_NAME = "Balls";
+    private static final String ALL_ACCESS_NAME = "AllBalls";
+    private static final String OWN_ACCESS_NAME = "OwnBalls";
     private static final String USER_EMAIL = "yellow@example.com";
     private static final String CAN_SEE_YELLOW = "canSeeYellow";
 
@@ -124,6 +131,9 @@ public class ActorAccessCreateWithEmptyRangeTest {
         final EntityType userEntity = newEntityTypeBuilder()
                 .withName("User")
                 .withAttributes(emailOfUser)
+                .withRelations(newOneWayRelationMemberBuilder()
+                        .withName("favourites").withTarget(ballEntity).withLower(0).withUpper(-1)
+                        .withMemberType(MemberType.STORED).withRelationKind(RelationKind.ASSOCIATION).build())
                 .build();
         useEntityType(userEntity).withMapping(newMappingBuilder().withTarget(userEntity).build()).build();
 
@@ -147,13 +157,34 @@ public class ActorAccessCreateWithEmptyRangeTest {
                         .withGetterExpression(MODEL_NAME + "::Ball!filter(b | b.color == 'YELLOW' and "
                                 + MODEL_NAME + "::Boolean!getVariable('ENVIRONMENT', '" + CAN_SEE_YELLOW + "'))")
                         .withCreateable(true)
+                        .build(), newAccessBuilder()
+                        .withName("allBalls").withLower(0).withUpper(-1)
+                        .withTarget(ballTO).withAccessType(AccessType.ALL)
+                        .withCreateable(true)
+                        .build(), newAccessBuilder()
+                        .withName("ownBalls").withLower(0).withUpper(-1)
+                        .withTarget(ballTO).withAccessType(AccessType.DERIVED)
+                        .withGetterExpression("self.favourites")
+                        .withCreateable(true)
                         .build())
                 .withClaims(newClaimBuilder().withClaimType(ClaimType.EMAIL).withAttribute(emailOfUserDTO).build())
                 .build();
 
+        // Actor without principal: getter is evaluated without actor instance
+        final ActorType anonymousActor = newActorTypeBuilder()
+                .withName(ANONYMOUS_ACTOR_NAME)
+                .withAnonymous(true).withKind(ActorKind.HUMAN)
+                .withAccesses(newAccessBuilder()
+                        .withName("balls").withLower(0).withUpper(-1)
+                        .withTarget(ballTO).withAccessType(AccessType.DERIVED)
+                        .withGetterExpression(MODEL_NAME + "::Ball!filter(b | b.color == 'YELLOW')")
+                        .withCreateable(true)
+                        .build())
+                .build();
+
         final Model model = NamespaceBuilders.newModelBuilder().withName(MODEL_NAME).build();
         model.getElements().addAll(Arrays.asList(
-                stringType, booleanType, ballEntity, ballTO, userEntity, userDTO, actor
+                stringType, booleanType, ballEntity, ballTO, userEntity, userDTO, actor, anonymousActor
         ));
 
         runtimeFixture.init(model, datasourceFixture);
@@ -181,7 +212,7 @@ public class ActorAccessCreateWithEmptyRangeTest {
         final int ballsBefore = getAllBalls(runtimeFixture).size();
 
         // GREEN ball does not fit the access getter (range), so create must be rejected
-        assertThrows(RuntimeException.class,
+        assertNotAcceptedByGetter(
                 () -> createBallThroughAccess(runtimeFixture, Payload.map("name", "green", "color", "GREEN")));
 
         assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore));
@@ -199,6 +230,60 @@ public class ActorAccessCreateWithEmptyRangeTest {
         assertNotNull(created.get(runtimeFixture.getIdProvider().getName()), "Created ball has identifier");
     }
 
+    @Test
+    public void testValidateCreateChecksGetter(JudoRuntimeFixture runtimeFixture) {
+        final int ballsBefore = getAllBalls(runtimeFixture).size();
+        final String operation = actorFqName(runtimeFixture, ACTOR_NAME) + "#_validateCreateInstance" + ACCESS_NAME;
+
+        assertNotAcceptedByGetter(() -> callWithInput(runtimeFixture, operation, exchangeWithPrincipal(runtimeFixture),
+                Payload.map("name", "green", "color", "GREEN")));
+        callWithInput(runtimeFixture, operation, exchangeWithPrincipal(runtimeFixture),
+                Payload.map("name", "yellow", "color", "YELLOW"));
+
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore));
+    }
+
+    @Test
+    public void testCreateThroughNonDerivedAccessIsNotRestricted(JudoRuntimeFixture runtimeFixture) {
+        final int ballsBefore = getAllBalls(runtimeFixture).size();
+
+        callWithInput(runtimeFixture, actorFqName(runtimeFixture, ACTOR_NAME) + "#_createInstance" + ALL_ACCESS_NAME,
+                exchangeWithPrincipal(runtimeFixture), Payload.map("name", "green", "color", "GREEN"));
+
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore + 1));
+    }
+
+    @Test
+    public void testCreateThroughAccessNavigatingFromPrincipalIsRejected(JudoRuntimeFixture runtimeFixture) {
+        final int ballsBefore = getAllBalls(runtimeFixture).size();
+
+        // New ball is not among the favourites of the user, so self.favourites does not return it
+        assertNotAcceptedByGetter(() -> callWithInput(runtimeFixture,
+                actorFqName(runtimeFixture, ACTOR_NAME) + "#_createInstance" + OWN_ACCESS_NAME,
+                exchangeWithPrincipal(runtimeFixture), Payload.map("name", "yellow", "color", "YELLOW")));
+
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore));
+    }
+
+    @Test
+    public void testCreateThroughAccessOfAnonymousActorChecksGetter(JudoRuntimeFixture runtimeFixture) {
+        final int ballsBefore = getAllBalls(runtimeFixture).size();
+        final String operation = actorFqName(runtimeFixture, ANONYMOUS_ACTOR_NAME) + "#_createInstance" + ACCESS_NAME;
+
+        assertNotAcceptedByGetter(() -> callWithInput(runtimeFixture, operation, new HashMap<>(),
+                Payload.map("name", "green", "color", "GREEN")));
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore));
+
+        callWithInput(runtimeFixture, operation, new HashMap<>(), Payload.map("name", "yellow", "color", "YELLOW"));
+        assertThat(getAllBalls(runtimeFixture).size(), equalTo(ballsBefore + 1));
+    }
+
+    private static void assertNotAcceptedByGetter(final Executable executable) {
+        final ValidationException ex = assertThrows(ValidationException.class, executable);
+        assertThat(ex.getValidationResults().stream().map(ValidationResult::getCode).collect(Collectors.toList()),
+                equalTo(Collections.singletonList(Validator.ERROR_NOT_ACCEPTED_BY_RANGE)));
+    }
+
     private Serializable createEntity(JudoRuntimeFixture runtimeFixture, String entityName, Payload payload) {
         final EClass type = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + "." + entityName).orElseThrow();
         return runtimeFixture.getDao()
@@ -211,8 +296,8 @@ public class ActorAccessCreateWithEmptyRangeTest {
         return runtimeFixture.getDao().getAllOf(ballType);
     }
 
-    private String actorFqName(JudoRuntimeFixture runtimeFixture) {
-        final EClass actorType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + ACTOR_NAME).orElseThrow();
+    private String actorFqName(JudoRuntimeFixture runtimeFixture, String actorName) {
+        final EClass actorType = runtimeFixture.getAsmUtils().getClassByFQName(MODEL_NAME + "." + actorName).orElseThrow();
         return AsmUtils.getClassifierFQName(actorType);
     }
 
@@ -228,24 +313,28 @@ public class ActorAccessCreateWithEmptyRangeTest {
         return JudoPrincipal.builder()
                 .name(user.getAs(String.class, "email"))
                 .attributes(user)
-                .client(actorFqName(runtimeFixture))
+                .client(actorFqName(runtimeFixture, ACTOR_NAME))
                 .build();
     }
 
     @SuppressWarnings("unchecked")
     private Set<String> listBalls(JudoRuntimeFixture runtimeFixture) {
         final Collection<Map<String, Object>> result = (Collection<Map<String, Object>>) runtimeFixture.getDispatcher()
-                .callOperation(actorFqName(runtimeFixture) + "#_list" + ACCESS_NAME, exchangeWithPrincipal(runtimeFixture))
+                .callOperation(actorFqName(runtimeFixture, ACTOR_NAME) + "#_list" + ACCESS_NAME, exchangeWithPrincipal(runtimeFixture))
                 .get("output");
         return result.stream().map(p -> (String) p.get("name")).collect(Collectors.toSet());
     }
 
-    @SuppressWarnings("unchecked")
     private Payload createBallThroughAccess(JudoRuntimeFixture runtimeFixture, Payload input) {
-        final Map<String, Object> exchange = exchangeWithPrincipal(runtimeFixture);
+        return callWithInput(runtimeFixture, actorFqName(runtimeFixture, ACTOR_NAME) + "#_createInstance" + ACCESS_NAME,
+                exchangeWithPrincipal(runtimeFixture), input);
+    }
+
+    @SuppressWarnings("unchecked")
+    private Payload callWithInput(JudoRuntimeFixture runtimeFixture, String operation, Map<String, Object> exchange, Payload input) {
         exchange.put("input", input);
         final Map<String, Object> output = (Map<String, Object>) runtimeFixture.getDispatcher()
-                .callOperation(actorFqName(runtimeFixture) + "#_createInstance" + ACCESS_NAME, exchange)
+                .callOperation(operation, exchange)
                 .get("output");
         return Payload.asPayload(output);
     }
