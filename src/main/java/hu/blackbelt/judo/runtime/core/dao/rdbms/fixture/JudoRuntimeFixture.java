@@ -52,10 +52,16 @@ import hu.blackbelt.judo.runtime.core.guice.dao.rdbms.postgresql.JudoPostgresqlM
 import hu.blackbelt.judo.runtime.core.dao.core.collectors.InstanceCollector;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.*;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.hsqldb.HsqldbDialect;
+import hu.blackbelt.judo.runtime.core.dao.rdbms.postgresql.PostgresqlDialect;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.liquibase.SimpleLiquibaseExecutor;
 import hu.blackbelt.judo.runtime.core.dispatcher.DispatcherFunctionProvider;
 import hu.blackbelt.judo.runtime.core.query.CustomJoinDefinition;
 import hu.blackbelt.judo.runtime.core.query.QueryFactory;
+import hu.blackbelt.judo.runtime.core.query.QueryModelLoadOrBuild;
+import hu.blackbelt.judo.tatami.asm2query.Asm2Query;
+import hu.blackbelt.judo.tatami.asm2query.Asm2QueryResult;
+import hu.blackbelt.judo.tatami.asm2query.QueryIndex;
+import hu.blackbelt.judo.tatami.asm2query.QueryModelPersistence;
 import hu.blackbelt.judo.script.codegen.generator.Script2JavaGenerator;
 import hu.blackbelt.judo.tatami.asm2expression.Asm2ExpressionConfiguration;
 import hu.blackbelt.judo.tatami.asm2rdbms.Asm2RdbmsTransformationTrace;
@@ -94,9 +100,10 @@ import static hu.blackbelt.judo.meta.esm.runtime.EsmModel.SaveArguments.esmSaveA
 import static hu.blackbelt.judo.meta.psm.runtime.PsmModel.SaveArguments.psmSaveArgumentsBuilder;
 import static hu.blackbelt.judo.meta.script.runtime.ScriptModel.buildScriptModel;
 import static hu.blackbelt.judo.meta.script.support.ScriptModelResourceSupport.scriptModelResourceSupportBuilder;
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
-import static hu.blackbelt.judo.tatami.esm2psm.Esm2Psm.executeEsm2PsmTransformation;
+import static hu.blackbelt.judo.tatami.esm2psm.etl.Esm2Psm.Esm2PsmParameter.esm2PsmParameter;
+import static hu.blackbelt.judo.tatami.esm2psm.etl.Esm2Psm.executeEsm2PsmTransformation;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 
 @Slf4j
@@ -137,6 +144,26 @@ public class JudoRuntimeFixture {
 
     @Setter
     private boolean saveAndReloadModels = Boolean.parseBoolean(System.getProperty("saveAndReloadModels", "false"));
+
+    /**
+     * System property selecting the default {@link #queryModelMode} (same name as the guice testkit fixture's).
+     */
+    public static final String QUERY_MODEL_MODE_PROPERTY = "judo.queryModel.mode";
+
+    /**
+     * Query model mode of the runtime: {@code build} (default, the query factory is built from the live models, no query
+     * artifact is opened), {@code load} (strict: the query factory is restored from the saved {@code <name>-query.model} or
+     * the initialization fails; the run always saves and reloads the models, because the files and their digests are
+     * the inputs of the restore) or {@code auto}. Set it before {@code init(...)}.
+     */
+    @Getter
+    @Setter
+    private String queryModelMode = System.getProperty(QUERY_MODEL_MODE_PROPERTY, "build");
+
+    /**
+     * Name of the saved model files (the workflow's model name); set by {@code init(Model, ...)}.
+     */
+    private String savedModelName;
 
     @Getter
     private JudoDatasourceFixture rdbmsDatasourceFixture;
@@ -259,7 +286,12 @@ public class JudoRuntimeFixture {
         initialized = false;
 
         try {
+            final boolean strictLoad = QueryModelLoadOrBuild.Mode.parse(queryModelMode) == QueryModelLoadOrBuild.Mode.LOAD;
+            // strict load restores from the saved files: they and their digests exist only on the reload path
+            final boolean reloadModels = saveAndReloadModels || strictLoad;
+
             this.psmModel = createPsmModel(model);
+            this.savedModelName = psmModel.getName();
             this.rdbmsDatasourceFixture = datasourceFixture;
 
             final PsmDefaultWorkflow defaultWorkflow = new PsmDefaultWorkflow(
@@ -302,7 +334,7 @@ public class JudoRuntimeFixture {
                         .override(JudoHsqldbModule.builder().build())
                         .with(datasourceModule);
             } else if (rdbmsDatasourceFixture.getDialect().equals("postgresql")) {
-                dialect = new HsqldbDialect();
+                dialect = new PostgresqlDialect();
                 databaseModule = Modules
                         .override(JudoPostgresqlModule.builder().build())
                         .with(datasourceModule);
@@ -312,7 +344,7 @@ public class JudoRuntimeFixture {
 
             JudoModelLoader judoModelLoader;
 
-            if (!saveAndReloadModels) {
+            if (!reloadModels) {
                 asmModel = defaultWorkflow.getTransformationContext().getByClass(AsmModel.class).get();
                 measureModel = defaultWorkflow.getTransformationContext().getByClass(MeasureModel.class).get();
                 rdbmsModel = defaultWorkflow.getTransformationContext().get(RdbmsModel.class, "rdbms:" + rdbmsDatasourceFixture.getDialect()).get();
@@ -329,7 +361,8 @@ public class JudoRuntimeFixture {
                         .asm2rdbms(asm2RdbmsTransformationTrace)
                         .build();
             } else {
-                judoModelLoader =  JudoModelLoader.loadFromURL(modelName, modelDirectory.toURI(), dialect, false);
+                // the workflow saves the files under the name of the model (the PSM model's name), not under the name of the fixture
+                judoModelLoader = JudoModelLoader.loadFromURL(savedModelName, modelDirectory.toURI(), dialect, false);
                 asmModel = judoModelLoader.getAsmModel();
                 measureModel = judoModelLoader.getMeasureModel();
                 rdbmsModel = judoModelLoader.getRdbmsModel();
@@ -337,8 +370,8 @@ public class JudoRuntimeFixture {
                 expressionModel = judoModelLoader.getExpressionModel();
                 asm2RdbmsTransformationTrace = judoModelLoader.getAsm2rdbms();
 
-                ScriptModel scriptModel = buildScriptModel()
-                        .name(modelName)
+                scriptModel = buildScriptModel()
+                        .name(savedModelName)
                         .build();
 
                 Asm2Script.executeAsm2Script(
@@ -353,6 +386,10 @@ public class JudoRuntimeFixture {
             Module judoDefaultModule = JudoDefaultModule.builder()
                     .injectModulesTo(this)
                     .judoModelLoader(judoModelLoader)
+                    .queryModelMode(queryModelMode)
+                    // own map per runtime: the default one is shared by the JVM, and a join added by an earlier test
+                    // would make the strict load of a later runtime fail (custom joins disable the restore)
+                    .queryFactoryCustomJoinDefinitions(new ConcurrentHashMap<>())
                     .build();
             Module tesModule = null;
 
@@ -361,7 +398,15 @@ public class JudoRuntimeFixture {
             } else {
                 tesModule = Modules.combine(databaseModule, judoDefaultModule);;
             }
-            injector = Guice.createInjector(tesModule);
+            try {
+                injector = Guice.createInjector(tesModule);
+            } catch (RuntimeException e) {
+                if (strictLoad) {
+                    // strict load: a query model that cannot be restored fails the run, no fallback build
+                    throw new IllegalStateException("Strict query model load failed for " + modelName, e);
+                }
+                throw e;
+            }
             this.initialized = true;
 
             final Map<EOperation, Function<Payload, Payload>> scripts = new HashMap<>();
@@ -454,6 +499,9 @@ public class JudoRuntimeFixture {
             getDispatcherFunctionProvider().getScriptFunctions().putAll(scripts);
         } catch (Exception e) {
             log.error("Exception in RdbmDaoFixture.init: ", e);
+            if (QueryModelLoadOrBuild.Mode.parse(queryModelMode) == QueryModelLoadOrBuild.Mode.LOAD && !initialized) {
+                throw new IllegalStateException("Fixture initialization failed in strict query model load mode for " + modelName, e);
+            }
         }
     }
 
@@ -466,6 +514,75 @@ public class JudoRuntimeFixture {
 
     public void addCustomJoinDefinition(final EReference reference, final CustomJoinDefinition customJoinDefinition) {
         getQueryFactory().getCustomJoinDefinitions().put(reference, customJoinDefinition);
+    }
+
+    /**
+     * Check that the query model artifact the workflow wrote ({@code <name>-query.model}, built from its in-memory models)
+     * equals, per key, a query model built at boot from the saved ASM, measure and expression files. Aliases,
+     * {@code Target.index} and the root order are build artefacts and are ignored.
+     *
+     * <p>Both sides are loaded from the files into their own resource sets, so the live runtime models are untouched. The
+     * models have to be saved: it is valid after {@code init(Model, ...)} of any query model mode.</p>
+     *
+     * @throws AssertionError when the artifact is missing, cannot be resolved or differs from the boot-time build
+     */
+    @SneakyThrows
+    public void assertQueryModelEqualsBootBuild() {
+        if (savedModelName == null) {
+            throw new IllegalStateException("The fixture is not initialized from a PSM model");
+        }
+        final File directory = new File("target/test-classes/");
+        final File queryFile = new File(directory, savedModelName + QueryModelPersistence.QUERY_SUFFIX);
+        assertTrue(queryFile.isFile(), "The workflow did not write " + queryFile);
+
+        // the artifact of the workflow, resolved against its own copy of the saved models
+        final AsmModel savedAsm = loadSavedAsm(directory);
+        final ExpressionModel savedExpression = loadSavedExpression(directory);
+        final QueryModelPersistence.LoadResult loaded;
+        try (java.io.InputStream in = Files.newInputStream(queryFile.toPath())) {
+            loaded = QueryModelPersistence.load(savedModelName, in, savedAsm.getResource(), savedExpression.getResource());
+        }
+        assertEquals(0, loaded.getUnresolvedProxyCount(), "Unresolved references in the saved query model: " + loaded.getUnresolvedProxySamples());
+        final QueryIndex workflowIndex = QueryIndex.restore(savedAsm.getResourceSet(), loaded.getQueryModel());
+
+        // the build of a booting runtime, from another copy of the saved files
+        final AsmModel bootAsm = loadSavedAsm(directory);
+        final MeasureModel bootMeasure = loadSavedMeasure(directory);
+        final ExpressionModel bootExpression = loadSavedExpression(directory);
+        final Asm2QueryResult built = Asm2Query.executeAsm2Query(bootAsm, bootMeasure, bootExpression);
+
+        final Map<String, String> expected = QueryIndexComparison.canonicalLookups(workflowIndex, new AsmUtils(savedAsm.getResourceSet()));
+        final Map<String, String> actual = QueryIndexComparison.canonicalLookups(built.getIndex(), new AsmUtils(bootAsm.getResourceSet()));
+        assertTrue(!expected.isEmpty(), "The saved query model is empty");
+        assertEquals(expected.keySet(), actual.keySet(), "Lookup keys of the workflow-built and the boot-built query model");
+        for (Map.Entry<String, String> entry : expected.entrySet()) {
+            assertEquals(entry.getValue(), actual.get(entry.getKey()), "Query model lookup " + entry.getKey());
+        }
+        assertEquals(QueryIndexComparison.canonicalSets(workflowIndex), QueryIndexComparison.canonicalSets(built.getIndex()),
+                "Sets of the workflow-built and the boot-built query model");
+    }
+
+    private AsmModel loadSavedAsm(final File directory) throws Exception {
+        return AsmModel.loadAsmModel(AsmModel.LoadArguments.asmLoadArgumentsBuilder()
+                .file(new File(directory, savedModelName + "-asm.model"))
+                .uri(URI.createURI(savedModelName + "-asm.model"))
+                .validateModel(false));
+    }
+
+    private MeasureModel loadSavedMeasure(final File directory) throws Exception {
+        return MeasureModel.loadMeasureModel(MeasureModel.LoadArguments.measureLoadArgumentsBuilder()
+                .file(new File(directory, savedModelName + "-measure.model"))
+                .uri(URI.createURI(savedModelName + "-measure.model"))
+                .name(savedModelName)
+                .validateModel(false));
+    }
+
+    private ExpressionModel loadSavedExpression(final File directory) throws Exception {
+        return ExpressionModel.loadExpressionModel(ExpressionModel.LoadArguments.expressionLoadArgumentsBuilder()
+                .file(new File(directory, savedModelName + "-expression.model"))
+                .uri(URI.createURI(savedModelName + "-expression.model"))
+                .name(savedModelName)
+                .validateModel(false));
     }
 
     public List<Payload> getContents(String fqName, String... references) {

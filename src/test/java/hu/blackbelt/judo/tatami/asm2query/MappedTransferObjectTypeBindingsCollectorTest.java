@@ -1,4 +1,4 @@
-package hu.blackbelt.judo.runtime.core.expression;
+package hu.blackbelt.judo.tatami.asm2query;
 
 /*-
  * #%L
@@ -25,20 +25,18 @@ import hu.blackbelt.judo.meta.asm.runtime.AsmUtils;
 import hu.blackbelt.judo.meta.expression.runtime.ExpressionModel;
 import hu.blackbelt.judo.meta.measure.runtime.MeasureModel;
 import hu.blackbelt.judo.meta.psm.runtime.PsmModel;
-import hu.blackbelt.judo.tatami.psm2measure.Psm2Measure;
+import hu.blackbelt.judo.tatami.core.workflow.work.TransformationContext;
+import hu.blackbelt.judo.tatami.psm2asm.Psm2AsmWork;
+import hu.blackbelt.judo.tatami.psm2measure.Psm2MeasureWork;
 import hu.blackbelt.model.northwind.Demo;
 import lombok.extern.slf4j.Slf4j;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.*;
 
-import static hu.blackbelt.judo.meta.asm.runtime.AsmModel.buildAsmModel;
 import static hu.blackbelt.judo.meta.expression.runtime.ExpressionModel.buildExpressionModel;
 import static hu.blackbelt.judo.meta.measure.runtime.MeasureModel.buildMeasureModel;
 import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.Asm2ExpressionParameter.asm2ExpressionParameter;
 import static hu.blackbelt.judo.tatami.asm2expression.Asm2Expression.executeAsm2Expression;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.Psm2AsmParameter.psm2AsmParameter;
-import static hu.blackbelt.judo.tatami.psm2asm.Psm2Asm.executePsm2AsmTransformation;
-import static hu.blackbelt.judo.tatami.psm2measure.Psm2Measure.Psm2MeasureParameter.psm2MeasureParameter;
 
 @Slf4j
 @DisplayName("Expression builder tests")
@@ -53,15 +51,16 @@ class MappedTransferObjectTypeBindingsCollectorTest {
         Demo demo = new Demo();
         PsmModel psmModel = demo.fullDemo();
 
-        AsmModel asmModel = buildAsmModel().build();
-        executePsm2AsmTransformation(psm2AsmParameter()
-                .psmModel(psmModel)
-                .asmModel(asmModel));
+        // Fixture models via the transformation works in the default (Zeta) mode; the ETL engines are optional
+        // add-ons since split-etl-artifacts and this test exercises the runtime expression collector, not ETL.
+        TransformationContext context = new TransformationContext(psmModel.getName());
+        context.put(psmModel);
+        new Psm2AsmWork(context).execute();
+        AsmModel asmModel = context.getByClass(AsmModel.class).orElseThrow();
 
         MeasureModel measureModel = buildMeasureModel().name(asmModel.getName()).build();
-        Psm2Measure.executePsm2MeasureTransformation(psm2MeasureParameter()
-                .psmModel(psmModel)
-                .measureModel(measureModel));
+        context.put(measureModel);
+        new Psm2MeasureWork(context).execute();
 
         ExpressionModel expressionModel = buildExpressionModel().name(asmModel.getName()).build();
         executeAsm2Expression(asm2ExpressionParameter()
