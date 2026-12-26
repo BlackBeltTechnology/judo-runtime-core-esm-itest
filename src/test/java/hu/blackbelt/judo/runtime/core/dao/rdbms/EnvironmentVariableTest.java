@@ -65,7 +65,7 @@ public class EnvironmentVariableTest {
 
     @Test
     public void currentTimestamp(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        LocalDateTime startTimestamp = LocalDateTime.now();
+        LocalDateTime startTimestamp = LocalDateTime.now(ZoneOffset.UTC);
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addUnmappedTransferObject("TransferObject")
                 .withStaticData("Timestamp", "currentTimestamp", "demo::types::TimeStamp!getVariable('SYSTEM', 'current_timestamp')")
@@ -78,7 +78,7 @@ public class EnvironmentVariableTest {
         LocalDateTime returnedTimestamp = payload.getAs(LocalDateTime.class, "currentTimestamp");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
         LocalDateTime returnedTimeNow = payload.getAs(LocalDateTime.class, "timeNow");
-        LocalDateTime endTimestamp = LocalDateTime.now();
+        LocalDateTime endTimestamp = LocalDateTime.now(ZoneOffset.UTC);
         assertThat(returnedTimestamp, greaterThan(startTimestamp));
         assertThat(returnedTimestamp, lessThan(endTimestamp));
         assertThat(returnedTimeNow, greaterThan(startTimestamp));
