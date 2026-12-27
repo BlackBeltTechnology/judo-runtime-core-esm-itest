@@ -79,7 +79,7 @@ public class PlatformTimeZoneTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"Europe/Budapest", "America/New_York", "Asia/Kolkata", "+02:00", "UTC"})
+    @ValueSource(strings = {"Europe/Budapest", "America/New_York", "Asia/Kolkata", "+02:00", "+00:00:30", "UTC"})
     void expressionsUseThePlatformTimeZone(String zoneId, JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
         runtimeFixture.setPlatformZoneId(zoneId);
         runtimeFixture.init(model(), datasourceFixture);
