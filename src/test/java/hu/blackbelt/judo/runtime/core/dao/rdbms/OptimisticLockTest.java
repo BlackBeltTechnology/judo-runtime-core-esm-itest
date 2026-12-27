@@ -41,6 +41,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import java.io.Serializable;
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.time.temporal.ChronoUnit;
 import java.util.UUID;
 import java.util.function.Function;
@@ -102,12 +103,12 @@ public class OptimisticLockTest {
         final EClass personType = runtimeFixture.getAsmUtils().getClassByFQName(DTO_PACKAGE + ".Person").orElseThrow();
         final Function<Payload, Serializable> idExtractor = p -> p.getAs(runtimeFixture.getIdProvider().getType(), runtimeFixture.getIdProvider().getName());
 
-        final LocalDateTime ts1 = LocalDateTime.now().truncatedTo(ChronoUnit.MICROS);
+        final LocalDateTime ts1 = currentTimestamp();
 
         final Payload p1 = runtimeFixture.getDao().create(personType, Payload.map(
                 NAME, "Gipsz Jakab"
         ), null);
-        final LocalDateTime ts2 = LocalDateTime.now();
+        final LocalDateTime ts2 = currentTimestamp();
 
         log.debug("Person #1: {}", p1);
         final Serializable p1Id = idExtractor.apply(p1);
@@ -121,7 +122,7 @@ public class OptimisticLockTest {
                 runtimeFixture.getIdProvider().getName(), p1Id,
                 NAME, "Teszt Elek"
         ), null);
-        final LocalDateTime ts3 = LocalDateTime.now();
+        final LocalDateTime ts3 = currentTimestamp();
 
         log.debug("Person #2: {}", p2);
         final LocalDateTime updatedTs2 = p2.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
@@ -136,7 +137,7 @@ public class OptimisticLockTest {
                 NAME, "Gipsz Jakab",
                 StatementExecutor.ENTITY_VERSION_MAP_KEY, 2
         ), null);
-        final LocalDateTime ts4 = LocalDateTime.now();
+        final LocalDateTime ts4 = currentTimestamp();
 
         log.debug("Person #3: {}", p3);
         final LocalDateTime updatedTs3 = p3.getAs(LocalDateTime.class, StatementExecutor.ENTITY_UPDATE_TIMESTAMP_MAP_KEY);
@@ -216,7 +217,7 @@ public class OptimisticLockTest {
         final Serializable p2Id = idExtractor.apply(p2);
         assertThat(p2.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(1));
 
-        final LocalDateTime ts1 = LocalDateTime.now();
+        final LocalDateTime ts1 = currentTimestamp();
 
         p1.put(NAME, "Jakab Gipsz");
         runtimeFixture.getDao().update(studentType, p1, null);
@@ -224,7 +225,7 @@ public class OptimisticLockTest {
         p2.put(NAME, "Elek Teszt");
         runtimeFixture.getDao().update(personType, p2, null);
 
-        final LocalDateTime ts2 = LocalDateTime.now();
+        final LocalDateTime ts2 = currentTimestamp();
 
         final Payload p1UpdatedAsStudent = runtimeFixture.getDao().getByIdentifier(studentType, p1Id).orElseThrow();
         final Payload p1UpdatedAsPerson = runtimeFixture.getDao().getByIdentifier(personType, p1Id).orElseThrow();
@@ -249,5 +250,12 @@ public class OptimisticLockTest {
         assertThat(p2UpdatedAsPerson.getAs(Integer.class, StatementExecutor.ENTITY_VERSION_MAP_KEY), equalTo(2));
         assertTrue((p2UpdatedAsStudentTs.isBefore(ts2) || p2UpdatedAsStudentTs.isEqual(ts2)) && (p2UpdatedAsStudentTs.isAfter(ts1) || p2UpdatedAsStudentTs.isEqual(ts1)));
         assertTrue((p2UpdatedAsPersonTs.isBefore(ts2) || p2UpdatedAsPersonTs.isEqual(ts2)) && (p2UpdatedAsPersonTs.isAfter(ts1) || p2UpdatedAsPersonTs.isEqual(ts1)));
+    }
+
+    /**
+     * Metadata timestamps are stored in UTC, truncated to milliseconds.
+     */
+    private static LocalDateTime currentTimestamp() {
+        return LocalDateTime.now(ZoneOffset.UTC).truncatedTo(ChronoUnit.MILLIS);
     }
 }
