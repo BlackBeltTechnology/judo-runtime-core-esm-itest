@@ -146,6 +146,13 @@ public class JudoRuntimeFixture {
     private boolean saveAndReloadModels = Boolean.parseBoolean(System.getProperty("saveAndReloadModels", "false"));
 
     /**
+     * Time zone of the expressions. It is UTC by default, so the tests do not depend on the time zone of the developer. The
+     * default can be set with the {@code platformZoneId} system property.
+     */
+    @Setter
+    private String platformZoneId = System.getProperty("platformZoneId", "UTC");
+
+    /**
      * System property selecting the default {@link #queryModelMode} (same name as the guice testkit fixture's).
      */
     public static final String QUERY_MODEL_MODE_PROPERTY = "judo.queryModel.mode";
@@ -387,6 +394,7 @@ public class JudoRuntimeFixture {
                     .injectModulesTo(this)
                     .judoModelLoader(judoModelLoader)
                     .queryModelMode(queryModelMode)
+                    .platformZoneId(platformZoneId)
                     // own map per runtime: the default one is shared by the JVM, and a join added by an earlier test
                     // would make the strict load of a later runtime fail (custom joins disable the restore)
                     .queryFactoryCustomJoinDefinitions(new ConcurrentHashMap<>())
