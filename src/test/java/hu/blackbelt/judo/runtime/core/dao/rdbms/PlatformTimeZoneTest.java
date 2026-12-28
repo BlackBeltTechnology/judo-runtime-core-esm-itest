@@ -33,6 +33,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceFixture;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoDatasourceSingletonExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
+import hu.blackbelt.judo.runtime.core.dispatcher.environment.RequestInstant;
 import org.eclipse.emf.ecore.EClass;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -131,16 +132,21 @@ public class PlatformTimeZoneTest {
                 final Duration age = Duration.between(read.getAs(LocalDateTime.class, name), LocalDateTime.now(ZoneOffset.UTC));
                 assertTrue(age.abs().compareTo(Duration.ofMinutes(5)) < 0, zoneId + " " + name + " " + age);
             }
-            assertEquals(local.toLocalDate().equals(LocalDate.now(zone)), read.get("today"));
         }
 
-        // first and last moment of the current day in the zone
-        final LocalDate today = LocalDate.now(zone);
-        final LocalDateTime start = utc(today.atStartOfDay(), zone);
-        final LocalDateTime end = utc(today.plusDays(1).atStartOfDay(), zone);
-        assertEquals(List.of(false, true, true, false), Stream.of(start.minusSeconds(1), start, end.minusSeconds(1), end)
-                .map(at -> dao.create(type, Payload.map("at", at), DAO.QueryCustomizer.builder().build()).get("today"))
-                .collect(Collectors.toList()));
+        // first and last moment of the current day in the zone; the current time is fixed, so the day cannot change meanwhile
+        RequestInstant.open();
+        try {
+            final LocalDate today = dao.getByIdentifier(type, ids.get(0)).orElseThrow().getAs(LocalDateTime.class, "now")
+                    .atOffset(ZoneOffset.UTC).atZoneSameInstant(zone).toLocalDate();
+            final LocalDateTime start = utc(today.atStartOfDay(), zone);
+            final LocalDateTime end = utc(today.plusDays(1).atStartOfDay(), zone);
+            assertEquals(List.of(false, true, true, false), Stream.of(start.minusSeconds(1), start, end.minusSeconds(1), end)
+                    .map(at -> dao.create(type, Payload.map("at", at), DAO.QueryCustomizer.builder().build()).get("today"))
+                    .collect(Collectors.toList()));
+        } finally {
+            RequestInstant.close();
+        }
 
         final LocalDate day = LocalDate.of(2026, 7, 16);
         assertEquals(

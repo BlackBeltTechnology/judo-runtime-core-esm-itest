@@ -87,7 +87,7 @@ public class EnvironmentVariableTest {
 
     @Test
     public void currentTime(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        LocalTime now = LocalTime.now(ZoneOffset.UTC);
+        LocalTime now = LocalTime.now(ZoneId.of(runtimeFixture.getPlatformZoneId()));
         LocalTime startTime = LocalTime.of(now.getHour(), now.getMinute(), now.getSecond());
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addUnmappedTransferObject("TransferObject")
@@ -101,7 +101,7 @@ public class EnvironmentVariableTest {
         LocalTime returnedTime = payload.getAs(LocalTime.class, "currentTime");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "timeNow"));
         LocalTime returnedTimeNow = payload.getAs(LocalTime.class, "timeNow");
-        LocalTime endTime = LocalTime.now(ZoneOffset.UTC);
+        LocalTime endTime = LocalTime.now(ZoneId.of(runtimeFixture.getPlatformZoneId()));
         assertThat(returnedTime, not(lessThan((startTime))));
         assertThat(returnedTime, not(greaterThan(endTime)));
         assertThat(returnedTimeNow, not(lessThan(startTime)));
@@ -110,7 +110,7 @@ public class EnvironmentVariableTest {
 
     @Test
     public void currentDate(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
-        LocalDate startDate = LocalDate.now(ZoneOffset.UTC);
+        LocalDate startDate = LocalDate.now(ZoneId.of(runtimeFixture.getPlatformZoneId()));
         PsmTestModelBuilder modelBuilder = new PsmTestModelBuilder();
         modelBuilder.addUnmappedTransferObject("TransferObject")
                 .withStaticData("Date", "currentDate", "demo::types::Date!getVariable('SYSTEM', 'current_date')")
@@ -123,7 +123,7 @@ public class EnvironmentVariableTest {
         LocalDate returnedCurrentDate = payload.getAs(LocalDate.class, "currentDate");
         payload = runtimeFixture.getDao().getStaticData(getAttribute(eClass, "dateNow"));
         LocalDate returnedDateNow = payload.getAs(LocalDate.class, "dateNow");
-        LocalDate endDate = LocalDate.now(ZoneOffset.UTC);
+        LocalDate endDate = LocalDate.now(ZoneId.of(runtimeFixture.getPlatformZoneId()));
         assertThat(returnedCurrentDate, greaterThanOrEqualTo(startDate));
         assertThat(returnedCurrentDate, lessThanOrEqualTo(endDate));
         assertThat(returnedDateNow, greaterThanOrEqualTo(startDate));

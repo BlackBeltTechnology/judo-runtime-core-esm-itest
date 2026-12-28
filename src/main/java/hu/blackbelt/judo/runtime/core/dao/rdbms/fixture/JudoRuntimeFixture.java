@@ -149,6 +149,7 @@ public class JudoRuntimeFixture {
      * Time zone of the expressions. It is UTC by default, so the tests do not depend on the time zone of the developer. The
      * default can be set with the {@code platformZoneId} system property.
      */
+    @Getter
     @Setter
     private String platformZoneId = System.getProperty("platformZoneId", "UTC");
 
