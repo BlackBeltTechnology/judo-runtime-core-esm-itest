@@ -48,6 +48,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.time.ZoneId;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
@@ -761,7 +762,7 @@ public class MappedTransferPrimitivesTest {
 
         assertThat(created.getAs(Integer.class, "rounded"), equalTo(1));
         assertThat(created.getAs(Double.class, "absVal"), equalTo(2.9));
-        assertThat(created.getAs(LocalDate.class, "nowDate"), equalTo(LocalDate.now()));
+        assertThat(created.getAs(LocalDate.class, "nowDate"), equalTo(LocalDate.now(ZoneId.of(runtimeFixture.getPlatformZoneId()))));
     }
 
     @Test
