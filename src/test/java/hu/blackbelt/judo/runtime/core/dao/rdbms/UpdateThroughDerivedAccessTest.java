@@ -50,7 +50,6 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
-import java.util.concurrent.atomic.AtomicInteger;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
 import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilders.newOperationBuilder;
@@ -58,6 +57,7 @@ import static hu.blackbelt.judo.meta.esm.operation.util.builder.OperationBuilder
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.newStringTypeBuilder;
 import static org.hamcrest.CoreMatchers.equalTo;
+import static org.hamcrest.CoreMatchers.startsWith;
 import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -75,8 +75,6 @@ public class UpdateThroughDerivedAccessTest {
     private static final String BALL_TO = MODEL_NAME + ".BallTO";
     private static final String EMAIL = "user@example.com";
     private static final String ENTITY_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
-
-    private final AtomicInteger paintCalls = new AtomicInteger();
 
     @BeforeEach
     public void setup(JudoRuntimeFixture runtimeFixture, JudoDatasourceFixture datasourceFixture) {
@@ -169,12 +167,14 @@ public class UpdateThroughDerivedAccessTest {
         registerPaint(runtimeFixture);
         final Map<String, Object> ball = list(runtimeFixture, "ReadOnlyBalls").iterator().next();
 
-        assertThrows(RuntimeException.class,
+        final RuntimeException updateError = assertThrows(RuntimeException.class,
                 () -> call(runtimeFixture, "_updateInstanceM_BallTO", ball, Map.of("name", "ball", "color", "RED")));
-        assertThrows(RuntimeException.class, () -> call(runtimeFixture, "paint", ball, Map.of("color", "RED")));
+        assertThat(rootCause(updateError), startsWith("AccessDeniedException"));
+        final RuntimeException paintError = assertThrows(RuntimeException.class,
+                () -> call(runtimeFixture, "paint", ball, Map.of("color", "RED")));
+        assertThat(rootCause(paintError), equalTo("IllegalStateException: The ball must stay yellow"));
 
         assertThat(colorInDatabase(runtimeFixture), equalTo("YELLOW"));
-        assertThat(paintCalls.get(), equalTo(1));
     }
 
     /** The operation changes the element first, so the test also shows that the rejected change is rolled back. */
@@ -182,7 +182,6 @@ public class UpdateThroughDerivedAccessTest {
         final String id = runtimeFixture.getIdProvider().getName();
         runtimeFixture.getInjector().getInstance(DispatcherFunctionProvider.class).getSdkFunctions().put(
                 runtimeFixture.getAsmUtils().resolveOperation(BALL_TO + "#paint").orElseThrow(), exchange -> {
-                    paintCalls.incrementAndGet();
                     runtimeFixture.getDao().update(ballType(runtimeFixture), Payload.map(
                             id, exchange.getAsPayload("__this").get(id),
                             "color", exchange.getAsPayload("input").get("color")), null);
@@ -191,6 +190,14 @@ public class UpdateThroughDerivedAccessTest {
                     }
                     return Payload.empty();
                 });
+    }
+
+    private static String rootCause(Throwable error) {
+        Throwable cause = error;
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        return cause.getClass().getSimpleName() + ": " + cause.getMessage();
     }
 
     private static EClass ballType(JudoRuntimeFixture runtimeFixture) {
