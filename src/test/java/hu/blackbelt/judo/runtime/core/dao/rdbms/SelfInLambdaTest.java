@@ -180,9 +180,10 @@ public class SelfInLambdaTest {
             assertThat("loaded together", res.toString(), equalTo(expected));
 
             final EClass probeClass = f.getAsmUtils().getClassByFQName("M.Probe").orElseThrow();
-            for (Payload owner : List.of(ann, bob)) {
-                final Payload single = f.getDao().getByIdentifier(probeClass, (Serializable) owner.get(f.getIdProvider().getName())).orElseThrow();
-                assertThat("loaded alone", String.valueOf(value(single.get("x"), getter)), equalTo(String.valueOf(res.get(single.get("name")))));
+            for (Map.Entry<String, Payload> owner : Map.of("ann", ann, "bob", bob).entrySet()) {
+                final Payload single = f.getDao().getByIdentifier(probeClass, (Serializable) owner.getValue().get(f.getIdProvider().getName())).orElseThrow();
+                assertThat("loaded owner", single.get("name"), equalTo(owner.getKey()));
+                assertThat("loaded alone", String.valueOf(value(single.get("x"), getter)), equalTo(String.valueOf(res.get(owner.getKey()))));
             }
         } finally { f.dropDatabase(); }
     }
