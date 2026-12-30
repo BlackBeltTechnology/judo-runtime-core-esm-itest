@@ -94,7 +94,7 @@ public class SelfInCollectionFilterTest {
         getter("inheritedOfBoth", "M::Ball!filter(b | b.label == self.nick)", "y1", "r1");
         getter("relationOfBoth", "M::Ball!filter(b | b.box.color == self.office.color)", "boxed", "");
         getter("sorted", "M::Ball!filter(b | b.color == self.color)!sort(b | b.name DESC)", "y2,y1", "r1");
-        getter("chained", "M::Ball!filter(b | b.color == self.color)!filter(c | c.name != self.email)", "y1,y2", "r1");
+        getter("chained", "M::Ball!filter(b | b.color == self.color)!filter(c | c.label != self.nick)", "y2", "");
         getter("countOfSelf", "M::Ball!filter(b | b.color == self.color and self.favourites!count() > 0)", "y1,y2", "");
         getter("countOfSelfViaSelf", "self.favourites!filter(b | self.favourites!count() > 0)", "r1,y1", "");
         getter("countCompared", "M::Ball!filter(b | b.color == self.color and self.favourites!count() == 2)", "y1,y2", "");
@@ -269,7 +269,9 @@ public class SelfInCollectionFilterTest {
         assertThat(sortedNames(runtimeFixture.getDao().searchNavigationResultAt(users.get("red"), sameColor, onlyY1)), equalTo(names("")));
 
         final DAO.QueryCustomizer firstPage = DAO.QueryCustomizer.<Serializable>builder().seek(DAO.Seek.builder().limit(1).build()).build();
-        assertThat(runtimeFixture.getDao().searchNavigationResultAt(users.get("yellow"), sameColor, firstPage).size(), equalTo(1));
+        final List<String> page = sortedNames(runtimeFixture.getDao().searchNavigationResultAt(users.get("yellow"), sameColor, firstPage));
+        assertThat(page.size(), equalTo(1));
+        assertTrue(names("y1,y2").containsAll(page), "Page has a record of another user: " + page);
 
         assertThat(runtimeFixture.getDao().countNavigationResultAt(users.get("yellow"), sameColor, null), equalTo(2L));
         assertThat(runtimeFixture.getDao().countNavigationResultAt(users.get("red"), sameColor, null), equalTo(1L));
