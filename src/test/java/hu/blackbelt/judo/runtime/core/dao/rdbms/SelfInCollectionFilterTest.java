@@ -102,6 +102,10 @@ public class SelfInCollectionFilterTest {
         getter("containsOfSelf", "M::Ball!filter(b | self.favourites!contains(b))", "r1,y1", "");
         getter("derivedInDerived", "self.sameColor", "y1,y2", "r1");
         getter("derivedOfOffice", "self.office.officeBalls", "r1", "");
+        getter("nestedSelf", "M::Ball!filter(b | M::Ball!filter(c | c.color == self.color)!count() > 1)", "boxed,r1,y1,y2", "");
+        getter("nestedInRelation", "self.favourites!filter(b | M::Ball!filter(c | c.color == self.color)!count() > 1)", "r1,y1", "");
+        GETTERS.put("nestedOuter", "M::Ball!filter(b | M::Ball!filter(c | c.color == b.color)!count() > 1)");
+        GETTERS.put("nestedBoth", "M::Ball!filter(b | M::Ball!filter(c | c.color == self.color and c.name != b.name)!count() > 1)");
         getter("negated", "M::Ball!filter(b | not (b.color == self.color))", "boxed,r1", "boxed,y1,y2");
     }
 
@@ -207,12 +211,23 @@ public class SelfInCollectionFilterTest {
 
     @Test
     public void testAccessesOfUsersWithDifferentAttributes(JudoRuntimeFixture runtimeFixture) {
-        for (String access : GETTERS.keySet()) {
+        for (String access : OF_YELLOW_USER.keySet()) {
             assertThat(access, list(runtimeFixture, access, "yellow"), equalTo(names(OF_YELLOW_USER.get(access))));
             assertThat(access, list(runtimeFixture, access, "red"), equalTo(names(OF_RED_USER.get(access))));
             // undefined attributes: nothing is listed, not even by the negated filter
             assertThat(access, list(runtimeFixture, access, "empty"), equalTo(names("plain".equals(access) ? "y1,y2" : "")));
         }
+    }
+
+    @Test
+    public void testNestedFilterUsesOuterRecord(JudoRuntimeFixture runtimeFixture) {
+        assertThat(list(runtimeFixture, "nestedOuter", "yellow"), equalTo(names("y1,y2")));
+
+        Throwable cause = assertThrows(RuntimeException.class, () -> list(runtimeFixture, "nestedBoth", "yellow"));
+        while (cause.getCause() != null) {
+            cause = cause.getCause();
+        }
+        assertThat(cause.getMessage(), equalTo("Filter of all Ball records uses more than one outer record (User, Ball)"));
     }
 
     @Test
