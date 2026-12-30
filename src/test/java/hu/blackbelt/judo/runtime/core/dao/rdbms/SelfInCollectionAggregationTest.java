@@ -89,6 +89,8 @@ public class SelfInCollectionAggregationTest {
         final OneWayRelationMember anyOfOffice = anyBall(ball);
         final EntityType office = entity(newEntityTypeBuilder().withName("Office")
                 .withAttributes(stored("color", stringType), countOfOffice).withRelations(anyOfOffice).build());
+        useEntityType(office).withRelations(newOneWayRelationMemberBuilder().withName("parent").withLower(0).withUpper(1)
+                .withTarget(office).withMemberType(MemberType.STORED).withRelationKind(RelationKind.ASSOCIATION).build()).build();
         final TransferObjectType officeTO = newTransferObjectTypeBuilder().withName("OfficeTO")
                 .withMapping(newMappingBuilder().withTarget(office).build())
                 .withAttributes(mapped(countOfOffice)).withRelations(mapped(anyOfOffice, ballTO)).build();
@@ -112,6 +114,8 @@ public class SelfInCollectionAggregationTest {
                 derived("larger", integerType, "M::Ball!filter(b | b.size > self.favourites!count())!count()"),
                 derived("hasMatching", booleanType, SAME_COLOR + "!count() > 1"),
                 derived("twoCounts", integerType, SAME_COLOR + "!count() + M::Ball!filter(b | b.color == self.nick)!count() * 10"),
+                derived("viaTwoRelations", integerType, "M::Ball!filter(b | b.color == self.office.parent.color)!count()"),
+                derived("nested", integerType, "M::Ball!filter(b | M::Ball!filter(c | c.color == self.color)!count() > 1)!count()"),
                 derived("plain", integerType, "M::Ball!filter(b | b.color == 'YELLOW')!count()"));
         final EntityType user = entity(newEntityTypeBuilder().withName("User")
                 .withGeneralizations(newGeneralizationBuilder().withTarget(person).build())
@@ -131,7 +135,8 @@ public class SelfInCollectionAggregationTest {
         final Payload y1 = create(runtimeFixture, "Ball", Payload.map("name", "y1", "color", "YELLOW", "size", 1));
         create(runtimeFixture, "Ball", Payload.map("name", "y2", "color", "YELLOW", "size", 2));
         create(runtimeFixture, "Ball", Payload.map("name", "r1", "color", "RED", "size", 1));
-        final Payload redOffice = create(runtimeFixture, "Office", Payload.map("color", "RED"));
+        final Payload redOffice = create(runtimeFixture, "Office", Payload.map("color", "RED",
+                "parent", create(runtimeFixture, "Office", Payload.map("color", "YELLOW"))));
         user(runtimeFixture, Payload.map("email", "yellow", "color", "YELLOW", "nick", "RED", "office", redOffice, "favourites", List.of(y1)));
         user(runtimeFixture, Payload.map("email", "red", "color", "RED", "nick", "YELLOW"));
         user(runtimeFixture, Payload.map("email", "empty"));
@@ -153,6 +158,8 @@ public class SelfInCollectionAggregationTest {
         assertAttribute(runtimeFixture, "larger", 1, 3, 3);
         assertAttribute(runtimeFixture, "hasMatching", true, false, false);
         assertAttribute(runtimeFixture, "twoCounts", 12, 21, 0);
+        assertAttribute(runtimeFixture, "viaTwoRelations", 2, 0, 0);
+        assertAttribute(runtimeFixture, "nested", 3, 0, 0);
         assertAttribute(runtimeFixture, "plain", 2, 2, 2);
     }
 

@@ -89,6 +89,7 @@ public class SelfInCollectionFilterTest {
         getter("onlySelf", "M::Ball!filter(b | self.canSeeYellow)", "boxed,r1,y1,y2", "");
         getter("attr", "M::Ball!filter(b | b.color == self.color)", "y1,y2", "r1");
         getter("viaRelation", "M::Ball!filter(b | b.color == self.office.color)", "r1", "");
+        getter("viaTwoRelations", "M::Ball!filter(b | b.color == self.office.parent.color)", "boxed", "");
         getter("inheritedOfSelf", "M::Ball!filter(b | b.color == self.nick)", "r1", "y1,y2");
         getter("inheritedOfBoth", "M::Ball!filter(b | b.label == self.nick)", "y1", "r1");
         getter("relationOfBoth", "M::Ball!filter(b | b.box.color == self.office.color)", "boxed", "");
