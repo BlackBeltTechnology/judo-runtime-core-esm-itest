@@ -20,6 +20,7 @@ package hu.blackbelt.judo.runtime.core.dao.rdbms;
  * #L%
  */
 
+import hu.blackbelt.judo.dao.api.DAO;
 import hu.blackbelt.judo.dao.api.Payload;
 import hu.blackbelt.judo.meta.esm.namespace.Model;
 import hu.blackbelt.judo.meta.esm.namespace.util.builder.NamespaceBuilders;
@@ -39,6 +40,7 @@ import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeExtension;
 import hu.blackbelt.judo.runtime.core.dao.rdbms.fixture.JudoRuntimeFixture;
 import org.eclipse.emf.ecore.EAttribute;
 import org.eclipse.emf.ecore.EClass;
+import org.eclipse.emf.ecore.EReference;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.Arguments;
@@ -61,8 +63,8 @@ import static org.hamcrest.MatcherAssert.assertThat;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
- * Every place where a lambda can use {@code self}. Users ann and bob work in the same office and have a common favourite, so a
- * record shared by the owners must be evaluated for each of them. User cat has no attributes and no relations.
+ * Derived members that start from all records of a type and navigate on (JNG-6523). The first record is not the owner: without
+ * {@code self} every owner has the same result, even user cat that has no attributes and no relations.
  */
 @ExtendWith(JudoDatasourceSingletonExtension.class)
 @ExtendWith(JudoRuntimeExtension.class)
@@ -74,24 +76,42 @@ public class NavigationAfterFilterTest {
 
     static Stream<Arguments> cases() {
         return Stream.of(
-            Arguments.of("nav", "M::User!filter(u | u.level == 1).favourites", "Ball", "?"),
-            Arguments.of("navAll", "M::User.favourites", "Ball", "?"),
-            Arguments.of("navDuplicates", "M::User!filter(u | u.level > 0).favourites", "Ball", "?"),
-            Arguments.of("navTwo", "M::User!filter(u | u.level == 1).office.balls", "Ball", "?"),
-            Arguments.of("navOffice", "M::Office!filter(o | o.color == 'R').balls", "Ball", "?"),
-            Arguments.of("navOfficeWorkersFav", "M::Office!filter(o | o.color == 'R').workers.favourites", "Ball", "?"),
-            Arguments.of("navSelf", "M::User!filter(u | u.color == self.color).favourites", "Ball", "?"),
-            Arguments.of("navSelfOffice", "M::Office!filter(o | o.color == self.color).balls", "Ball", "?"),
-            Arguments.of("navThenFilter", "M::User!filter(u | u.level == 1).favourites!filter(b | b.color == 'Y')", "Ball", "?"),
-            Arguments.of("navThenFilterSelf", "M::User!filter(u | u.level == 2).favourites!filter(b | b.color == self.color)", "Ball", "?"),
-            Arguments.of("navCount", "M::User!filter(u | u.level == 1).favourites!count()", "Integer", "?"),
-            Arguments.of("navCountSelf", "M::User!filter(u | u.color == self.color).favourites!count()", "Integer", "?"),
-            Arguments.of("navExists", "M::User!filter(u | u.level == 1).favourites!exists(b | b.color == 'R')", "Boolean", "?"),
-            Arguments.of("filterRelation", "M::User!filter(u | u.office.color == 'R').favourites", "Ball", "?"),
-            Arguments.of("filterExists", "M::User!filter(u | u.favourites!exists(b | b.color == 'R')).favourites", "Ball", "?"),
-            Arguments.of("filterTwice", "M::User!filter(u | u.level > 0)!filter(u | u.color == 'R').favourites", "Ball", "?"),
-            Arguments.of("selfNav", "self.office.workers!filter(u | u.level == 1).favourites", "Ball", "?"),
-            Arguments.of("anyNav", "M::User!filter(u | u.level == 1)!any().favourites", "Ball", "?"));
+            Arguments.of("nav", "M::User!filter(u | u.level == 1).favourites", "Ball", "{ann=[y1], bob=[y1], cat=[y1]}"),
+            Arguments.of("navAll", "M::User.favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("navDuplicates", "M::User!filter(u | u.level > 0).favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("navTwo", "M::User!filter(u | u.level == 1).office.balls", "Ball", "{ann=[r3, y2], bob=[r3, y2], cat=[r3, y2]}"),
+            Arguments.of("navOffice", "M::Office!filter(o | o.color == 'R').balls", "Ball", "{ann=[r3, y2], bob=[r3, y2], cat=[r3, y2]}"),
+            Arguments.of("navOfficeNone", "M::Office!filter(o | o.color == 'Y').balls", "Ball", "{ann=[], bob=[], cat=[]}"),
+            Arguments.of("navOfficeWorkers", "M::Office!filter(o | o.color == 'R').workers.favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("navSelf", "M::User!filter(u | u.color == self.color).favourites", "Ball", "{ann=[r3, y1, y2], bob=[y1], cat=[]}"),
+            Arguments.of("navSelfOffice", "M::Office!filter(o | o.color == self.color).balls", "Ball", "{ann=[], bob=[r3, y2], cat=[]}"),
+            Arguments.of("navSelfRelation", "M::User!filter(u | u.office.color == self.office.color).favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[]}"),
+            Arguments.of("navThenFilter", "M::User!filter(u | u.level == 1).favourites!filter(b | b.color == 'Y')", "Ball", "{ann=[y1], bob=[y1], cat=[y1]}"),
+            Arguments.of("navThenFilterSelf", "M::User!filter(u | u.level == 2).favourites!filter(b | b.color == self.color)", "Ball", "{ann=[y1, y2], bob=[r3], cat=[]}"),
+            Arguments.of("navThenSort", "M::User!filter(u | u.level > 0).favourites!sort(b | b.name DESC)", "Ball", "{ann=[y2, y1, r3], bob=[y2, y1, r3], cat=[y2, y1, r3]}"),
+            Arguments.of("navThenAny", "M::User!filter(u | u.level == 1).favourites!any()", "Ball1", "{ann=y1, bob=y1, cat=y1}"),
+            Arguments.of("navCount", "M::User!filter(u | u.level == 1).favourites!count()", "Integer", "{ann=1, bob=1, cat=1}"),
+            Arguments.of("navCountAll", "M::User.favourites!count()", "Integer", "{ann=3, bob=3, cat=3}"),
+            Arguments.of("navCountSelf", "M::User!filter(u | u.color == self.color).favourites!count()", "Integer", "{ann=3, bob=1, cat=0}"),
+            Arguments.of("navCountFilterSelf", "M::User!filter(u | u.level == 2).favourites!filter(b | b.color == self.color)!count()", "Integer", "{ann=2, bob=1, cat=0}"),
+            Arguments.of("navSum", "M::User!filter(u | u.level > 0).favourites!sum(b | b.size)", "Integer", "{ann=6, bob=6, cat=6}"),
+            Arguments.of("navSumSelf", "M::User!filter(u | u.color == self.color).favourites!sum(b | b.size)", "Integer", "{ann=6, bob=1, cat=null}"),
+            Arguments.of("navExists", "M::User!filter(u | u.level == 1).favourites!exists(b | b.color == 'R')", "Boolean", "{ann=false, bob=false, cat=false}"),
+            Arguments.of("navExistsOther", "M::Office!filter(o | o.color == 'R').balls!exists(b | b.color == 'Y')", "Boolean", "{ann=true, bob=true, cat=true}"),
+            Arguments.of("navExistsSelf", "M::User!filter(u | u.color == self.color).favourites!exists(b | b.color == 'R')", "Boolean", "{ann=true, bob=false, cat=false}"),
+            Arguments.of("filterRelation", "M::User!filter(u | u.office.color == 'R').favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("filterExists", "M::User!filter(u | u.favourites!exists(b | b.color == 'R')).favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("filterCount", "M::User!filter(u | u.favourites!count() == 1).favourites", "Ball", "{ann=[y1], bob=[y1], cat=[y1]}"),
+            Arguments.of("filterTwice", "M::User!filter(u | u.level > 0)!filter(u | u.color == 'R').favourites", "Ball", "{ann=[y1], bob=[y1], cat=[y1]}"),
+            Arguments.of("anyNav", "M::User!filter(u | u.level == 1)!any().favourites", "Ball", "{ann=[y1], bob=[y1], cat=[y1]}"),
+            Arguments.of("anyNavOffice", "M::User!filter(u | u.level == 1)!any().office.balls", "Ball", "{ann=[r3, y2], bob=[r3, y2], cat=[r3, y2]}"),
+            Arguments.of("anyAttribute", "M::User!filter(u | u.level == 1)!any().color", "String", "{ann=R, bob=R, cat=R}"),
+            Arguments.of("anyRelationAttribute", "M::User!filter(u | u.level == 1)!any().office.color", "String", "{ann=R, bob=R, cat=R}"),
+            Arguments.of("anyNavContains", "M::User!filter(u | u.level == 1)!any().office.workers!contains(self)", "Boolean", "{ann=true, bob=true, cat=false}"),
+            Arguments.of("anyNavSelf", "M::User!filter(u | u.color == self.color)!any().favourites", "Ball", "{ann=[r3, y1, y2], bob=[y1], cat=[]}"),
+            Arguments.of("nestedContains", "self.favourites!filter(b | M::Office!filter(o | o.color == 'R').balls!contains(b))", "Ball", "{ann=[r3, y2], bob=[], cat=[]}"),
+            Arguments.of("nestedCount", "self.favourites!filter(b | M::User!filter(u | u.level == 1).favourites!count() == 1)", "Ball", "{ann=[r3, y1, y2], bob=[y1], cat=[]}"),
+            Arguments.of("selfNav", "self.office.workers!filter(u | u.level == 1).favourites", "Ball", "{ann=[y1], bob=[y1], cat=[]}"));
     }
 
     private static OneWayRelationMember rel(String n, int upper, EntityType t) {
@@ -146,13 +166,28 @@ public class NavigationAfterFilterTest {
                 final Object x = p.get("x");
                 res.put((String) p.get("name"), value(x, getter));
             }
-            System.out.println("PROBE " + res);
+            assertThat("loaded together", res.toString(), equalTo(expected));
 
             final EClass probeClass = f.getAsmUtils().getClassByFQName("M.Probe").orElseThrow();
             for (Map.Entry<String, Payload> owner : Map.of("ann", ann, "bob", bob).entrySet()) {
                 final Payload single = f.getDao().getByIdentifier(probeClass, (Serializable) owner.getValue().get(f.getIdProvider().getName())).orElseThrow();
                 assertThat("loaded owner", single.get("name"), equalTo(owner.getKey()));
                 assertThat("loaded alone", String.valueOf(value(single.get("x"), getter)), equalTo(String.valueOf(res.get(owner.getKey()))));
+            }
+            if (relation && type.equals("Ball")) {
+                // paging and counting: a record is listed once, even if more first records lead to it
+                final EReference x = probeClass.getEAllReferences().stream().filter(r -> r.getName().equals("x")).findAny().orElseThrow();
+                for (Map.Entry<String, Payload> owner : Map.of("ann", ann, "bob", bob).entrySet()) {
+                    final Serializable id = (Serializable) owner.getValue().get(f.getIdProvider().getName());
+                    final int size = ((List<?>) res.get(owner.getKey())).size();
+                    // counting a sorted relation fails: JNG-6554
+                    if (!getter.contains("!sort")) assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
+                    assertThat("page", f.getDao().searchNavigationResultAt(id, x, DAO.QueryCustomizer.<Serializable>builder()
+                            .seek(DAO.Seek.builder().limit(2).build()).build()).size(), equalTo(Math.min(size, 2)));
+                }
+                if (!getter.contains("self")) {
+                    assertThat("without owner", names(f.getDao().searchNavigationResultAt(null, x, null), getter), equalTo(res.get("ann")));
+                }
             }
         } finally { f.dropDatabase(); }
     }

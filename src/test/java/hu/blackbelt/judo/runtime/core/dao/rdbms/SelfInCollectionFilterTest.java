@@ -58,6 +58,7 @@ import java.util.Arrays;
 import java.util.Collection;
 import java.util.HashMap;
 import java.util.Map;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import static hu.blackbelt.judo.meta.esm.accesspoint.util.builder.AccesspointBuilders.*;
@@ -80,6 +81,7 @@ public class SelfInCollectionFilterTest {
     private static final String MODEL_NAME = "M";
     private static final String ENTITY_PACKAGE = MODEL_NAME + "._default_transferobjecttypes";
     private static final Map<String, String> GETTERS = new LinkedHashMap<>();
+    private static final Set<String> WITHOUT_SELF = Set.of("plain", "ofBoxes", "ofFilteredBoxes", "ofFilteredUser", "ofAnyUser");
     private static final Map<String, String> OF_YELLOW_USER = new LinkedHashMap<>();
     private static final Map<String, String> OF_RED_USER = new LinkedHashMap<>();
     static {
@@ -105,6 +107,14 @@ public class SelfInCollectionFilterTest {
         getter("derivedOfOffice", "self.office.officeBalls", "r1", "");
         getter("nestedSelf", "M::Ball!filter(b | M::Ball!filter(c | c.color == self.color)!count() > 1)", "boxed,r1,y1,y2", "");
         getter("nestedInRelation", "self.favourites!filter(b | M::Ball!filter(c | c.color == self.color)!count() > 1)", "r1,y1", "");
+        // navigation from all records
+        getter("ofBoxes", "M::Box.balls", "r1,y1,y2", "r1,y1,y2");
+        getter("ofFilteredBoxes", "M::Box!filter(x | x.color == 'RED').balls", "y1,y2", "y1,y2");
+        getter("ofBoxesOfSelf", "M::Box!filter(x | x.color == self.color).balls", "r1", "y1,y2");
+        getter("ofFilteredUser", "M::User!filter(u | u.email == 'yellow').favourites", "r1,y1", "r1,y1");
+        getter("ofPrincipal", "M::User!filter(u | u.email == self.email).favourites", "r1,y1", "");
+        getter("ofInherited", "M::User!filter(u | u.nick == self.nick).favourites", "r1,y1", "");
+        getter("ofAnyUser", "M::User!filter(u | u.email == 'yellow')!any().favourites", "r1,y1", "r1,y1");
         GETTERS.put("nestedOuter", "M::Ball!filter(b | M::Ball!filter(c | c.color == b.color)!count() > 1)");
         GETTERS.put("nestedBoth", "M::Ball!filter(b | M::Ball!filter(c | c.color == self.color and c.name != b.name)!count() > 1)");
         getter("negated", "M::Ball!filter(b | not (b.color == self.color))", "boxed,r1", "boxed,y1,y2");
@@ -216,7 +226,7 @@ public class SelfInCollectionFilterTest {
             assertThat(access, list(runtimeFixture, access, "yellow"), equalTo(names(OF_YELLOW_USER.get(access))));
             assertThat(access, list(runtimeFixture, access, "red"), equalTo(names(OF_RED_USER.get(access))));
             // undefined attributes: nothing is listed, not even by the negated filter
-            assertThat(access, list(runtimeFixture, access, "empty"), equalTo(names("plain".equals(access) ? "y1,y2" : "")));
+            assertThat(access, list(runtimeFixture, access, "empty"), equalTo(names(WITHOUT_SELF.contains(access) ? OF_RED_USER.get(access) : "")));
         }
     }
 
