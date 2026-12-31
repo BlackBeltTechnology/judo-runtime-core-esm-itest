@@ -228,7 +228,7 @@ public class SelfInCollectionFilterTest {
         while (cause.getCause() != null) {
             cause = cause.getCause();
         }
-        assertThat(cause.getMessage(), equalTo("Filter of all Ball records uses more than one outer record (User, Ball)"));
+        assertThat(cause.getMessage(), equalTo("Expression of Ball records uses more than one outer record (User, Ball)"));
     }
 
     @Test
