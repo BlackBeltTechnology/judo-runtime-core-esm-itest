@@ -108,6 +108,8 @@ public class NavigationAfterFilterTest {
             Arguments.of("anyAttribute", "M::User!filter(u | u.level == 1)!any().color", "String", "{ann=R, bob=R, cat=R}"),
             Arguments.of("anyRelationAttribute", "M::User!filter(u | u.level == 1)!any().office.color", "String", "{ann=R, bob=R, cat=R}"),
             Arguments.of("anyNavContains", "M::User!filter(u | u.level == 1)!any().office.workers!contains(self)", "Boolean", "{ann=true, bob=true, cat=false}"),
+            Arguments.of("sortThenNav", "M::Office!filter(o | o.color == 'R').workers!sort(u | u.level).favourites", "Ball", "{ann=[r3, y1, y2], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
+            Arguments.of("navThenSortSelf", "M::User!filter(u | u.level > 0).favourites!sort(b | b.color == self.color DESC, b.name ASC)", "Ball", "{ann=[y1, y2, r3], bob=[r3, y1, y2], cat=[r3, y1, y2]}"),
             Arguments.of("anyNavSelf", "M::User!filter(u | u.color == self.color)!any().favourites", "Ball", "{ann=[r3, y1, y2], bob=[y1], cat=[]}"),
             Arguments.of("nestedContains", "self.favourites!filter(b | M::Office!filter(o | o.color == 'R').balls!contains(b))", "Ball", "{ann=[r3, y2], bob=[], cat=[]}"),
             Arguments.of("nestedCount", "self.favourites!filter(b | M::User!filter(u | u.level == 1).favourites!count() == 1)", "Ball", "{ann=[r3, y1, y2], bob=[y1], cat=[]}"),
@@ -181,12 +183,14 @@ public class NavigationAfterFilterTest {
                     final Serializable id = (Serializable) owner.getValue().get(f.getIdProvider().getName());
                     final int size = ((List<?>) res.get(owner.getKey())).size();
                     // counting a sorted relation fails: JNG-6554
-                    if (!getter.contains("!sort")) assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
+                    if (!isSorted(getter)) assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
                     assertThat("page", f.getDao().searchNavigationResultAt(id, x, DAO.QueryCustomizer.<Serializable>builder()
                             .seek(DAO.Seek.builder().limit(2).build()).build()).size(), equalTo(Math.min(size, 2)));
                 }
                 if (!getter.contains("self")) {
                     assertThat("without owner", names(f.getDao().searchNavigationResultAt(null, x, null), getter), equalTo(res.get("ann")));
+                } else if (getter.startsWith("M::")) {
+                    assertThat("without owner", names(f.getDao().searchNavigationResultAt(null, x, null), getter), equalTo(List.of()));
                 }
             }
         } finally { f.dropDatabase(); }
@@ -196,9 +200,13 @@ public class NavigationAfterFilterTest {
         return x instanceof Collection ? names((Collection<?>) x, getter) : x instanceof Payload ? ((Payload) x).get("name") : x;
     }
 
+    private static boolean isSorted(String getter) {
+        return getter.contains("!sort") && getter.endsWith(")");
+    }
+
     private static List<String> names(Collection<?> c, String getter) {
         final Stream<String> s = c.stream().map(b -> (String) ((Payload) b).get("name"));
-        return (getter.contains("!sort") ? s : s.sorted()).collect(Collectors.toList());
+        return (isSorted(getter) ? s : s.sorted()).collect(Collectors.toList());
     }
 
     private static Payload c(JudoRuntimeFixture f, String e, Payload p) {
