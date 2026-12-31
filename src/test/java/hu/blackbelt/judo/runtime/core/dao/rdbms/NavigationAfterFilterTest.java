@@ -182,8 +182,7 @@ public class NavigationAfterFilterTest {
                 for (Map.Entry<String, Payload> owner : Map.of("ann", ann, "bob", bob).entrySet()) {
                     final Serializable id = (Serializable) owner.getValue().get(f.getIdProvider().getName());
                     final int size = ((List<?>) res.get(owner.getKey())).size();
-                    // counting a sorted relation fails: JNG-6554
-                    if (!isSorted(getter)) assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
+                    assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
                     final List<?> all = (List<?>) res.get(owner.getKey());
                     final List<String> page = names(f.getDao().searchNavigationResultAt(id, x, DAO.QueryCustomizer.<Serializable>builder()
                             .seek(DAO.Seek.builder().limit(2).build()).build()), getter);
