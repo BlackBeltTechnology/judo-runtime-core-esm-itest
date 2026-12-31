@@ -184,8 +184,15 @@ public class NavigationAfterFilterTest {
                     final int size = ((List<?>) res.get(owner.getKey())).size();
                     // counting a sorted relation fails: JNG-6554
                     if (!isSorted(getter)) assertThat("count", f.getDao().countNavigationResultAt(id, x, null), equalTo((long) size));
-                    assertThat("page", f.getDao().searchNavigationResultAt(id, x, DAO.QueryCustomizer.<Serializable>builder()
-                            .seek(DAO.Seek.builder().limit(2).build()).build()).size(), equalTo(Math.min(size, 2)));
+                    final List<?> all = (List<?>) res.get(owner.getKey());
+                    final List<String> page = names(f.getDao().searchNavigationResultAt(id, x, DAO.QueryCustomizer.<Serializable>builder()
+                            .seek(DAO.Seek.builder().limit(2).build()).build()), getter);
+                    if (isSorted(getter)) {
+                        assertThat("page", page, equalTo(all.subList(0, Math.min(size, 2))));
+                    } else {
+                        assertThat("page size", page.size(), equalTo(Math.min(size, 2)));
+                        assertThat("records of the page", all.containsAll(page) && page.stream().distinct().count() == page.size(), equalTo(true));
+                    }
                 }
                 if (!getter.contains("self")) {
                     assertThat("without owner", names(f.getDao().searchNavigationResultAt(null, x, null), getter), equalTo(res.get("ann")));
