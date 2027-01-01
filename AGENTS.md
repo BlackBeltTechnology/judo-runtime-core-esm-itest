@@ -189,7 +189,7 @@ workflow, and auto-merge for release PRs.
 - **Release branches:** `release/*`
 - **Production:** `master`
 - **Feature branches:** `feature/JNG-NNN_summary`
-- **Versioning:** `${revision}` property, default `1.0.0-SNAPSHOT`
+- **Versioning:** `${revision}` property, default `2.0.0-SNAPSHOT`
 - **CI versioning:** `major.minor.qualifier.timestamp_commitId_branchName` on develop
 - **Rule:** Every commit must reference a JIRA ticket (`JNG-xxx`)
 
