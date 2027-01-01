@@ -53,6 +53,7 @@ import java.util.stream.IntStream;
 import static hu.blackbelt.judo.meta.esm.structure.util.builder.StructureBuilders.*;
 import static hu.blackbelt.judo.meta.esm.type.util.builder.TypeBuilders.*;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 /**
@@ -184,8 +185,9 @@ public class SharedRecordListsTest {
         final Map<String, String> result = new TreeMap<>();
         for (Payload group : groups) {
             final Payload template = group.getAsPayload("template");
-            result.put(group.getAs(String.class, "name"), template == null ? "-"
-                    : withList(template, "parameters") + " " + withList(template.getAsPayload("kind"), "values"));
+            final String name = group.getAs(String.class, "name");
+            assertNull(result.put(name, template == null ? "-"
+                    : withList(template, "parameters") + " " + withList(template.getAsPayload("kind"), "values")), () -> name + " is repeated");
         }
         return result;
     }
