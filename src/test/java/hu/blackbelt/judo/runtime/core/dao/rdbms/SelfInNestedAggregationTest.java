@@ -179,7 +179,8 @@ public class SelfInNestedAggregationTest {
             // owners are loaded together
             final Map<String, List<String>> together = new TreeMap<>();
             for (Payload p : f.getDao().getAllOf(f.getAsmUtils().getClassByFQName("M.Probe").orElseThrow())) {
-                together.put((String) p.get("name"), names(p.getAsCollectionPayload("x")));
+                final List<String> previous = together.put((String) p.get("name"), names(p.getAsCollectionPayload("x")));
+                assertThat("owner is loaded once", previous, equalTo(null));
             }
             assertThat("loaded together", together, equalTo(listed));
         } finally { f.dropDatabase(); }
